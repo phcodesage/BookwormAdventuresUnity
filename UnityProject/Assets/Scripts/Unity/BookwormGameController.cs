@@ -589,14 +589,14 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // Authentic PopCap Lex ailment animations (stunned / frozen / petrify PAM clips + subtle Poison/Burn tint)!
+            // Authentic PopCap Lex ailment animations (stunned / frozen / petrify PAM clips + Book 3 Ch 6-7 idlesad!)
             if (_lexSpriteImage != null && !_isBusyAnimating)
             {
                 if (_lexAnim != null && !_lexAnim.IsPlayingOneShot)
                 {
                     string desiredIdle = _lex.HasEffect(AilmentType.Freeze) ? "frozen"
                         : (_lex.HasEffect(AilmentType.Petrify) ? "petrify"
-                        : (_lex.HasEffect(AilmentType.Stun) ? "stunned" : "idle"));
+                        : (_lex.HasEffect(AilmentType.Stun) ? "stunned" : GetLexIdleClip()));
                     if (_lexAnim.HasClip(desiredIdle) && !string.Equals(_lexAnim.CurrentClipName, desiredIdle, System.StringComparison.OrdinalIgnoreCase))
                         _lexAnim.PlayLoop(desiredIdle, 8f);
                 }
@@ -1817,10 +1817,6 @@ namespace BookwormAdventures.Unity
                     yield return new WaitForSeconds(0.50f);
                 }
 
-                if (_gravestoneImage != null) _gravestoneImage.enabled = false;
-                if (_gravestoneGlowImage != null) _gravestoneGlowImage.enabled = false;
-                if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
-
                 if (_isArenaMode)
                 {
                     int speedBonus = 150 + Mathf.RoundToInt(_arenaTimeLeft * 5f);
@@ -1840,21 +1836,17 @@ namespace BookwormAdventures.Unity
                             StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position + new Vector3(0f, 40f, 0f), "CHECKPOINT FULL HEAL!", new Color(0.35f, 1f, 0.55f)));
                         }
                         var nextArena = _arenaRoster[_arenaWaveIdx];
+                        // Authentic PopCap BattleEngine:SetupNextStage — Lex walks while gravestone scrolls left & next Boss scrolls in from right!
                         yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(_arenaWaveIdx - 1, _arenaWaveIdx, _arenaRoster.Count, nextArena));
-                        _enemySpriteImage.enabled = true;
-                        _enemySpriteImage.color = Color.white;
-                        _battle.StartEncounter(nextArena);
-                        if (_enemyAnim != null)
-                            _enemyAnim.LoadCharacter(nextArena.id, _db, _db.GetEnemySprite(nextArena), forceResetIdle: true);
                         SetCombatLog($"ARENA BOSS {_arenaWaveIdx + 1}/{_arenaRoster.Count} — Defeat {nextArena.name}!");
                         RefreshBattleUI();
-                        yield return StartCoroutine(SlideEnemyInCoroutine());
                         yield return StartCoroutine(CheckSpecialBossSplashCoroutine(nextArena));
                         _isBusyAnimating = false;
                         yield break;
                     }
                     else
                     {
+                        yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine());
                         EndArenaRun(true);
                         yield break;
                     }
@@ -1873,21 +1865,15 @@ namespace BookwormAdventures.Unity
                         // IMAGE 5: Authentic PopCap Maroon Cassandra Dialog right after defeating Trojan Spearman!
                         yield return StartCoroutine(PlayCassandraTutorialDialogCoroutine());
 
-                        // Smooth scroll to Wave 2 (Trojan Warrior) + IMAGE 6 Right Side Curtain Sweep revealing "Best words"!
-                        SetCombatLog($"Victory! Lex marches forward toward {next.name}...");
-                        yield return StartCoroutine(AnimateTutorialScrollToWave2Coroutine(prevWave, currWave, totalW));
+                        // Authentic PopCap Lex inchworm walk to Wave 2 (Trojan Warrior scrolls in from right while gravestone scrolls off left!)
+                        SetCombatLog($"Victory! Lex walks forward toward {next.name}...");
+                        yield return StartCoroutine(AnimateTutorialScrollToWave2Coroutine(prevWave, currWave, totalW, next));
 
-                        _enemySpriteImage.enabled = true;
-                        _enemySpriteImage.color = Color.white;
-                        _battle.StartEncounter(next);
-                        if (_enemyAnim != null)
-                            _enemyAnim.LoadCharacter(next.id, _db, _db.GetEnemySprite(next), forceResetIdle: true);
                         SetCombatLog($"Wave {currWave + 1}/{totalW} — Defeat {next.name}!");
                         RefreshBattleUI();
 
                         // Sweep Right Velvet Side Curtain open (`lorecurtain_0 -> 4`) to unveil "Best words" showing P-L-A-Y!
                         StartCoroutine(AnimateSideCurtainCoroutine(_rightTrayCurtain, "lorecurtain", open: true));
-                        yield return StartCoroutine(SlideEnemyInCoroutine());
 
                         // Pop Trojan Warrior's exact white comic banter bubble ("BY THE FIST OF ARES! A MONSTER!") + Wave 2 ★ Hint! ★ box!
                         ShowEnemyBanterBubble(next, 5.0f);
@@ -1903,18 +1889,12 @@ namespace BookwormAdventures.Unity
                     if (!_leftCurtainOpen && currWave >= 2)
                         StartCoroutine(AnimateSideCurtainCoroutine(_leftTrayCurtain, "treasurecurtain", open: true));
 
-                    // SMOOTH SCROLLING ARENA + TOP MINI-MAP + ZOOMED CHAPTER PROGRESS STRIP + MILESTONE BANNERS!
-                    SetCombatLog($"Victory! Lex marches forward on the map toward {next.name}...");
+                    // AUTHENTIC POPCAP LEX INCHWORM WALK + SCROLLING ARENA + GRAVESTONE SCROLL-OFF + NEXT ENEMY SCROLL-IN!
+                    SetCombatLog($"Victory! Lex walks forward toward {next.name}...");
                     yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(prevWave, currWave, totalW, next));
 
-                    _enemySpriteImage.enabled = true;
-                    _enemySpriteImage.color = Color.white;
-                    _battle.StartEncounter(next);
-                    if (_enemyAnim != null)
-                        _enemyAnim.LoadCharacter(next.id, _db, _db.GetEnemySprite(next), forceResetIdle: true);
                     SetCombatLog($"Wave {currWave + 1}/{totalW} — Defeat {next.name}!");
                     RefreshBattleUI();
-                    yield return StartCoroutine(SlideEnemyInCoroutine());
                     yield return StartCoroutine(CheckSpecialBossSplashCoroutine(next));
 
                     // Play Boss Story Dialog if this wave is the Chapter Boss, else show enemy's authentic PopCap comic banter!
@@ -1927,6 +1907,9 @@ namespace BookwormAdventures.Unity
                 }
                 else
                 {
+                    // Authentic PopCap BattleEngine:SetupEndChapterState — Lex walks forward past the defeated Boss's gravestone!
+                    yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine());
+
                     // Mark Chapter Completed & Save Progress!
                     int completedBk = _campaign.CurrentBookIndex;
                     int completedCh = _campaign.CurrentChapterIndex;
@@ -2256,10 +2239,19 @@ namespace BookwormAdventures.Unity
         private IEnumerator PlayGravestoneRiseCoroutine()
         {
             if (_gravestoneImage == null) yield break;
+            SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f, 0.08f), new Vector2(0.88f, 0.56f));
             _gravestoneImage.enabled = true;
             _gravestoneImage.transform.localScale = Vector3.one;
-            if (_gravestoneGlowImage != null) _gravestoneGlowImage.enabled = true;
-            if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = true;
+            if (_gravestoneGlowImage != null)
+            {
+                SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f, 0.05f), new Vector2(0.90f, 0.24f));
+                _gravestoneGlowImage.enabled = true;
+            }
+            if (_gravestoneSmokeImage != null)
+            {
+                SetRect(_gravestoneSmokeImage.rectTransform, new Vector2(0.73f, 0.05f), new Vector2(0.89f, 0.34f));
+                _gravestoneSmokeImage.enabled = true;
+            }
 
             for (int f = 0; f < 10; f++)
             {
@@ -2462,132 +2454,150 @@ namespace BookwormAdventures.Unity
             _ => 8
         };
 
+        // Authentic PopCap Lex.luc:GetIdleFrameName / GetWalkFrameName (Book 3 Ch 6-7 Lex is sad!)
+        private bool IsLexSadChapter() => !_isArenaMode && _campaign != null && _campaign.CurrentBookIndex == 2 && (_campaign.CurrentChapterIndex == 5 || _campaign.CurrentChapterIndex == 6);
+        private string GetLexIdleClip() => (IsLexSadChapter() && _lexAnim != null && _lexAnim.HasClip("idlesad")) ? "idlesad" : "idle";
+        private string GetLexWalkClip() => (IsLexSadChapter() && _lexAnim != null && _lexAnim.HasClip("walksad")) ? "walksad" : "walk";
+
+        private void HideAndResetGravestone()
+        {
+            if (_gravestoneImage != null)
+            {
+                _gravestoneImage.enabled = false;
+                SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f, 0.08f), new Vector2(0.88f, 0.56f));
+            }
+            if (_gravestoneGlowImage != null)
+            {
+                _gravestoneGlowImage.enabled = false;
+                SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f, 0.05f), new Vector2(0.90f, 0.24f));
+            }
+            if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
+        }
+
+        private IEnumerator AnimateLexEndChapterWalkCoroutine()
+        {
+            if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexWalkClip(), 25f);
+            _lexAnimX = 0f;
+            _lexAnimY = 0f;
+
+            float dur = 1.15f;
+            float t = 0f;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float pan = Mathf.SmoothStep(0f, 1f, u);
+                if (_arenaBgImage != null && _arenaBgImage2 != null)
+                {
+                    SetRect(_arenaBgImage.rectTransform, new Vector2(-pan, 0f), new Vector2(1f - pan, 1f));
+                    SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
+                }
+                if (_gravestoneImage != null && _gravestoneImage.enabled)
+                    SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
+                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                    SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+                yield return null;
+            }
+
+            if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
+            if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
+            HideAndResetGravestone();
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexIdleClip(), 8f);
+        }
+
         private IEnumerator AnimateMiniMapAndArenaAdvanceCoroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy)
         {
-            int bkIdx = _campaign.CurrentBookIndex;
-            int chIdx = _campaign.CurrentChapterIndex;
-            var ch = _campaign.CurrentChapter;
             int waves = Mathf.Clamp(totalWaves, 1, _miniMapWaveDots.Length);
             float xStart = waves <= 1 ? 0.12f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(fromWave / (float)(waves - 1)));
             float xEnd = waves <= 1 ? 0.91f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(toWave / (float)(waves - 1)));
             bool isBossNext = (toWave == waves - 1) || (nextEnemy != null && nextEnemy.isBoss);
             bool isCheckpoint = (toWave == waves / 2 && waves >= 3 && !isBossNext);
 
-            // Mark previous wave dot as cleared (bright green) on top mini-map
+            // Mark previous wave dot as cleared (bright green) on top mini-map & keep arena 100% unobstructed!
             if (fromWave >= 0 && fromWave < _miniMapWaveDots.Length)
                 _miniMapWaveDots[fromWave].color = new Color(0.30f, 1f, 0.42f);
+            if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
 
-            // Populate & pop the Zoomed Chapter Progress Card so progression is unmistakable on mobile!
-            if (_zoomProgressCard != null)
+            // Authentic PopCap BattleEngine:SetupNextStage + Arena:StartPanning!
+            // 1. Spawn next enemy off-screen to the right (+1.00 arena width) so it scrolls naturally into view!
+            if (nextEnemy != null)
             {
-                _zoomProgressCard.SetActive(true);
-                _zoomProgressHeaderText.text = isBossNext
-                    ? $"CHAPTER {ch.chapterNumber} PROGRESS  —  FINAL BOSS AHEAD! ({toWave + 1}/{waves})"
-                    : $"CHAPTER {ch.chapterNumber} PROGRESS  —  ADVANCING TO WAVE {toWave + 1} / {waves}";
-                _zoomProgressFooterText.text = nextEnemy != null
-                    ? (isBossNext ? $"Approaching Boss: {nextEnemy.name}!" : $"Next Foe: {nextEnemy.name}")
-                    : "Advancing through Chapter...";
-
-                var mmSp = _db.GetMiniMapSprite(bkIdx, chIdx);
-                if (mmSp != null && _zoomMiniMapBg != null) _zoomMiniMapBg.sprite = mmSp;
-                var bossSp = _db.GetMiniMapBossIcon(bkIdx, chIdx);
-                if (bossSp != null && _zoomMiniMapBossIcon != null) _zoomMiniMapBossIcon.sprite = bossSp;
-
-                for (int i = 0; i < _zoomMiniMapDots.Length; i++)
+                _battle.StartEncounter(nextEnemy);
+                if (_enemyAnim != null)
+                    _enemyAnim.LoadCharacter(nextEnemy.id, _db, _db.GetEnemySprite(nextEnemy), forceResetIdle: true);
+                if (_enemySpriteImage != null)
                 {
-                    if (i >= waves)
-                    {
-                        _zoomMiniMapDots[i].gameObject.SetActive(false);
-                        _zoomMiniMapChecks[i].gameObject.SetActive(false);
-                        continue;
-                    }
-                    _zoomMiniMapDots[i].gameObject.SetActive(true);
-                    float dx = waves == 1 ? 0.5f : Mathf.Lerp(0.09f, 0.91f, i / (float)(waves - 1));
-                    var drt = _zoomMiniMapDots[i].rectTransform;
-                    drt.anchorMin = new Vector2(dx, 0.50f);
-                    drt.anchorMax = new Vector2(dx, 0.50f);
-                    drt.anchoredPosition = Vector2.zero;
-
-                    bool cleared = i <= fromWave;
-                    bool isBossDot = (i == waves - 1);
-                    _zoomMiniMapDots[i].color = cleared
-                        ? new Color(0.30f, 1f, 0.42f)
-                        : (isBossDot ? new Color(1f, 0.28f, 0.25f) : new Color(1f, 0.90f, 0.35f));
-
-                    _zoomMiniMapChecks[i].gameObject.SetActive(cleared);
-                    var crt = _zoomMiniMapChecks[i].rectTransform;
-                    crt.anchorMin = new Vector2(dx, 0.72f);
-                    crt.anchorMax = new Vector2(dx, 0.72f);
-                    crt.anchoredPosition = Vector2.zero;
+                    _enemySpriteImage.enabled = true;
+                    _enemySpriteImage.color = Color.white;
                 }
+                _enemyAnimX = 1.00f;
+                _enemyAnimY = 0f;
             }
 
-            if (_lexAnim != null) _lexAnim.PlayOnce("victory", fps: 12f, returnToIdle: true);
-            _audio.PlaySfx("click1", 0.85f);
+            // 2. Start Lex's real 12-frame PopCap inchworm walk (or walksad in Book 3 Ch 6-7!) firmly grounded on floor!
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexWalkClip(), 25f);
+            _lexAnimX = 0f;
+            _lexAnimY = 0f;
 
-            // Smoothly scroll the arena left while Lex marches & BOTH top + zoomed mini-maps animate!
-            float dur = 1.25f;
+            // 3. Smoothly pan the entire arena world (background + defeated enemy gravestone + incoming next enemy + top mini-map)!
+            float dur = 1.65f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                float smooth = u * u * (3f - 2f * u);
-                float curX = Mathf.Lerp(xStart, xEnd, smooth);
-                float hop = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 4f));
+                // Smooth acceleration & settle matching Arena.luc UpdateScrolling
+                float pan = u < 0.12f
+                    ? (u * u) / (0.12f * 0.88f) * 0.5f * 0.12f
+                    : (u > 0.88f ? 1f - ((1f - u) * (1f - u)) / (0.12f * 0.88f) * 0.5f * 0.12f : Mathf.Lerp(0.068f, 0.932f, (u - 0.12f) / 0.76f));
+                pan = Mathf.Clamp01(Mathf.SmoothStep(0f, 1f, u) * 0.35f + u * 0.65f);
+                float curX = Mathf.Lerp(xStart, xEnd, pan);
 
-                // 1. Scroll dual arena backgrounds smoothly to the left!
+                // Scroll dual arena backgrounds smoothly right-to-left
                 if (_arenaBgImage != null && _arenaBgImage2 != null)
                 {
-                    SetRect(_arenaBgImage.rectTransform, new Vector2(-smooth, 0f), new Vector2(1f - smooth, 1f));
-                    SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - smooth, 0f), new Vector2(2f - smooth, 1f));
+                    SetRect(_arenaBgImage.rectTransform, new Vector2(-pan, 0f), new Vector2(1f - pan, 1f));
+                    SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
                 }
 
-                // 2. Top Battle Mini-Map (inside ui_top.png) Lex medallion + golden progress bar!
+                // Scroll defeated enemy's Gravestone smoothly off-screen to the left past Lex!
+                if (_gravestoneImage != null && _gravestoneImage.enabled)
+                    SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
+                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                    SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+
+                // Scroll incoming next enemy smoothly into view from the right (+1.0 -> 0.0)!
+                if (nextEnemy != null)
+                    _enemyAnimX = 1.0f - pan;
+
+                // Top Battle Mini-Map (inside ui_top.png) Lex medallion + golden progress bar!
                 if (_miniMapLexPin != null)
                 {
                     _miniMapLexPin.anchorMin = new Vector2(curX, 0.52f);
                     _miniMapLexPin.anchorMax = new Vector2(curX, 0.52f);
-                    _miniMapLexPin.anchoredPosition = new Vector2(0f, hop * 5f);
-                    float pinScale = 1.0f + 0.25f * Mathf.Sin(u * Mathf.PI);
-                    _miniMapLexPin.localScale = new Vector3(pinScale, pinScale, 1f);
+                    _miniMapLexPin.anchoredPosition = Vector2.zero;
                 }
                 SetProgressBarFill(_miniMapProgressFill, curX);
-
-                // 3. Zoomed Chapter Progress Mini-Map Lex medallion + golden progress bar!
-                if (_zoomMiniMapLexPin != null)
-                {
-                    _zoomMiniMapLexPin.anchorMin = new Vector2(curX, 0.52f);
-                    _zoomMiniMapLexPin.anchorMax = new Vector2(curX, 0.52f);
-                    _zoomMiniMapLexPin.anchoredPosition = new Vector2(0f, hop * 10f);
-                    float zScale = 1.0f + 0.22f * Mathf.Sin(u * Mathf.PI);
-                    _zoomMiniMapLexPin.localScale = new Vector3(zScale, zScale, 1f);
-                }
-                SetProgressBarFill(_zoomMiniMapProgressFill, curX);
-
-                // 4. Lex walk-hop forward across the scrolling arena!
-                _lexAnimX = Mathf.Sin(u * Mathf.PI) * 0.11f;
-                _lexAnimY = hop * 0.045f;
                 yield return null;
             }
 
-            // Hold destination beat briefly so player clearly sees Lex's new spot on the mini-map!
+            // 4. OnPanComplete: snap clean positions, hide off-screen gravestone, switch Lex back to idle/idlesad!
             _lexAnimX = 0f;
             _lexAnimY = 0f;
+            _enemyAnimX = 0f;
+            _enemyAnimY = 0f;
             if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
             if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
-            if (_miniMapLexPin != null)
+            HideAndResetGravestone();
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexIdleClip(), 8f);
+
+            // Play incoming creature's engage sound!
+            if (nextEnemy != null)
             {
-                _miniMapLexPin.anchoredPosition = Vector2.zero;
-                _miniMapLexPin.localScale = Vector3.one;
+                string engageSfx = GetCreatureAttackSfx(nextEnemy, "");
+                if (!string.IsNullOrEmpty(engageSfx)) _audio.PlaySfx(engageSfx, 0.65f);
             }
-            if (_zoomMiniMapLexPin != null)
-            {
-                _zoomMiniMapLexPin.anchoredPosition = Vector2.zero;
-                _zoomMiniMapLexPin.localScale = Vector3.one;
-            }
-            yield return new WaitForSeconds(0.35f);
-            if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
 
             // PopCap Milestone Banners: CHECKPOINT REACHED! or BOSS BATTLE!
             if (isBossNext && _milestoneBannerImage != null)
@@ -2807,7 +2817,7 @@ namespace BookwormAdventures.Unity
             yield return StartCoroutine(_storyDialog.PlayCustomSequenceCoroutine(seq));
         }
 
-        private IEnumerator AnimateTutorialScrollToWave2Coroutine(int fromWave, int toWave, int totalWaves)
+        private IEnumerator AnimateTutorialScrollToWave2Coroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy)
         {
             int waves = Mathf.Clamp(totalWaves, 1, _miniMapWaveDots.Length);
             float xStart = waves <= 1 ? 0.12f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(fromWave / (float)(waves - 1)));
@@ -2815,36 +2825,60 @@ namespace BookwormAdventures.Unity
             if (fromWave >= 0 && fromWave < _miniMapWaveDots.Length)
                 _miniMapWaveDots[fromWave].color = new Color(0.30f, 1f, 0.42f);
 
-            float dur = 0.72f;
+            // Spawn Wave 2 Trojan Warrior off-screen right (+1.0) so it scrolls smoothly into view while Lex inchworm-walks!
+            if (nextEnemy != null)
+            {
+                _battle.StartEncounter(nextEnemy);
+                if (_enemyAnim != null)
+                    _enemyAnim.LoadCharacter(nextEnemy.id, _db, _db.GetEnemySprite(nextEnemy), forceResetIdle: true);
+                if (_enemySpriteImage != null)
+                {
+                    _enemySpriteImage.enabled = true;
+                    _enemySpriteImage.color = Color.white;
+                }
+                _enemyAnimX = 1.00f;
+                _enemyAnimY = 0f;
+            }
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexWalkClip(), 25f);
+            _lexAnimX = 0f;
+            _lexAnimY = 0f;
+
+            float dur = 1.40f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                float smooth = u * u * (3f - 2f * u);
-                float curX = Mathf.Lerp(xStart, xEnd, smooth);
-                float hop = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 3f));
+                float pan = Mathf.Clamp01(Mathf.SmoothStep(0f, 1f, u) * 0.35f + u * 0.65f);
+                float curX = Mathf.Lerp(xStart, xEnd, pan);
                 if (_arenaBgImage != null && _arenaBgImage2 != null)
                 {
-                    SetRect(_arenaBgImage.rectTransform, new Vector2(-smooth, 0f), new Vector2(1f - smooth, 1f));
-                    SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - smooth, 0f), new Vector2(2f - smooth, 1f));
+                    SetRect(_arenaBgImage.rectTransform, new Vector2(-pan, 0f), new Vector2(1f - pan, 1f));
+                    SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
                 }
+                if (_gravestoneImage != null && _gravestoneImage.enabled)
+                    SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
+                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                    SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+                if (nextEnemy != null)
+                    _enemyAnimX = 1.0f - pan;
                 if (_miniMapLexPin != null)
                 {
                     _miniMapLexPin.anchorMin = new Vector2(curX, 0.52f);
                     _miniMapLexPin.anchorMax = new Vector2(curX, 0.52f);
-                    _miniMapLexPin.anchoredPosition = new Vector2(0f, hop * 4f);
+                    _miniMapLexPin.anchoredPosition = Vector2.zero;
                 }
                 SetProgressBarFill(_miniMapProgressFill, curX);
-                _lexAnimX = Mathf.Sin(u * Mathf.PI) * 0.08f;
-                _lexAnimY = hop * 0.035f;
                 yield return null;
             }
             _lexAnimX = 0f;
             _lexAnimY = 0f;
+            _enemyAnimX = 0f;
+            _enemyAnimY = 0f;
             if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
             if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
-            if (_miniMapLexPin != null) _miniMapLexPin.anchoredPosition = Vector2.zero;
+            HideAndResetGravestone();
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexIdleClip(), 8f);
         }
 
         private void SetSideCurtainsImmediate(bool leftOpen, bool rightOpen)

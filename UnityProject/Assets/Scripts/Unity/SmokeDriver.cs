@@ -258,7 +258,41 @@ public class SmokeDriver : MonoBehaviour
             yield return Shot("a07_live_detestation_after");
         }
 
-        Note("All 7 PopCap Lex attacks (attack1..attack7: Torpedo, Big Bite, Orbital Meteor) + Enemy melee SLIDE & ranged multi-attack verified with 0 errors!");
+        // 8. Authentic PopCap Lex Walking Past Defeated Enemy's Gravestone while Next Enemy Scrolls In from Right!
+        var trojan1 = Array.Find(db.Creatures.creatures, c => c.id == "TrojanSpearman");
+        var trojan2 = Array.Find(db.Creatures.creatures, c => c.id == "TrojanWarrior");
+        if (trojan1 != null && trojan2 != null)
+        {
+            Call("StartChapterBattle", 0, 0); // Wave 1 of Book 1 Ch 1 (non-tutorial since 0-0 completed!)
+            yield return Sleep(0.45f);
+            if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+            yield return WaitIdle("walk setup", 8f);
+            // Spell 5-letter PLAYS (1.0 Heart -> instant KO on 1-HP Trojan Spearman!) -> triggers Gravestone rise -> Lex inchworm-walks past gravestone as Trojan Warrior scrolls in from right!
+            battle.Grid.SetExactLetters("PLAYSFUERFDNTJIS");
+            Call("RefreshBattleUI");
+            Call("OnTileInteracted", 0, 0, false); // P
+            Call("OnTileInteracted", 0, 1, false); // L
+            Call("OnTileInteracted", 0, 2, false); // A
+            Call("OnTileInteracted", 0, 3, false); // Y
+            Call("OnTileInteracted", 1, 0, false); // S
+            Call("OnAttackClicked");
+            // Wait until Wave 2 (TrojanWarrior) is scrolling in AND Lex is actively playing his 'walk' inchworm clip!
+            float wt = 0f;
+            while (wt < 10f && !(battle.CurrentEnemy != null && battle.CurrentEnemy.Data.id == "TrojanWarrior" &&
+                                 string.Equals(lexAnim.CurrentClipName, "walk", StringComparison.OrdinalIgnoreCase)))
+            {
+                wt += Time.deltaTime;
+                yield return null;
+            }
+            if (!string.Equals(lexAnim.CurrentClipName, "walk", StringComparison.OrdinalIgnoreCase))
+                throw new Exception($"Expected Lex to play 'walk' clip while advancing to TrojanWarrior, got '{lexAnim.CurrentClipName}' (enemy={battle.CurrentEnemy?.Data?.id})!");
+            yield return Sleep(0.75f);
+            yield return Shot("a08_lex_walking_past_gravestone");
+            yield return WaitIdle("post-walk arrival", 8f);
+            yield return Shot("a09_lex_arrived_wave2");
+        }
+
+        Note("All 7 PopCap Lex attacks (attack1..attack7: Torpedo, Big Bite, Orbital Meteor) + Enemy melee SLIDE & ranged multi-attack + Authentic Lex Walking Past Gravestone verified with 0 errors!");
     }
 
     private IEnumerator Missing6Script()
