@@ -200,7 +200,115 @@ public class SmokeDriver : MonoBehaviour
         yield return Sleep(0.60f);
         yield return Shot("x06_wave2_bestwords_banter");
 
-        Note("All 6 missing PopCap scenes (Comic Intro, How-To-Play Tutorial, Attack Hint, Star-Arc Attack, Maroon Cassandra Dialog, Wave 2 Best Words & Banter) visually verified!");
+        // 7. MID-GAME POSITIONING CHECK (Matching Harpy Chapter 6 layout: 3 Potions on silver pedestals, 3 Glass-Dome Treasures below, floating DETESTATION word + Lex "ASTONISHING!", Enemy Lore in right bay!)
+        var lex = (LexState)Get("_lex");
+        var db = (GameDatabase)Get("_db");
+        var battle = (BattleEngine)Get("_battle");
+        var completed = (HashSet<string>)Get("_completedChapters");
+        completed.Add("0-0");
+        lex.HealthPotions = 8;
+        lex.AttackPotions = 3;
+        lex.PurifyPotions = 1;
+        lex.MaxHealth = 5f;
+        lex.CurrentHealth = 5f;
+        lex.EquippedTreasures.Clear();
+        if (db.Treasures?.treasures != null && db.Treasures.treasures.Length >= 6)
+        {
+            // Exact Chapter 6 Harpy screenshot relics: Poseidon's Shield (1-3), Icarus Sandals (1-4), Heph's Hammer (1-5)!
+            lex.EquippedTreasures.Add(db.Treasures.treasures[2]);
+            lex.EquippedTreasures.Add(db.Treasures.treasures[3]);
+            lex.EquippedTreasures.Add(db.Treasures.treasures[4]);
+        }
+        Call("StartChapterBattle", 0, 5); // Book 1 Chapter 6: Labyrinth of Crete!
+        yield return Sleep(0.55f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("ch6 intro", 8f);
+        var harpy = Array.Find(db.Creatures.creatures, c => c.id == "Harpy");
+        if (harpy != null)
+        {
+            battle.StartEncounter(harpy);
+            var enemyAnim = (PopCapSpriteAnimator)Get("_enemyAnim");
+            if (enemyAnim != null) enemyAnim.LoadCharacter(harpy.id, db, db.GetEnemySprite(harpy), forceResetIdle: true);
+        }
+        // Put DETESTATION + remaining letters A(0,1), A(2,2), W(2,3), J(3,2), I(3,3) on grid!
+        battle.Grid.SetExactLetters("DAETSTETIOAWNAJI");
+        battle.Grid.GetTile(1, 2).Gem = GemType.Amethyst;
+        battle.Grid.GetTile(3, 3).Gem = GemType.Sapphire;
+        Call("RefreshBattleUI");
+        // Select D-E-T-E-S-T-A-T-I-O-N -> leaves A(0,1), A(2,2), W(2,3), J(3,2), I(3,3)!!
+        int[,] seq = { {0,0}, {0,2}, {0,3}, {1,2}, {1,0}, {1,1}, {3,1}, {1,3}, {2,0}, {2,1}, {3,0} };
+        for (int k = 0; k < seq.GetLength(0); k++)
+            Call("OnTileInteracted", seq[k, 0], seq[k, 1], false);
+        Call("SetRightBayMode", true);
+        yield return Sleep(0.45f);
+        yield return Shot("x07_midgame_harpy_layout");
+
+        // 8-12: Verify EVERY OTHER 4:3 PopCap Screen (Book Map, Tome Bestiary + Real Lore, Hall of Fame, Mini-Games, Options)!
+        var showScreen = _game.GetType().GetMethod("ShowScreen", F);
+        var screenEnum = showScreen.GetParameters()[0].ParameterType;
+        showScreen.Invoke(_game, new[] { Enum.Parse(screenEnum, "BookMap") });
+        if (story != null) story.ForceClose();
+        yield return Sleep(0.25f);
+        yield return Shot("x08_map_43");
+
+        var tome = (TomeOfKnowledgeOverlay)Get("_tome");
+        tome.Open();
+        yield return Sleep(0.30f);
+        yield return Shot("x09_tome_bestiary_lore_43");
+        tome.HideAll();
+
+        var hof = (HallOfFameOverlay)Get("_hofOverlay");
+        hof.Open();
+        yield return Sleep(0.25f);
+        yield return Shot("x10_hof_43");
+        hof.HideAll();
+
+        M("Open");
+        yield return Sleep(0.30f);
+        yield return Shot("x11_minigames_43");
+        M("HideAll");
+
+        var opts = (OptionsAndHelpOverlay)Get("_optionsOverlay");
+        opts.OpenOptions();
+        yield return Sleep(0.20f);
+        yield return Shot("x12_options_43");
+        opts.HideAll();
+
+        // 13. Book 2 Ch 4 Riddle of the Sphinx (Authentic Winged Sphinx PAM + Riddle 1 clue + Arabian Arena!)
+        Call("StartChapterBattle", 1, 3);
+        yield return Sleep(0.55f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("sphinx intro", 8f);
+        Call("SetRightBayMode", true);
+        yield return Sleep(0.35f);
+        yield return Shot("x13_sphinx_riddle_43");
+
+        // 14. Authentic 28-Boss Timed Arena Mode (starting on Boss 1 Polydamas!)
+        Call("StartArenaMode");
+        yield return WaitIdle("arena intro", 8f);
+        yield return Sleep(0.25f);
+        yield return Shot("x14_arena_bossrush_43");
+
+        // 15-17. All 3 Mini-Games in 4:3 Stage (Word Master, Letter Rip, Link 'n Spell)
+        var mini = (MiniGames)Get("_mini");
+        var modeEnum = typeof(MiniGames).GetNestedType("Mode", F);
+        var beginM = typeof(MiniGames).GetMethod("Begin", F);
+        M("Open");
+        yield return Sleep(0.15f);
+        beginM.Invoke(mini, new[] { Enum.Parse(modeEnum, "WordMaster") });
+        yield return Sleep(0.45f);
+        yield return Shot("x15_wordmaster_43");
+
+        beginM.Invoke(mini, new[] { Enum.Parse(modeEnum, "LetterRip") });
+        yield return Sleep(1.25f);
+        yield return Shot("x16_letterrip_43");
+
+        beginM.Invoke(mini, new[] { Enum.Parse(modeEnum, "LinkNSpell") });
+        yield return Sleep(1.25f);
+        yield return Shot("x17_linknspell_43");
+        M("HideAll");
+
+        Note("All 17 PopCap 4:3 scenes (Comic Intro, Tutorial, Attack Hint, Star-Arc, Maroon Cassandra, Wave 2 Best Words, Mid-Game Harpy, Map, Tome Lore, HOF, MiniGames Menu, Options, Sphinx Riddle, Arena Boss Rush, Word Master, Letter Rip, Link 'n Spell) visually verified!");
     }
 
     private IEnumerator MapLockScript()

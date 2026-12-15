@@ -1,214 +1,274 @@
 {
   "treasures": [
     {
-      "id": "AegisOfAthena",
-      "name": "Aegis of Athena",
-      "effectType": "defense_bonus",
-      "description": "Reduces all incoming enemy damage by 20%.",
-      "value": 0.2
-    },
-    {
-      "id": "ArchOfApollo",
-      "name": "Arch of Xyzzy",
-      "effectType": "letter_bonus",
-      "description": "Increases power of X, Y, and Z tiles.",
-      "value": 0.5
-    },
-    {
       "id": "ArtemisBow",
       "name": "Bow of Zyx",
-      "effectType": "letter_bonus",
-      "description": "Increases power of J, K, Q, V, W tiles.",
-      "value": 0.5
-    },
-    {
-      "id": "CloakOfShades",
-      "name": "Cloak of Shades",
-      "effectType": "dodge_chance",
-      "description": "Gives a 20% chance to dodge enemy attacks.",
-      "value": 0.2
-    },
-    {
-      "id": "EndlessGemPouch",
-      "name": "Endless Gem Pouch",
-      "effectType": "gem_spawn_boost",
-      "description": "Increases chance of creating gem tiles on 4+ letter words.",
-      "value": 0.25
-    },
-    {
-      "id": "FatesCoin",
-      "name": "Grim's Timepiece",
-      "effectType": "crit_chance",
-      "description": "Grants a 25% chance for words to deal +50% bonus damage.",
-      "value": 0.25
-    },
-    {
-      "id": "GargantuanGirdle",
-      "name": "Gargantuan Girdle",
-      "effectType": "long_word_bonus",
-      "description": "Words of 6+ letters deal +30% extra damage.",
-      "value": 0.3
+      "description": "Boosts words using the letters X, Y, or Z.",
+      "effectType": "letter_xyz",
+      "value": 0.5,
+      "book": 1,
+      "chapter": 1
     },
     {
       "id": "GoldenFleece",
       "name": "Golden Fleece",
-      "effectType": "poison_resist",
-      "description": "Reduces Poison and Plague damage by 50%.",
-      "value": 0.5
-    },
-    {
-      "id": "GorgonHead",
-      "name": "Medusa Bust",
-      "effectType": "petrify_resist",
-      "description": "Protects Lex against Petrify and Stun attacks.",
-      "value": 1.0
-    },
-    {
-      "id": "HandOfHercules",
-      "name": "Hand of Hercules",
-      "effectType": "attack_bonus",
-      "description": "Increases all word attack damage by 15%.",
-      "value": 0.15
-    },
-    {
-      "id": "HephaestusHammer",
-      "name": "Heph's Hammer",
-      "effectType": "gem_power_boost",
-      "description": "Increases all gem tile bonuses by +25%.",
-      "value": 0.25
-    },
-    {
-      "id": "HopeOfQua",
-      "name": "Quadrumvir Signet",
-      "effectType": "qu_bonus",
-      "description": "Words containing Q/Qu deal +50% extra damage.",
-      "value": 0.5
-    },
-    {
-      "id": "IcarusSandals",
-      "name": "Icarus Sandals",
-      "effectType": "scramble_free",
-      "description": "Scrambling the board has a 50% chance not to cost a turn.",
-      "value": 0.5
-    },
-    {
-      "id": "ImmortalWrappings",
-      "name": "Immortal Wrappings",
-      "effectType": "regen_heart",
-      "description": "Restores 0.25 Hearts after every 2nd word spelled.",
-      "value": 0.25
-    },
-    {
-      "id": "JeweledKey",
-      "name": "Jeweled Key",
-      "effectType": "gem_spawn_boost",
-      "description": "Upgrades newly spawned gems by one tier.",
-      "value": 1.0
-    },
-    {
-      "id": "MagicGenieLamp",
-      "name": "Genie Lamp",
-      "effectType": "potion_boost",
-      "description": "Boosts effects of Health and Power Up potions by +50%.",
-      "value": 0.5
-    },
-    {
-      "id": "MagicPen",
-      "name": "Magic Pen",
-      "effectType": "vowel_boost",
-      "description": "Increases damage of words with 3+ vowels by +20%.",
-      "value": 0.2
-    },
-    {
-      "id": "MagistratesMap",
-      "name": "Magistrate's Map",
-      "effectType": "xp_boost",
-      "description": "Increases XP gained from defeated enemies by +25%.",
-      "value": 0.25
+      "description": "Temporarily grants Lex a full extra heart of health.",
+      "effectType": "max_health_bonus",
+      "value": 1.0,
+      "book": 1,
+      "chapter": 2
     },
     {
       "id": "PoseidonsShield",
       "name": "Poseidon's Shield",
-      "effectType": "fire_resist",
-      "description": "Reduces Fire and Burn damage by 50%.",
-      "value": 0.5
+      "description": "Negates half a heart of damage each time Lex's enemies attack.",
+      "effectType": "flat_defense",
+      "value": 0.5,
+      "book": 1,
+      "chapter": 3
     },
     {
-      "id": "RobeOfTheShiftingEye",
-      "name": "Robe of the Unseen",
-      "effectType": "dodge_chance",
-      "description": "25% chance to reflect enemy status ailments.",
-      "value": 0.25
+      "id": "IcarusSandals",
+      "name": "Icarus Sandals",
+      "description": "Lex sometimes resists stun attacks and gets a chance at free Scrambles.",
+      "effectType": "stun_resist",
+      "value": 0.5,
+      "book": 1,
+      "chapter": 4
     },
     {
-      "id": "ScimitarOfJustice",
-      "name": "Scimitar of Justice",
-      "effectType": "bleed_attack",
-      "description": "5+ letter words inflict Bleed (0.5 dmg/turn for 2 turns).",
-      "value": 0.5
-    },
-    {
-      "id": "SilverCompass",
-      "name": "Silver Compass",
-      "effectType": "bonus_word_boost",
-      "description": "Bonus category words deal +50% extra damage.",
-      "value": 0.5
-    },
-    {
-      "id": "SlayerTalisman",
-      "name": "Slayer Talisman",
-      "effectType": "boss_slayer",
-      "description": "Deals +25% extra damage to Boss enemies.",
-      "value": 0.25
-    },
-    {
-      "id": "SphinxLantern",
-      "name": "Sphinx Lantern",
-      "effectType": "purify_auto",
-      "description": "Automatically purifies 1 plagued/smashed tile each turn.",
-      "value": 1.0
-    },
-    {
-      "id": "TabletOfTheAges",
-      "name": "Tablet of the Ages",
-      "effectType": "max_health_bonus",
-      "description": "Increases Lex's maximum health by +2 Hearts.",
-      "value": 2.0
+      "id": "HephaestusHammer",
+      "name": "Heph's Hammer",
+      "description": "Each of Lex's attacks causes an extra half a heart of damage.",
+      "effectType": "flat_attack",
+      "value": 0.5,
+      "book": 1,
+      "chapter": 5
     },
     {
       "id": "TheseusBoots",
       "name": "Boots of Theseus",
-      "effectType": "defense_bonus",
-      "description": "Reduces incoming damage by 0.25 Hearts per hit.",
-      "value": 0.25
+      "description": "Lex always resists stun attacks and shrugs off enemy impacts.",
+      "effectType": "stun_resist",
+      "value": 1.0,
+      "book": 1,
+      "chapter": 6
+    },
+    {
+      "id": "HandOfHercules",
+      "name": "Hand of Hercules",
+      "description": "Attacks cause extra damage (+0.5). Spell 'metal' words for bonus damage!",
+      "effectType": "metal_bonus",
+      "value": 0.5,
+      "book": 1,
+      "chapter": 7
+    },
+    {
+      "id": "AegisOfAthena",
+      "name": "Aegis of Athena",
+      "description": "Negates a full heart of damage each time Lex's enemies attack.",
+      "effectType": "flat_defense",
+      "value": 1.0,
+      "book": 1,
+      "chapter": 8
+    },
+    {
+      "id": "ArchOfApollo",
+      "name": "Arch of Xyzzy",
+      "description": "Greatly boosts words using the letters X, Y, or Z.",
+      "effectType": "letter_xyz",
+      "value": 1.0,
+      "book": 1,
+      "chapter": 9
+    },
+    {
+      "id": "GorgonHead",
+      "name": "Medusa Bust",
+      "description": "Adds a strong chance to resist petrify and power down.",
+      "effectType": "petrify_resist",
+      "value": 0.75,
+      "book": 1,
+      "chapter": 10
+    },
+    {
+      "id": "CloakOfShades",
+      "name": "Cloak of Shades",
+      "description": "Chance to resist poison attacks.",
+      "effectType": "poison_resist",
+      "value": 0.6,
+      "book": 2,
+      "chapter": 1
+    },
+    {
+      "id": "JeweledKey",
+      "name": "Jeweled Key",
+      "description": "Increased gem frequency and upgrades spawned gems.",
+      "effectType": "gem_spawn_boost",
+      "value": 1.0,
+      "book": 2,
+      "chapter": 2
     },
     {
       "id": "TomeOfTheAncients",
       "name": "Tome of Ancients",
-      "effectType": "attack_bonus",
-      "description": "Increases all word attack damage by 20%.",
-      "value": 0.2
+      "description": "Bonus damage for 'color' words.",
+      "effectType": "color_bonus",
+      "value": 0.5,
+      "book": 2,
+      "chapter": 3
     },
     {
-      "id": "WanderersCharm",
-      "name": "Wanderer's Hourglass",
-      "effectType": "potion_drop",
-      "description": "Increases potion drop chance after battles.",
-      "value": 0.3
-    },
-    {
-      "id": "WolfbaneNecklace",
-      "name": "Wolfbane Necklace",
-      "effectType": "ailment_resist",
-      "description": "Reduces duration of all status ailments by 1 turn.",
-      "value": 1.0
+      "id": "SphinxLantern",
+      "name": "Sphinx Lantern",
+      "description": "Boosts effect of healing potions.",
+      "effectType": "heal_potion_boost",
+      "value": 0.5,
+      "book": 2,
+      "chapter": 4
     },
     {
       "id": "WoodenParrot",
       "name": "Wooden Parrot",
-      "effectType": "letter_bonus",
-      "description": "Increases power of R, S, T, L, N tiles.",
-      "value": 0.25
+      "description": "All 'R' tiles cause double damage.",
+      "effectType": "letter_r_boost",
+      "value": 1.0,
+      "book": 2,
+      "chapter": 5
+    },
+    {
+      "id": "EndlessGemPouch",
+      "name": "Endless Gem Pouch",
+      "description": "Greatly increased gem frequency (even 4-letter words spawn gems!).",
+      "effectType": "gem_spawn_boost",
+      "value": 2.0,
+      "book": 2,
+      "chapter": 6
+    },
+    {
+      "id": "RobeOfTheShiftingEye",
+      "name": "Robe of the Unseen",
+      "description": "Chance to resist poison and fire attacks.",
+      "effectType": "poison_fire_resist",
+      "value": 0.75,
+      "book": 2,
+      "chapter": 7
+    },
+    {
+      "id": "MagicGenieLamp",
+      "name": "Genie Lamp",
+      "description": "Boosts effects of healing and power up potions.",
+      "effectType": "potion_boost",
+      "value": 0.5,
+      "book": 2,
+      "chapter": 8
+    },
+    {
+      "id": "TabletOfTheAges",
+      "name": "Tablet of the Ages",
+      "description": "Bonus damage for 'color' words and heals Lex.",
+      "effectType": "color_heal_bonus",
+      "value": 0.75,
+      "book": 2,
+      "chapter": 9
+    },
+    {
+      "id": "ScimitarOfJustice",
+      "name": "Scimitar of Justice",
+      "description": "All gems cause significantly more damage.",
+      "effectType": "gem_power_boost",
+      "value": 0.6,
+      "book": 2,
+      "chapter": 10
+    },
+    {
+      "id": "MagistratesMap",
+      "name": "Magistrate's Map",
+      "description": "Increased potion drop rate after victories.",
+      "effectType": "potion_drop",
+      "value": 0.3,
+      "book": 3,
+      "chapter": 1
+    },
+    {
+      "id": "WanderersCharm",
+      "name": "Wanderer's Hourglass",
+      "description": "Lengthens poison and burn damage on enemies.",
+      "effectType": "dot_extend",
+      "value": 1.0,
+      "book": 3,
+      "chapter": 2
+    },
+    {
+      "id": "GargantuanGirdle",
+      "name": "Gargantuan Girdle",
+      "description": "Resists tile smash and lock attacks.",
+      "effectType": "tile_resist",
+      "value": 0.55,
+      "book": 3,
+      "chapter": 3
+    },
+    {
+      "id": "WolfbaneNecklace",
+      "name": "Wolfbane Necklace",
+      "description": "Spell 'mammal' words for extra damage.",
+      "effectType": "mammal_bonus",
+      "value": 0.5,
+      "book": 3,
+      "chapter": 4
+    },
+    {
+      "id": "SilverCompass",
+      "name": "Silver Compass",
+      "description": "Greatly increased potion drop rate after victories.",
+      "effectType": "potion_drop",
+      "value": 0.6,
+      "book": 3,
+      "chapter": 5
+    },
+    {
+      "id": "FatesCoin",
+      "name": "Grim's Timepiece",
+      "description": "Greatly lengthens poison and fire damage on enemies.",
+      "effectType": "dot_extend",
+      "value": 2.0,
+      "book": 3,
+      "chapter": 6
+    },
+    {
+      "id": "HopeOfQua",
+      "name": "Quadrumvir Signet",
+      "description": "Spell words containing 'QUA' for bonus damage and purify.",
+      "effectType": "qua_bonus",
+      "value": 0.75,
+      "book": 3,
+      "chapter": 7
+    },
+    {
+      "id": "ImmortalWrappings",
+      "name": "Immortal Wrappings",
+      "description": "Greatly resists tile smash and lock attacks.",
+      "effectType": "tile_resist",
+      "value": 0.9,
+      "book": 3,
+      "chapter": 8
+    },
+    {
+      "id": "SlayerTalisman",
+      "name": "Slayer Talisman",
+      "description": "Spell 'mammal' words for extra damage and bleed.",
+      "effectType": "mammal_bleed_bonus",
+      "value": 0.75,
+      "book": 3,
+      "chapter": 9
+    },
+    {
+      "id": "MagicPen",
+      "name": "The Magic Pen",
+      "description": "Chance to stun enemy on every word attack.",
+      "effectType": "stun_enemy",
+      "value": 0.35,
+      "book": 3,
+      "chapter": 10
     }
   ]
 }

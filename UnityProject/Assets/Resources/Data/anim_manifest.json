@@ -2779,8 +2779,8 @@
     },
     {
       "id": "SphinxPuzzle",
-      "cellWidth": 130,
-      "cellHeight": 180,
+      "cellWidth": 180,
+      "cellHeight": 164,
       "totalFrames": 22,
       "clips": [
         {
@@ -4411,6 +4411,286 @@
           "name": "walk",
           "start": 14,
           "count": 10
+        }
+      ]
+    },
+    {
+      "id": "SphinxRiddle2",
+      "cellWidth": 180,
+      "cellHeight": 164,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SphinxRiddle3",
+      "cellWidth": 180,
+      "cellHeight": 164,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SphinxRiddle4",
+      "cellWidth": 180,
+      "cellHeight": 164,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SphinxRiddle5",
+      "cellWidth": 180,
+      "cellHeight": 164,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HydraHead2",
+      "cellWidth": 180,
+      "cellHeight": 129,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HydraHead3",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HydraHead4",
+      "cellWidth": 180,
+      "cellHeight": 127,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HydraHead5",
+      "cellWidth": 180,
+      "cellHeight": 138,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HydraHead6",
+      "cellWidth": 180,
+      "cellHeight": 150,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HydraHead7",
+      "cellWidth": 180,
+      "cellHeight": 138,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
         }
       ]
     }

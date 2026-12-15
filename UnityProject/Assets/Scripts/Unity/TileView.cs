@@ -121,21 +121,22 @@ namespace BookwormAdventures.Unity
 
         private IEnumerator SelectLightUpCoroutine(Color tint)
         {
+            // Quick golden burst as tile launches off shelf into arena word, then leave bookcase slot cleanly empty!
             SelectGlowImage.enabled = true;
-            float dur = 0.22f;
+            float dur = 0.16f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                float a = Mathf.Lerp(1f, 0.55f, u);
-                float sc = Mathf.Lerp(1.22f, 1.02f, u);
+                float a = Mathf.Lerp(0.95f, 0f, u);
+                float sc = Mathf.Lerp(1.18f, 0.92f, u);
                 SelectGlowImage.color = new Color(tint.r, tint.g, tint.b, a);
                 SelectGlowImage.rectTransform.localScale = new Vector3(sc, sc, 1f);
                 yield return null;
             }
             SelectGlowImage.rectTransform.localScale = Vector3.one;
-            if (!_isSelected) SelectGlowImage.enabled = false;
+            SelectGlowImage.enabled = false;
             _flashCo = null;
         }
 
@@ -275,17 +276,14 @@ namespace BookwormAdventures.Unity
             if (sp != null)
                 BackgroundImage.sprite = sp;
 
-            // Authentic Bookworm behavior: when selected (sitting up on the Altar), illuminate its board slot softly!
+            // Authentic Bookworm behavior: when selected (floating in arena), vacate the bookcase shelf cleanly!
             if (state.IsSelected)
             {
-                BackgroundImage.color = new Color(0.95f, 0.85f, 0.55f, 0.42f);
-                LetterText.color = new Color(1f, 0.92f, 0.55f, 0.45f);
+                BackgroundImage.color = new Color(1f, 1f, 1f, 0f);
+                LetterText.color = new Color(1f, 1f, 1f, 0f);
                 ClearHintPulse();
                 if (SelectGlowImage != null && _flashCo == null)
-                {
-                    SelectGlowImage.enabled = true;
-                    SelectGlowImage.color = new Color(1f, 0.86f, 0.25f, 0.55f);
-                }
+                    SelectGlowImage.enabled = false;
             }
             else
             {
@@ -326,7 +324,7 @@ namespace BookwormAdventures.Unity
                 PipImage.enabled = pipSp != null && !state.IsSelected;
             }
 
-            if (state.Hazard != TileHazard.None)
+            if (state.Hazard != TileHazard.None && !state.IsSelected)
             {
                 HazardOverlayImage.enabled = true;
                 string hazSprite = state.Hazard switch

@@ -70,34 +70,53 @@ namespace BookwormAdventures.Unity
             _getCompletedChapterCount = getCompletedChapterCount;
             _onClose = onClose;
 
-            _root = Panel("TomeOfKnowledge", parent, new Color(0.08f, 0.05f, 0.03f, 0.96f), _db.GetSprite("HOF/background"));
+            _root = Panel("TomeOfKnowledge", parent, new Color(0.10f, 0.02f, 0.02f));
             Stretch(_root.GetComponent<RectTransform>());
 
+            // Official PopCap Widescreen Crimson Velvet Side Curtains flanking the 4:3 (800x600) Tome Stage!
+            var wcL = Panel("TOKCurtainL", _root.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
+            wcL.GetComponent<Image>().raycastTarget = false;
+            Rect(wcL.GetComponent<RectTransform>(), 0f, 0f, 0.28f, 1f);
+            var wcR = Panel("TOKCurtainR", _root.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
+            wcR.GetComponent<Image>().raycastTarget = false;
+            Rect(wcR.GetComponent<RectTransform>(), 0.72f, 0f, 1f, 1f);
+
+            var stage = Panel("TOKStage800x600", _root.transform, new Color(0.08f, 0.05f, 0.03f, 0.98f), _db.GetSprite("HOF/background"));
+            var stRt = stage.GetComponent<RectTransform>();
+            stRt.anchorMin = new Vector2(0.5f, 0f);
+            stRt.anchorMax = new Vector2(0.5f, 1f);
+            stRt.pivot = new Vector2(0.5f, 0.5f);
+            stRt.offsetMin = Vector2.zero;
+            stRt.offsetMax = Vector2.zero;
+            var arf = stage.AddComponent<AspectRatioFitter>();
+            arf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            arf.aspectRatio = 800f / 600f;
+
             // Top bar with PopCap TOKtitle.png + Back button
-            var top = Panel("TOKTop", _root.transform, new Color(0.12f, 0.07f, 0.03f, 0.92f));
+            var top = Panel("TOKTop", stage.transform, new Color(0.12f, 0.07f, 0.03f, 0.92f));
             Rect(top.GetComponent<RectTransform>(), 0f, 0.87f, 1f, 1f);
 
             var backBtn = ImgBtn("TOKBack", top.transform, _db.GetSprite("Sliced/btn_back_normal"), Close);
-            Rect(backBtn.GetComponent<RectTransform>(), 0.015f, 0.14f, 0.14f, 0.86f);
+            Rect(backBtn.GetComponent<RectTransform>(), 0.015f, 0.14f, 0.16f, 0.86f);
 
             var titleGo = Panel("TOKTitle", top.transform, Color.white, _db.GetSprite("StatsBook/TOKtitle"));
             titleGo.GetComponent<Image>().preserveAspect = true;
-            Rect(titleGo.GetComponent<RectTransform>(), 0.24f, 0.12f, 0.76f, 0.88f);
+            Rect(titleGo.GetComponent<RectTransform>(), 0.22f, 0.10f, 0.78f, 0.90f);
 
             // 5 Tabs row (Bestiary, Treasures, Gems, Chronicle, Clips & Giggles)
-            string[] tabLabels = { "BESTIARY (155)", "TREASURES (30)", "GEMS & POWERS", "CHRONICLE", "CLIPS & GIGGLES" };
+            string[] tabLabels = { "BESTIARY", "TREASURES", "GEMS", "CHRONICLE", "CLIPS" };
             for (int i = 0; i < 5; i++)
             {
                 int idx = i;
-                var b = StyledBtn($"TOKTab_{i}", _root.transform, tabLabels[i], () => SelectTab(idx),
-                    null, new Color(0.24f, 0.14f, 0.06f), 14);
+                var b = StyledBtn($"TOKTab_{i}", stage.transform, tabLabels[i], () => SelectTab(idx),
+                    null, new Color(0.24f, 0.14f, 0.06f), 13);
                 AddOutline(b.gameObject, new Color(0.95f, 0.76f, 0.24f, 0.9f));
                 Rect(b.GetComponent<RectTransform>(), 0.025f + i * 0.192f, 0.785f, 0.208f + i * 0.192f, 0.855f);
                 _tabBtns[i] = b;
             }
 
             // Content host frame
-            var body = Panel("TOKBody", _root.transform, new Color(0.11f, 0.06f, 0.03f, 0.90f));
+            var body = Panel("TOKBody", stage.transform, new Color(0.11f, 0.06f, 0.03f, 0.90f));
             Rect(body.GetComponent<RectTransform>(), 0.03f, 0.03f, 0.97f, 0.77f);
             AddOutline(body, new Color(0.95f, 0.76f, 0.24f, 0.95f));
 
@@ -154,6 +173,21 @@ namespace BookwormAdventures.Unity
             else if (_tab == 4) RefreshClips();
         }
 
+        private readonly List<CreatureData> _bestiaryList = new List<CreatureData>();
+
+        private List<CreatureData> GetBestiaryList()
+        {
+            if (_bestiaryList.Count > 0 || _db?.Creatures?.creatures == null) return _bestiaryList;
+            foreach (var c in _db.Creatures.creatures)
+            {
+                if (c == null || string.IsNullOrEmpty(c.id)) continue;
+                if (c.id.StartsWith("HydraHead", StringComparison.Ordinal) || c.id.StartsWith("SphinxRiddle", StringComparison.Ordinal))
+                    continue;
+                _bestiaryList.Add(c);
+            }
+            return _bestiaryList;
+        }
+
         private void BuildBestiaryPanel(Transform parent)
         {
             _bestiaryPanel = Panel("BestiaryPanel", parent, Color.clear);
@@ -174,7 +208,8 @@ namespace BookwormAdventures.Unity
                 var b = StyledBtn($"CrBtn_{i}", listHost.transform, "", () =>
                 {
                     int gIdx = _bestiaryPage * 12 + slot;
-                    if (_db.Creatures.creatures != null && gIdx < _db.Creatures.creatures.Length)
+                    var bl = GetBestiaryList();
+                    if (gIdx < bl.Count)
                     {
                         _selectedCreatureIdx = gIdx;
                         _audio.PlaySfx("click1", 0.75f);
@@ -199,7 +234,7 @@ namespace BookwormAdventures.Unity
             // Pagination controls
             var prev = StyledBtn("BPrev", _bestiaryPanel.transform, "< PREV", () =>
             {
-                int pages = Mathf.Max(1, Mathf.CeilToInt((_db.Creatures.creatures?.Length ?? 1) / 12f));
+                int pages = Mathf.Max(1, Mathf.CeilToInt(GetBestiaryList().Count / 12f));
                 _bestiaryPage = (_bestiaryPage + pages - 1) % pages;
                 _audio.PlaySfx("click2", 0.7f);
                 RefreshBestiary();
@@ -211,7 +246,7 @@ namespace BookwormAdventures.Unity
 
             var next = StyledBtn("BNext", _bestiaryPanel.transform, "NEXT >", () =>
             {
-                int pages = Mathf.Max(1, Mathf.CeilToInt((_db.Creatures.creatures?.Length ?? 1) / 12f));
+                int pages = Mathf.Max(1, Mathf.CeilToInt(GetBestiaryList().Count / 12f));
                 _bestiaryPage = (_bestiaryPage + 1) % pages;
                 _audio.PlaySfx("click2", 0.7f);
                 RefreshBestiary();
@@ -240,15 +275,15 @@ namespace BookwormAdventures.Unity
 
         private void RefreshBestiary()
         {
-            var list = _db.Creatures.creatures;
-            if (list == null || list.Length == 0) return;
-            int pages = Mathf.Max(1, Mathf.CeilToInt(list.Length / 12f));
-            _bestiaryPageText.text = $"Page {_bestiaryPage + 1} / {pages}  ({_hof.DefeatedCreatureIds.Count}/{list.Length} Slain)";
+            var list = GetBestiaryList();
+            if (list == null || list.Count == 0) return;
+            int pages = Mathf.Max(1, Mathf.CeilToInt(list.Count / 12f));
+            _bestiaryPageText.text = $"Page {_bestiaryPage + 1} / {pages}  ({_hof.DefeatedCreatureIds.Count}/{list.Count} Slain)";
 
             for (int i = 0; i < 12; i++)
             {
                 int idx = _bestiaryPage * 12 + i;
-                if (idx >= list.Length)
+                if (idx >= list.Count)
                 {
                     _creatureBtns[i].gameObject.SetActive(false);
                     continue;
@@ -261,25 +296,30 @@ namespace BookwormAdventures.Unity
                 _creatureChecks[i].enabled = _hof.DefeatedCreatureIds.Contains(c.id);
             }
 
-            var cur = list[Mathf.Clamp(_selectedCreatureIdx, 0, list.Length - 1)];
+            var cur = list[Mathf.Clamp(_selectedCreatureIdx, 0, list.Count - 1)];
             _creatureTitleText.text = cur.name + (cur.isBoss ? "  [BOSS]" : "");
             _previewAnim.LoadCharacter(cur.id, _db, _db.GetEnemySprite(cur), forceResetIdle: true);
 
             bool slain = _hof.DefeatedCreatureIds.Contains(cur.id);
             string traits = (cur.traits != null && cur.traits.Length > 0) ? string.Join(", ", cur.traits) : "None";
             var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"Book {cur.book}   |   HP: {cur.maxHealth:0.##} Hearts   |   XP: {Mathf.Max(1, cur.xp)}   |   {(slain ? "DEFEATED" : "UNDEFEATED")}");
-            sb.AppendLine($"Traits: {traits}");
+            sb.AppendLine($"Book {cur.book}  •  HP: {cur.maxHealth:0.##}  •  XP: {Mathf.Max(1, cur.xp)}  •  {(slain ? "SLAIN" : "NEW")}");
+            if (traits != "None") sb.AppendLine($"Traits: {traits}");
             if (cur.attacks != null && cur.attacks.Length > 0)
             {
-                sb.AppendLine("Attacks:");
-                for (int a = 0; a < Mathf.Min(cur.attacks.Length, 3); a++)
+                sb.Append("Attacks: ");
+                int show = Mathf.Min(cur.attacks.Length, 2);
+                for (int a = 0; a < show; a++)
                 {
-                    var atk = cur.attacks[a];
-                    string eff = (atk.effects != null && atk.effects.Length > 0) ? $" [{string.Join(", ", atk.effects).Replace("Effect", "").Replace("Ailment", "")}]" : "";
-                    sb.AppendLine($"• {atk.name} ({atk.damage:0.##} HP){eff}");
+                    if (a > 0) sb.Append(", ");
+                    sb.Append($"{cur.attacks[a].name} ({cur.attacks[a].damage:0.##})");
                 }
+                sb.AppendLine();
             }
+            string lore = _db.GetCreatureLore(cur.id);
+            if (!string.IsNullOrEmpty(lore))
+                sb.Append(lore);
+            _creatureDetailText.fontSize = 11;
             _creatureDetailText.text = sb.ToString().TrimEnd();
         }
 

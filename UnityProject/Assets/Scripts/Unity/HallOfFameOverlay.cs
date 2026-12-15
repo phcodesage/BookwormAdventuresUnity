@@ -39,52 +39,70 @@ namespace BookwormAdventures.Unity
             _getCompletedChapters = getCompletedChapters;
             _onClose = onClose; _onLaunchArena = onLaunchArena; _onLaunchMiniGames = onLaunchMiniGames;
 
-            _root = Panel("HallOfFame", parent, Color.white, _db.GetSprite("HOF/background"));
+            _root = Panel("HallOfFame", parent, new Color(0.10f, 0.02f, 0.02f));
             Stretch(_root.GetComponent<RectTransform>());
 
+            var wcL = Panel("HOFCurtainL", _root.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
+            wcL.GetComponent<Image>().raycastTarget = false;
+            Rect(wcL.GetComponent<RectTransform>(), 0f, 0f, 0.28f, 1f);
+            var wcR = Panel("HOFCurtainR", _root.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
+            wcR.GetComponent<Image>().raycastTarget = false;
+            Rect(wcR.GetComponent<RectTransform>(), 0.72f, 0f, 1f, 1f);
+
+            var stage = Panel("HOFStage800x600", _root.transform, Color.white, _db.GetSprite("HOF/background"));
+            var stRt = stage.GetComponent<RectTransform>();
+            stRt.anchorMin = new Vector2(0.5f, 0f);
+            stRt.anchorMax = new Vector2(0.5f, 1f);
+            stRt.pivot = new Vector2(0.5f, 0.5f);
+            stRt.offsetMin = Vector2.zero;
+            stRt.offsetMax = Vector2.zero;
+            var arf = stage.AddComponent<AspectRatioFitter>();
+            arf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            arf.aspectRatio = 800f / 600f;
+
             // Top bar (PopCap HOF/background.png already has the golden "HALL OF FAME" header baked in!)
-            var backBtn = ImgBtn("HOFBack", _root.transform, _db.GetSprite("Sliced/btn_back_normal"), Close);
-            Rect(backBtn.GetComponent<RectTransform>(), 0.02f, 0.88f, 0.14f, 0.97f);
+            var backBtn = ImgBtn("HOFBack", stage.transform, _db.GetSprite("Sliced/btn_back_normal"), Close);
+            Rect(backBtn.GetComponent<RectTransform>(), 0.02f, 0.88f, 0.18f, 0.97f);
 
             // 3 PopCap Sliced HOF Tabs (`hof_tab_adventure`, `hof_tab_arena`, `hof_tab_minigames`)
             string[] tabSprites = { "hof_tab_adventure", "hof_tab_arena", "hof_tab_minigames" };
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
-                var go = Panel($"HOFTab_{i}", _root.transform, Color.white, _db.GetSprite($"Sliced/{tabSprites[i]}_lit"));
+                var go = Panel($"HOFTab_{i}", stage.transform, Color.white, _db.GetSprite($"Sliced/{tabSprites[i]}_lit"));
                 var img = go.GetComponent<Image>();
                 img.preserveAspect = true;
                 var btn = go.AddComponent<Button>();
                 btn.onClick.AddListener(() => SelectTab(idx));
-                Rect(go.GetComponent<RectTransform>(), 0.10f + i * 0.27f, 0.77f, 0.36f + i * 0.27f, 0.86f);
+                Rect(go.GetComponent<RectTransform>(), 0.08f + i * 0.28f, 0.77f, 0.35f + i * 0.28f, 0.86f);
                 _tabImgs[i] = img;
             }
 
             // Left & Right Parchment Record Panels
-            var leftCard = Panel("HOFLeft", _root.transform, Color.white, _db.GetSprite("Root/dialogbox"));
-            Rect(leftCard.GetComponent<RectTransform>(), 0.04f, 0.12f, 0.49f, 0.76f);
+            var leftCard = Panel("HOFLeft", stage.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            Rect(leftCard.GetComponent<RectTransform>(), 0.03f, 0.12f, 0.49f, 0.76f);
 
-            _leftTitleText = Txt("HOFLTitle", leftCard.transform, 18, TextAnchor.MiddleCenter, new Color(0.22f, 0.08f, 0.02f));
+            _leftTitleText = Txt("HOFLTitle", leftCard.transform, 16, TextAnchor.MiddleCenter, new Color(0.22f, 0.08f, 0.02f));
             _leftTitleText.fontStyle = FontStyle.Bold;
             Rect(_leftTitleText.rectTransform, 0.16f, 0.80f, 0.84f, 0.94f);
 
-            _leftBodyText = Txt("HOFLBody", leftCard.transform, 15, TextAnchor.UpperLeft, new Color(0.16f, 0.07f, 0.02f));
+            _leftBodyText = Txt("HOFLBody", leftCard.transform, 13, TextAnchor.UpperLeft, new Color(0.16f, 0.07f, 0.02f));
             _leftBodyText.fontStyle = FontStyle.Bold;
             Rect(_leftBodyText.rectTransform, 0.155f, 0.14f, 0.855f, 0.74f);
 
-            var rightCard = Panel("HOFRight", _root.transform, Color.white, _db.GetSprite("Root/dialogbox"));
-            Rect(rightCard.GetComponent<RectTransform>(), 0.51f, 0.12f, 0.96f, 0.76f);
+            var rightCard = Panel("HOFRight", stage.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            Rect(rightCard.GetComponent<RectTransform>(), 0.51f, 0.12f, 0.97f, 0.76f);
 
-            _rightTitleText = Txt("HOFRTitle", rightCard.transform, 18, TextAnchor.MiddleCenter, new Color(0.22f, 0.08f, 0.02f));
+            _rightTitleText = Txt("HOFRTitle", rightCard.transform, 16, TextAnchor.MiddleCenter, new Color(0.22f, 0.08f, 0.02f));
             _rightTitleText.fontStyle = FontStyle.Bold;
             Rect(_rightTitleText.rectTransform, 0.16f, 0.80f, 0.84f, 0.94f);
 
-            _rightBodyText = Txt("HOFRBody", rightCard.transform, 15, TextAnchor.UpperLeft, new Color(0.16f, 0.07f, 0.02f));
+            _rightBodyText = Txt("HOFRBody", rightCard.transform, 13, TextAnchor.UpperLeft, new Color(0.16f, 0.07f, 0.02f));
             _rightBodyText.fontStyle = FontStyle.Bold;
             Rect(_rightBodyText.rectTransform, 0.155f, 0.14f, 0.855f, 0.74f);
 
             // Bottom contextual Play Action button
-            var actGo = Panel("HOFActionBtn", _root.transform, Color.white, _db.GetSprite("Sliced/dialog_btn_normal"));
+            var actGo = Panel("HOFActionBtn", stage.transform, Color.white, _db.GetSprite("Sliced/dialog_btn_normal"));
             Rect(actGo.GetComponent<RectTransform>(), 0.34f, 0.02f, 0.66f, 0.11f);
             _actionBtn = actGo.AddComponent<Button>();
             _actionBtn.onClick.AddListener(() =>

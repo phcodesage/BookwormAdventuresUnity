@@ -18,7 +18,8 @@
         "Ooh, you wait!",
         "Urk!",
         "I did it! No wonder I'm so famous!"
-      ]
+      ],
+      "lore": "Son of Philip II of Macedon, Alexander extended his father's\nempire across most of the known world and spread Greek culture\nfar beyond its humble origins."
     },
     {
       "id": "AngryRam",
@@ -35,7 +36,8 @@
         "What day is it?",
         "Where am I?",
         "RAAAAAM!!"
-      ]
+      ],
+      "lore": "\"With a screech that quailed our souls, the\nram leapt forward. It ate many of my men, and\nwe were forced to withdraw for a time.\"\n-from The Lost E-mails of Odysseus"
     },
     {
       "id": "Banshee",
@@ -51,7 +53,8 @@
         "Uff!",
         "Oof!",
         "How come nobody never stays to chat?!"
-      ]
+      ],
+      "lore": "Many tourists avoid Banshees on account of\ntheir heart-blanching screech. But for those\nwho can endure the soul-chilling horror of\nthe scream, Banshees are a must-see!\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "Basilisk",
@@ -74,7 +77,8 @@
         "I can't take it!",
         "Urg!",
         "Whee! I killed you!"
-      ]
+      ],
+      "lore": "\"Basilisks are well known for their petrifying\nstare and venomous poison; what is less known\nis that they also love karaoke.\""
     },
     {
       "id": "CaledonianBoar",
@@ -91,7 +95,8 @@
         "Nice attack--JERK!",
         "I eat guys like you for breakfast!",
         "Ham-hocked!"
-      ]
+      ],
+      "lore": "Wanted: Hunters, heroes for Boar-killing,\ncity-saving. Successful applicant to receive\ntasteful tusk and pelt set. Apply at Public\nSafety Dept., Calydon."
     },
     {
       "id": "CentaurArcher",
@@ -110,7 +115,8 @@
         "You're cruisin' for a smackin'!",
         "I'm gonna hurt you now!",
         "Yeah! Who's the hunter? Whoop! Whoop!"
-      ]
+      ],
+      "lore": "\"Ah, a hunter's life is the best. I hunt\neight days a week, and that's not even\ncounting weekends.\""
     },
     {
       "id": "CentaurWarrior",
@@ -126,7 +132,8 @@
         "Tough guy, huh?",
         "This is brutal!",
         "Told you I was strong!"
-      ]
+      ],
+      "lore": "\"Grappling is a fine sport, good for your\nbody as well as your mind. I'll wrestle\nanybody who disagrees with me.\""
     },
     {
       "id": "Cerberus",
@@ -142,7 +149,8 @@
         "Bad dog... dogs... whatever!",
         "Anybody got a rolled-up newspaper?",
         "Okay, fine, I'll leave!"
-      ]
+      ],
+      "lore": "Travellers are advised to avoid\nCerberus at all costs.\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "CernianHind",
@@ -157,7 +165,8 @@
         "At least you're graceful.",
         "Seems a pity to smack so noble a beast.",
         "Hind-slapped!"
-      ]
+      ],
+      "lore": "Missing: One golden horned, bronze-hooved\ndeer. Likes to outrun arrows. If found,\nplease return to Artemis c/o The Gods,\nMt. Olympus. Reward $$$"
     },
     {
       "id": "Charybdis",
@@ -179,7 +188,8 @@
         "I'm too awesome to die!",
         "I can't swim!",
         "See? Aren't you happier now?"
-      ]
+      ],
+      "lore": "Daughter to Poseidon and Gaia, Charybdis takes\nthe form of a horrific whirlpool, sucking in any\nsailors foolish enough to approach."
     },
     {
       "id": "Chimera",
@@ -201,7 +211,8 @@
         "There's gotta be some trick to this!",
         "Face it, dude--you're ugly!",
         "Chimera power!"
-      ]
+      ],
+      "lore": "The original Chimera died long ago at the\nhands of the hero Bellerophon, though lesser\nChimerae still prowl the Labyrinth of Crete.\n-Pliny the Absent's Naturalis Historia"
     },
     {
       "id": "Circe",
@@ -221,7 +232,8 @@
         "I hate magic!",
         "I hate to hit a girl, but for you I'll make an exception!",
         "I've met Odysseus, I've fought Odysseus... You, my friend, are no Odysseus!"
-      ]
+      ],
+      "lore": "\"I detest worms.\"\n-from Circe's private diary"
     },
     {
       "id": "CyclopsHerder",
@@ -242,7 +254,8 @@
         "Unk!",
         "Worm dead! Herd safe! ME AM GREATEST!",
         "Worm dead. Somehow, me still feel empty."
-      ]
+      ],
+      "lore": "Though brutish and stupid, the Cyclops Herder\nhas a wonderfully beautiful singing voice and\nan innate sense of rhythm.\n-from Homer's Book o' Beasties"
     },
     {
       "id": "CyclopsWarrior",
@@ -269,7 +282,8 @@
         "Clobbered!",
         "Me great! Me triumphant! Me handsomest!",
         "Me best! Worm puny!"
-      ]
+      ],
+      "lore": "Lonely nights, me turn eye to heavens,\nSearch stars for answers, find none,\nEat goats to feel better.\n-Cyclops Poetry Competition runner-up"
     },
     {
       "id": "Deino",
@@ -293,7 +307,8 @@
         "I can still win!",
         "Help me, Professor Codex!",
         "You were fated to die."
-      ]
+      ],
+      "lore": "\"It takes work, but if you can get someone\nto really dread you, you know you've done a\ngood job as a monster.\""
     },
     {
       "id": "Dryad",
@@ -319,7 +334,8 @@
         "Aw, it's okay!",
         "I forgive you!",
         "Can I call you?"
-      ]
+      ],
+      "lore": "\"I love trees. I mean like wow, man, trees.\nThey're so chill and relaxed, just grooving\nto their thing all day.\""
     },
     {
       "id": "EnchantedEagle",
@@ -334,7 +350,8 @@
         "Peck on somebody your own size!",
         "Caw. Caw. Caw.",
         "Pecked into submission!"
-      ]
+      ],
+      "lore": "\"The second of the sailors I made into a\nsoaring eagle. I'd lost a discus on the roof\nearlier in the day and I thought, 'Hey, I bet\nan eagle could get that.'\"\n-from Circe's private diary"
     },
     {
       "id": "EnchantedHound",
@@ -350,7 +367,8 @@
         "This is a nightmare!",
         "Oof!",
         "Bad dog! Bad!"
-      ]
+      ],
+      "lore": "\"The first of the sailors, I transformed into a\nhound. I don't know why, exactly. He just\nseemed kinda doggy to me.\"\n-from Circe's private diary"
     },
     {
       "id": "EnchantedLion",
@@ -365,7 +383,8 @@
         "Clawed!",
         "Roar. Roar.",
         "Wasted!"
-      ]
+      ],
+      "lore": "\"The third of the sailors, I changed into a\nfierce and proud lion. I've always been kind\nof a cat person, and it just felt right.\"\n-from Circe's private diary"
     },
     {
       "id": "EnchantedRam",
@@ -380,7 +399,8 @@
         "This had better be the last ram I ever have to fight!",
         "Rammed!",
         "Baaah."
-      ]
+      ],
+      "lore": "\"The fourth sailor I remade in the shape\nof a ram, mostly because Poseidon bet me\ntwenty bucks I couldn't.\"\n-from Circe's private diary"
     },
     {
       "id": "EnchantedScorpion",
@@ -399,7 +419,8 @@
         "No fair! Your tail is pointy!",
         "Beaten by a bug!",
         "Click. Chitter."
-      ]
+      ],
+      "lore": "\"The fifth sailor, I went one way and the other\nfor a while until wham--'Scorpion!'--it just\nhit me.\"\n-from Circe's private diary"
     },
     {
       "id": "EnchantedSerpent",
@@ -422,7 +443,8 @@
         "Only cowards use poison!",
         "So unfair!",
         "Hss. Sss."
-      ]
+      ],
+      "lore": "\"The last sailor I made into a serpent. No\nreason at all, just totally spontaneous.\"\n-from Circe's private diary"
     },
     {
       "id": "Enyo",
@@ -445,7 +467,8 @@
         "I must be brave!",
         "Old one-eyed ladies are tough!",
         "Come sisters! We feed!"
-      ]
+      ],
+      "lore": "\"For me, nothing beats really horrifying\nsomebody. The look on their face is always\nworth it.\""
     },
     {
       "id": "ErymanthianBoar",
@@ -462,7 +485,8 @@
         "Calm down!",
         "That's not helping!",
         "Snort! SNORT!"
-      ]
+      ],
+      "lore": "Goddess seeking monster boar or pig for laying\nwaste to farmers' fields, general destruction.\nMust be in good shape. Bad temper and enormous\ntusks a plus."
     },
     {
       "id": "Ewe",
@@ -477,7 +501,8 @@
         "For a poor defenseless creature you sure are kicking my butt!",
         "Don't make me do this!",
         "Oh come on, beaten by a ewe? A EWE?"
-      ]
+      ],
+      "lore": "\"Suddenly we were beset by a flock of enraged and\nbloodthirsty ewes. They ate many of my men,\nand we were forced to withdraw for a time.\"\n-from The Lost E-Mails of Odysseus"
     },
     {
       "id": "GreaterBasilisk",
@@ -503,7 +528,8 @@
         "I can do it!",
         "Cassandra needs me!",
         "So close..."
-      ]
+      ],
+      "lore": "\"My mother was a rooster and my father was\na viper. Is it any wonder I'm such a mess?\""
     },
     {
       "id": "Griffon",
@@ -524,7 +550,8 @@
         "I can handle the claws; it's the beak that gets me!",
         "Skwawk!",
         "It was the eagle bit that did me in!"
-      ]
+      ],
+      "lore": "Combining the strength of the eagle and the\nnobility of the lion, the Griffon is one of the\nmost majestic creatures known to man. A single\nsighting can make the career of a natural\nhistorian, assuming he survives the encounter.\n-Pliny the Absent's Naturalis Historia"
     },
     {
       "id": "Harpy",
@@ -546,7 +573,8 @@
         "Where am I?",
         "Back off, lady!",
         "Worms are weak!"
-      ]
+      ],
+      "lore": "Popular accounts describe the Harpy as a\nhorrific stinking bird-woman. A more\neven-\nhanded depiction takes note of its\nbeautiful plumage and carefully tended claws.\n-Pliny the Absent's Naturalis Historia"
     },
     {
       "id": "HarpyWitch",
@@ -569,7 +597,8 @@
         "I won't let you stop me!",
         "Cassandra needs me!",
         "Harpy witches unite!"
-      ]
+      ],
+      "lore": "The Harpy Witch is a rare variant of the\ncommon Harpy. It is said that it practices\na dark magic known only to itself.\n-Pliny the Absent's Naturalis Historia"
     },
     {
       "id": "Helead",
@@ -596,7 +625,8 @@
         "Okay, I'll give you some hearts...",
         "Sure, go ahead, take it.",
         "I did it! Me, the Limniad!"
-      ]
+      ],
+      "lore": "\"Y'know what's really great? Fens and wetlands.\nThere's just something about the swampiness and\nthe bugs that makes me feel safe.\""
     },
     {
       "id": "Hydra",
@@ -637,7 +667,8 @@
         "Enjoy it while you can!",
         "I can't quit!",
         "Must... defeat... Hydra Head!"
-      ]
+      ],
+      "lore": "\"The first Hydra head gave me a lot of\ntrouble. It kept regrowing and healing\nitself, as though it could regenerate.\"\n-Hercules' Battle Notes"
     },
     {
       "id": "Kraken",
@@ -662,7 +693,8 @@
         "Nice legs, buddy!",
         "Krakenized!",
         "Hiss gurgle gnash!"
-      ]
+      ],
+      "lore": "Though tiny in larval form, Krakens can grow to\nthe size of a small island. Fishermen often seek\nout Kraken-infested waters, drawn by the plentiful\nfish who feed on the enormous beast's waste."
     },
     {
       "id": "Manes",
@@ -682,7 +714,8 @@
         "You're dead! Deal with it!",
         "Stick that spear somewhere else!",
         "Now you know eternal peace."
-      ]
+      ],
+      "lore": "Many fallen heroes inhabit the Netherworld\nas Manes, or disembodied spirits. For a small\nfee they will regale curious travellers\nwith fascinating tales of their former lives.\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "Manticore",
@@ -704,7 +737,8 @@
         "Eat it!",
         "Chew it!",
         "Yeah! Finally the other monsters will accept me!"
-      ]
+      ],
+      "lore": "The Manticore is a swift and terrible predator\nwith a keen fondness for human flesh. Oddly,\nits voice resembles the union of the sound of\nthe flute and the trumpet.\n-Pliny the Absent's Naturalis Historia"
     },
     {
       "id": "Medusa",
@@ -731,7 +765,8 @@
         "Gorgon or not, I'm taking you out!",
         "Hang on, Cassandra!",
         "You cannot win."
-      ]
+      ],
+      "lore": "\"I'd kill for some styling gel.\""
     },
     {
       "id": "Minotaur",
@@ -749,7 +784,8 @@
         "Come, let us reason together.",
         "Five bucks if you stop hitting me!!",
         "Nobody appreciates me!"
-      ]
+      ],
+      "lore": "With the body of a man and the head of a\nbull, the Minotaur combines the worst traits\nof both savage creatures.\n-Pliny the Absent's Naturalis Historia"
     },
     {
       "id": "MountainGoat",
@@ -767,7 +803,8 @@
         "I musn't give up!!",
         "Beaten by a goat. How humiliating.",
         "Bah! Baaaah! BAAAAAAH!"
-      ]
+      ],
+      "lore": "The Mountain Goats of the Cyclopean Islands\nare well known for their calm and tranquil\nnature. They will, however, instinctively\nattack anything green.\n-from Homer's Book o' Beasties"
     },
     {
       "id": "Naiad",
@@ -791,7 +828,8 @@
         "Hey, no problem!",
         "Feels so right!",
         "Call me!"
-      ]
+      ],
+      "lore": "\"What could be better than water? So cool,\nso refreshing, so wet. I just can't imagine\nlife without it.\""
     },
     {
       "id": "NemeanLion",
@@ -810,7 +848,8 @@
         "This is insane!",
         "What would Hercules do?",
         "This is ridiculous!"
-      ]
+      ],
+      "lore": "Wanted: One monster lion w/ impenetrable skin for\nmatching cloak/headgear set."
     },
     {
       "id": "Nessus",
@@ -835,7 +874,8 @@
         "We don't need to fight!",
         "I'm getting pretty tired of this!",
         "You lose, chump!"
-      ]
+      ],
+      "lore": "\"People say I poisoned Hercules with my\nblood. The truth is, he started it.\""
     },
     {
       "id": "Orthrus",
@@ -854,7 +894,8 @@
         "Don't make me put you down!",
         "Chase your tail, Fido!",
         "Woof! Woof! Woof!"
-      ]
+      ],
+      "lore": "Orthrus, two-headed spawn of Echidne and\nTyphon, has a bit of a temper, and should\nonly be viewed from a safe distance.\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "Pemphredo",
@@ -876,7 +917,8 @@
         "You're not a nice lady!",
         "That eye-hole... it's kinda creepy.",
         "Time for dinner!"
-      ]
+      ],
+      "lore": "\"As a Graeae Sister, I like to alarm people,\ngive them a good startle, really wake them up.\""
     },
     {
       "id": "Phantom",
@@ -897,7 +939,8 @@
         "I'm not buying the soundtrack!",
         "I'm deaf!",
         "The game we've played till now is at an end."
-      ]
+      ],
+      "lore": "The musical obsession of the Phantom is one\nof the Netherworld's biggest attractions.\nDon't miss out on his special performance!\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "Polydamas",
@@ -920,7 +963,8 @@
         "Polydamas defeats all!",
         "Polydamas is great!",
         "Foolish worm, to stand against Polydamas!"
-      ]
+      ],
+      "lore": "Serving as a mid-level commander under Hector of\nTroy, Polydamas' skill and military insight earned\nthe respect of friend and foe alike during the Trojan War."
     },
     {
       "id": "Polyphemus",
@@ -947,7 +991,8 @@
         "Cassandra is counting on me!",
         "Too strong... blacking out...",
         "Thus your destiny of demolition is demarcated!"
-      ]
+      ],
+      "lore": "\"The oculus of Polyphemus radiates discernment\nand ideality, and through it his will shall\nneither be impugned nor traduced.\"\n-from Polyphemus' Government,\nLeadership & Sheep Care, 3rd edition"
     },
     {
       "id": "Satyr",
@@ -971,7 +1016,8 @@
         "Lucky shot!",
         "You're a lover, not a fighter!",
         "Wow! Did anybody see that?"
-      ]
+      ],
+      "lore": "\"There's nothing more satisfying than good food\nand drink. Clip my hooves, shave my fur, I'm\nhappy as long as I've got snacks.\""
     },
     {
       "id": "Scylla",
@@ -993,7 +1039,8 @@
         "Scylla, Shmylla!!",
         "Wasn't... strong enough...",
         "And don't come back!"
-      ]
+      ],
+      "lore": "Once a beautiful nymph, Scylla was transformed\ninto a horrendous monster by the sorceress\nCirce in the grip of a jealous rage."
     },
     {
       "id": "SeaElemental",
@@ -1017,7 +1064,8 @@
         "How can a guy made of water punch so hard?",
         "If only I had a towel...",
         "Drown! Drown forever!"
-      ]
+      ],
+      "lore": "Sea elementals are magical beings, immortal\nyet soulless. Their origins are deeply mysterious,\npossibly created eons ago by a mad sorcerer."
     },
     {
       "id": "SeaSerpent",
@@ -1035,7 +1083,8 @@
         "Serpent struck!",
         "I'm better than this!",
         "SSSSSS!"
-      ]
+      ],
+      "lore": "Sea serpents range in size from man-height to\ngigantic. They have plagued the shipping lanes\nfor thousands of years, devouring boats whole\nand leaving little trace of their hapless victims."
     },
     {
       "id": "SeaWitch",
@@ -1057,7 +1106,8 @@
         "I don't think we're gonna be friends!",
         "Magic... too powerful...",
         "Worm stew! Delicious!"
-      ]
+      ],
+      "lore": "Dark and disturbed worshippers of the sea-god\nPoseidon, Sea Witches should be avoided\nwhenever possible. They harbor a deep\nresentment towards land-based creatures and\nwill not hesitate to conjure storms against them."
     },
     {
       "id": "Shade",
@@ -1075,7 +1125,8 @@
         "At least I'm still breathing, smart guy!",
         "I'm not afraid of ghosts!",
         "Your soul is mine!"
-      ]
+      ],
+      "lore": "Start your trip to the Netherworld right\nwith a quick chat with a Shade. These feisty\nspirits have lots of great stories to tell!\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "Siren",
@@ -1097,7 +1148,8 @@
         "I'm just not into you!",
         "I can't resist you!",
         "Yummy! Now I get to eat you!"
-      ]
+      ],
+      "lore": "Cursed by the God Demeter for failing to\nintervene when her daughter was kidnapped,\nsirens are well known for their irresistibly\nalluring singing. Many sailors have leapt to\ntheir deaths in pursuit of the sirens' song."
     },
     {
       "id": "Specter",
@@ -1114,7 +1166,8 @@
         "Spooky!",
         "Quit yelling! I hear you!",
         "Now you are ourrrrrrs..."
-      ]
+      ],
+      "lore": "Don't be put off by the Specter's bizarre\nappearance and head-\nthrowing antics. Attacking\nyou is his way of saying, \"Welcome!\"\n-A Visitor's Guide to the Underworld"
     },
     {
       "id": "StymphalianBirdBronze",
@@ -1130,7 +1183,8 @@
         "You can't be real!",
         "You started it!",
         "Skraw! Bronze!"
-      ]
+      ],
+      "lore": "Found: Flock of metal-feathered bird\nmonsters, scourge of Lake Stymphalus.\nCan be yours for 10 silver pieces OBO."
     },
     {
       "id": "StymphalianBirdSteel",
@@ -1147,7 +1201,8 @@
         "Hey! That's my blood you're spilling!",
         "Yeah, flappin' your wings, thinkin' you're so cool...",
         "Skraw! Steel!"
-      ]
+      ],
+      "lore": "Wanted: Steel-clawed bird creatures, easily\nstartled, for delivery to King Eurystheus.\nPlease call Hercules at 1-800-DEMIGOD."
     },
     {
       "id": "TrojanCaptain",
@@ -1167,7 +1222,8 @@
         "You're not a nice man!",
         "I'm gonna spell you such a slap!",
         "Troy is safe! Forever!"
-      ]
+      ],
+      "lore": "The Trojan army is known for its discipline under\nthe stress of battle. Observers credit this to the Trojan officer\ncorps, whose courage and dedication inspires unquestioned loyalty from their men."
     },
     {
       "id": "TrojanWarrior",
@@ -1190,7 +1246,8 @@
         "Now you're meat!",
         "Beaten? By this guy?",
         "I'm getting a promotion!"
-      ]
+      ],
+      "lore": "With their powerful weapons forged from\nthe surest bronze, Trojan warriors are\nfeared throughout the Greek archipelago."
     },
     {
       "id": "WarHound",
@@ -1208,7 +1265,8 @@
         "Dogs shouldn't bite!",
         "I can't see!",
         "I'm dog food!"
-      ]
+      ],
+      "lore": "Bred for their size, strength and pure\nferocity, the War Hounds of Troy have tipped\nthe balance in many battles. Many lesser armies have chosen\nto lay down their weapons in surrender rather than face them."
     },
     {
       "id": "Afreet",
@@ -1235,7 +1293,8 @@
         "Ork!",
         "You never had a chance.",
         "Well, that was a bust!"
-      ]
+      ],
+      "lore": "Even when bound, Afreets will\nseek to destroy their masters."
     },
     {
       "id": "AirSpirit",
@@ -1261,7 +1320,8 @@
         "Okay, I'll settle for two wishes.",
         "Let that be a lesson to you!",
         "I'm still waiting!"
-      ]
+      ],
+      "lore": "Few mortals can stand against\nthe angry wind of an Air Spirit."
     },
     {
       "id": "Bandit",
@@ -1286,7 +1346,8 @@
         "This isn't helping!",
         "I did it!",
         "I'm dead? Really?"
-      ]
+      ],
+      "lore": "He was a bandit, as many were\nat that time in that place. He\nwas different only in that he\nsmelled bad, very bad..."
     },
     {
       "id": "BilgeDog",
@@ -1305,7 +1366,8 @@
         "I used to like dogs!",
         "Rabies!",
         "Drat!"
-      ]
+      ],
+      "lore": "Though a talented dog, Bilgey\nsoon fell in with bad men and\nfound himself trapped in a\nworld of crime..."
     },
     {
       "id": "BullElephant",
@@ -1327,7 +1389,8 @@
         "There has to be a middle ground!",
         "I could feel it coming...",
         "Feel... so... tired..."
-      ]
+      ],
+      "lore": "Some speak of \"bull elephants,\"\nbut they are not believed..."
     },
     {
       "id": "Cannoneer",
@@ -1353,7 +1416,8 @@
         "NOOOOOOOOO!",
         "All hail the belly-man!",
         "Well that's no good..."
-      ]
+      ],
+      "lore": "\"Ho!\" said Perry, rubbing his\nbelly. \"I feel some pirating\ncoming on! Arrr!\""
     },
     {
       "id": "CrazyMurray",
@@ -1388,7 +1452,8 @@
         "I trusted you!",
         "Come back for more great deals!",
         "I'm taking my business elsewhere!"
-      ]
+      ],
+      "lore": "Thousands of years later Maladin\nwould return to vex Astropopping heroes..."
     },
     {
       "id": "Cutthroat",
@@ -1411,7 +1476,8 @@
         "Bring it on!",
         "I never got to cut any throats!",
         "Ouchie!"
-      ]
+      ],
+      "lore": "There was at that time a thin\nand evil man, a cutthroat by\ntrade, who made it his business\nto waylay and threaten all who\ncame across his path..."
     },
     {
       "id": "Deckswabber",
@@ -1435,7 +1501,8 @@
         "Swab yourself!",
         "Arrrr!",
         "Yeah, yeah, you killed me. Happy now?"
-      ]
+      ],
+      "lore": "\"Another battle?\" thought Fred\nwith a frustrated sigh. \"I really\nwish they'd just let me do what\nI was trained for...\""
     },
     {
       "id": "Djinn",
@@ -1462,7 +1529,8 @@
         "Zorks!",
         "Truly, thou art a buffoon.",
         "This isn't three wishes. It isn't even one!"
-      ]
+      ],
+      "lore": "Arrogant spirits that came before\nman, Djinns have many powers."
     },
     {
       "id": "DreadPirateAlRobarts",
@@ -1490,7 +1558,8 @@
         "I think I just got worked!",
         "All too easy!",
         "Smacked down by the best!"
-      ]
+      ],
+      "lore": "\"Ship ahoy!\" cried Al-Robarts.\n\"Now we get to be pirates!\""
     },
     {
       "id": "Elementalist",
@@ -1520,7 +1589,8 @@
         "Medic!",
         "I was pretty effective there!",
         "Now I'll never find the weapon!"
-      ]
+      ],
+      "lore": "Control of the elements is a\npowerful type of magic."
     },
     {
       "id": "Elephant",
@@ -1540,7 +1610,8 @@
         "This is dumbo!",
         "This is only an illusion!",
         "At least I don't have to go back too far."
-      ]
+      ],
+      "lore": "A fabulous beast of myth, the\nelephant is said to have legs\nlike tree-trunks and a nose\nlike a coiling serpent..."
     },
     {
       "id": "EmbalmedGuardian",
@@ -1570,7 +1641,8 @@
         "Just doing my job!",
         "No hard feelings, right?",
         "Oh, for cryin' out loud!"
-      ]
+      ],
+      "lore": "Flynn was not eager to become a\nmummy, but he was assured the\nbenefits were considerable so\nhe agreed to the procedure..."
     },
     {
       "id": "EnormousSerpent",
@@ -1593,7 +1665,8 @@
         "Well, sure, if you're going to use your teeth!",
         "Hiss! Boom! Bah!",
         "Okay, I'll admit it, that was a tough snake."
-      ]
+      ],
+      "lore": "Legend has it that there is a\nmysterious island where snakes\nsometimes grow to five, perhaps\nseven percent larger than the\nusual size..."
     },
     {
       "id": "FireSpirit",
@@ -1621,7 +1694,8 @@
         "If I don't get some wishes, there's gonna be trouble!",
         "Burn it. Burn it all!",
         "I wish that hadn't happened."
-      ]
+      ],
+      "lore": "Born of the flames of creation,\nFire Spirits resent the living."
     },
     {
       "id": "Firebreather",
@@ -1644,7 +1718,8 @@
         "I'm warning you!",
         "And for my NEXT trick...",
         "Roasted!"
-      ]
+      ],
+      "lore": "Though rotund in girth and foul\nof temper, none could deny the\nmight of his prodigious gut..."
     },
     {
       "id": "FlyingArmor",
@@ -1675,7 +1750,8 @@
         "Interesting...",
         "Come again!",
         "I gotta get me one of those..."
-      ]
+      ],
+      "lore": "New Flying Armor! Soar above the\nclouds with this handsome item!\nDisclaimer: This armor does not\nallow owner to fly."
     },
     {
       "id": "FlyingPig",
@@ -1700,7 +1776,8 @@
         "Yowch!",
         "Oink-a-doink doink!",
         "That's what I get for going easy on him!"
-      ]
+      ],
+      "lore": "Sure, anybody can own a regular\npig, but for a mere fifty gold\npieces this astonishing FLYING\npig can be yours! Limited offer!"
     },
     {
       "id": "FlyingSnake",
@@ -1721,7 +1798,8 @@
         "Keep it coming!",
         "Orf!",
         "I'm coming for you, Maladin!"
-      ]
+      ],
+      "lore": "Flying Snake, only two copper\npieces. Goes great with any\noutfit. Only bites a little."
     },
     {
       "id": "FlyingWolf",
@@ -1743,7 +1821,8 @@
         "So mean!",
         "Uh-huh, yep, sure...",
         "I'm a little disappointed."
-      ]
+      ],
+      "lore": "Want to impress your friends?\nWhy not a Flying Wolf? Act now!"
     },
     {
       "id": "Hypnotist",
@@ -1772,7 +1851,8 @@
         "I'm in a trance!",
         "Thanks. I'm here all week.",
         "I don't remember why I liked him!"
-      ]
+      ],
+      "lore": "Hypnotism works best against\nthose who don't expect it..."
     },
     {
       "id": "MamaRoc",
@@ -1793,7 +1873,8 @@
         "Look, I'm telling you, worms taste terrible!",
         "Truly, a battle of gargantuan proportions!",
         "Once more, back to the breach!"
-      ]
+      ],
+      "lore": "Mama Rocs are relentless in the\ndefense of their young..."
     },
     {
       "id": "MirageGoat",
@@ -1821,7 +1902,8 @@
         "Mommy? Is that you?",
         "Brought to you by PopCap Games.",
         "I'm forgetting something. What was it?"
-      ]
+      ],
+      "lore": "Warning: Mirage Goats in the\narea! Please check your mind\nand sense of reality at the\ndoor. Thank you, the Management."
     },
     {
       "id": "MirageLex",
@@ -1848,7 +1930,8 @@
         "Maybe it's for the best.",
         "Now to rescue Cassandra!",
         "At least Lex is okay..."
-      ]
+      ],
+      "lore": "Where am I? What's happening?\nWas anything ever real?"
     },
     {
       "id": "MirageNymph",
@@ -1875,7 +1958,8 @@
         "I'm dizzy as heck!",
         "So sad.",
         "So... tired... must... rest."
-      ]
+      ],
+      "lore": "Travellers who find themselves\nwitness to a Mirage Nymph\nshould take care to hydrate\nthemselves immediately."
     },
     {
       "id": "MirageSkeleton",
@@ -1903,7 +1987,8 @@
         "My thinkbox is overheating!",
         "Drink deep the cup of madness, traveller.",
         "Is any of this happening?"
-      ]
+      ],
+      "lore": "Unlike regular mirages, Mirage\nSkeletons are not illusions\nbut rather symptoms of deep\nmetaphysical turmoil."
     },
     {
       "id": "MirageTrojan",
@@ -1927,7 +2012,8 @@
         "Definitely indefinite!",
         "Into the mists...",
         "Freaky beans!"
-      ]
+      ],
+      "lore": "Mirage Trojans are unusual\noptical phenomena that only\nappear when the temperature\nand humidity fall within an\nexact and dangerous range."
     },
     {
       "id": "MonstrousScorpion",
@@ -1944,7 +2030,8 @@
         "Not the face!",
         "Skree!",
         "Ooof!"
-      ]
+      ],
+      "lore": "It was said at that time that\nthe scarabs, and the cousins of\nscarabs, grew fat and hungry in\nthe deathly darkness..."
     },
     {
       "id": "MummifiedServant",
@@ -1971,7 +2058,8 @@
         "Hmmm... convincing!",
         "Begone forever!",
         "We'll pick this up again when I get back..."
-      ]
+      ],
+      "lore": "To be entrusted with the task\nof serving the King after death?\nAlastair could imagine no\ngreater honor..."
     },
     {
       "id": "MysteriousAssassin",
@@ -1995,7 +2083,8 @@
         "What's going on?",
         "Score!",
         "Aw, man..."
-      ]
+      ],
+      "lore": "Some said she had killed twenty\nmen, others insisted the count\nexceeded five dozen. She was a\ndaggered shadow feared by all..."
     },
     {
       "id": "Necromancer",
@@ -2025,7 +2114,8 @@
         "I need to go to the bathroom!",
         "All for my mistress.",
         "What, dead? Me?"
-      ]
+      ],
+      "lore": "Necromancers draw their power\nfrom the mysteries of death."
     },
     {
       "id": "PharoahOfOld",
@@ -2052,7 +2142,8 @@
         "Lay off!",
         "I still got it!",
         "Killed. In a tomb. WHAT ARE THE ODDS?"
-      ]
+      ],
+      "lore": "\"I breathe my last,\" said the\nKing as he died. \"It was fun.\""
     },
     {
       "id": "RocHatchling",
@@ -2074,7 +2165,8 @@
         "Darn it!",
         "Where were the letters???",
         "No! NO! NOOOOO!!!!"
-      ]
+      ],
+      "lore": "It is said by some that a single\ngolden feather from the wing of\nan infant roc can cure any ill\nor ailment..."
     },
     {
       "id": "Shaitan",
@@ -2103,7 +2195,8 @@
         "So... about those wishes...",
         "Perhaps I could have spared a wish or two...",
         "Gotta keep pushing for those wishes!"
-      ]
+      ],
+      "lore": "Jealous of man, the Shaitan\nseeks to destroy him."
     },
     {
       "id": "SnakeCharmer",
@@ -2127,7 +2220,8 @@
         "Quit attacking me!",
         "I did it!",
         "Now what?"
-      ]
+      ],
+      "lore": "Nobody knew who he was or where\nhe came from. All that was\nknown was that he carried an urn\ncontaining sixteen snakes..."
     },
     {
       "id": "Summoner",
@@ -2156,7 +2250,8 @@
         "Yes, I suppose that could work.",
         "Once again these lands know peace.",
         "He was good with a bow, gotta give him that."
-      ]
+      ],
+      "lore": "Toxophilites are essentially\narchers with a better name."
     },
     {
       "id": "Swashbuckler",
@@ -2182,7 +2277,8 @@
         "Time out!",
         "I love my job.",
         "Swashed! Or is that buckled?"
-      ]
+      ],
+      "lore": "\"I just got these new swords,\"\nremarked Bill. \"We'd best be\nattackin' somebody soon!\""
     },
     {
       "id": "SwordSwallower",
@@ -2205,7 +2301,8 @@
         "Seen better!",
         "Now I can go back towhat really matters: swallowing swords!",
         "Killed by a circus act!"
-      ]
+      ],
+      "lore": "His chest rippled with many\ntattoos of a wild and foreign\nscript, and he had skill in\nthe eating of swords..."
     },
     {
       "id": "Thief1",
@@ -2228,7 +2325,8 @@
         "Oh yeah?",
         "No! Come back! It was an accident!",
         "Well, I hope you're satisfied!"
-      ]
+      ],
+      "lore": "Sidney had not been a thief for\nlong, only a few hours, but he\nwas resolved to bear down and\nreally do a good job..."
     },
     {
       "id": "Thief12_13_14",
@@ -2255,7 +2353,8 @@
         "There's only so much a peace- loving worm can take!",
         "The Three Thieves are in tha house!",
         "Oh man, all the way back to the beginning?"
-      ]
+      ],
+      "lore": "Huge he was, Kubwa by name and\nonly by accident a thief..."
     },
     {
       "id": "Thief2_3",
@@ -2279,7 +2378,8 @@
         "You guys are trash!",
         "Thief power!",
         "I'll be back! You wait!"
-      ]
+      ],
+      "lore": "Brothers they were, practiced\nin thieving from a young age.\nMisdirection was their game\nand they knew it well..."
     },
     {
       "id": "Thief4_5",
@@ -2308,7 +2408,8 @@
         "You guys are cowards!",
         "Bwah-hah-ha!",
         "Too... much... bleeding!"
-      ]
+      ],
+      "lore": "Harry was quick where Rufus was\nstrong. Together they preyed\non the innocent and the fearful..."
     },
     {
       "id": "Thief6_7_8",
@@ -2331,7 +2432,8 @@
         "Isn't there a law against this?",
         "I knew we could do it!",
         "Doggone it!"
-      ]
+      ],
+      "lore": "Lightning and Billy were his\ndogs' names. It was said that\nthey knew the smell of gold..."
     },
     {
       "id": "Thief9_10_11",
@@ -2355,7 +2457,8 @@
         "This is so unnecessary!",
         "Great teamwork, guys!",
         "If only I'd spelled bigger words!"
-      ]
+      ],
+      "lore": "Tysen was the tallest, with a\nflair for fashion, while Jeff and\nSteve preferred muted colors..."
     },
     {
       "id": "Toxopholite",
@@ -2384,7 +2487,8 @@
         "Yes, I suppose that could work.",
         "Once again these lands know peace.",
         "He was good with a bow, gotta give him that."
-      ]
+      ],
+      "lore": ""
     },
     {
       "id": "TwistedVizier",
@@ -2413,7 +2517,8 @@
         "Could this be the end?",
         "Guards! Remove this corpse at once!",
         "I didn't respect you, and I paid for it!"
-      ]
+      ],
+      "lore": "Those who are powerful fear\nmost the loss of power."
     },
     {
       "id": "UndeadHound",
@@ -2433,7 +2538,8 @@
         "Durn it!",
         "I guess I should've expected that!",
         "Start over? Aw, man!"
-      ]
+      ],
+      "lore": "So great was the loyal beast's\ndevotion that it died one hour\nafter its master and was sealed\nin the tomb alongside him..."
     },
     {
       "id": "AngryMob",
@@ -2461,7 +2567,8 @@
         "I hope you guys feel good about yourselves!",
         "Yeah! Mobs unite!",
         "Good teamwork, guys..."
-      ]
+      ],
+      "lore": "\"Good mobs don't happen by\naccident. It takes planning\nand a lot of hard work to\ncreate something special.\""
     },
     {
       "id": "Arnoldstein",
@@ -2489,7 +2596,8 @@
         "That was so fake!",
         "Now I know why you cry.",
         "I'll be back!"
-      ]
+      ],
+      "lore": "Maybe scrawny isn't the way to\ngo. What about big arms? Like,\nHUGE arms? Yes!\n-Dr. F's Build Notes"
     },
     {
       "id": "BayouBeast",
@@ -2516,7 +2624,8 @@
         "Wicked!",
         "That was fun! Come back some time!",
         "I bet we could've been buddies..."
-      ]
+      ],
+      "lore": "Though fearsome and dangerous,\nthe Bayou Beast always maintains\na cheery, upbeat disposition."
     },
     {
       "id": "BogSerpent",
@@ -2536,7 +2645,8 @@
         "Swamps are inhospitable!",
         "Animals are belligerent!",
         "Too many bites!"
-      ]
+      ],
+      "lore": "The Bog Serpent's spikes and\nviny scales help it quickly\ngain purchase in the soft,\nyielding terrain of its home."
     },
     {
       "id": "CarrionDog",
@@ -2558,7 +2668,8 @@
         "I'm blind!",
         "No, no, no!",
         "It happened so quickly..."
-      ]
+      ],
+      "lore": "The unusual coloration of the\nCarrion Dog is a consequence of\nits unspeakable diet."
     },
     {
       "id": "Codex",
@@ -2657,7 +2768,8 @@
         "'Twas but a tenth of my power.",
         "Oh yeah?",
         "Don't get comfy, Codex!"
-      ]
+      ],
+      "lore": "\"He is a bird of good education, endowed\nwith a phenomenal lexicographical faculty.\""
     },
     {
       "id": "Connystein",
@@ -2684,7 +2796,8 @@
         "What is this? Half-price monster day?",
         "We did it! Now let's dye our hair again!",
         "The odds were against me."
-      ]
+      ],
+      "lore": "I want my creature to be hugely\nintelligent. Of course--two heads!\nI'm a genius!\n-Dr. F's Build Notes"
     },
     {
       "id": "DisturbedSkeleton",
@@ -2711,7 +2824,8 @@
         "How do you get your eyes to glow like that?",
         "I knew if I kept at it, I'd succeed.",
         "Depressing!"
-      ]
+      ],
+      "lore": "Such are the evil energies of\nthe damned graveyard that the\nvery bones of the dead sometimes\nrise to pester the living."
     },
     {
       "id": "Dracula",
@@ -2742,7 +2856,8 @@
         "Never!",
         "This was the span of his life.",
         "He's too strong!"
-      ]
+      ],
+      "lore": "\"To fail here is not mere life\nor death. It is that we become as him.\"\n-Van Helsing's Vampires"
     },
     {
       "id": "EternalWanderer",
@@ -2771,7 +2886,8 @@
         "Sheesh!",
         "And now, back to eternal wandering!",
         "Does that mean I have to be eternal now?"
-      ]
+      ],
+      "lore": "He had done what was required of\nhim and felt exhausted both in\nmind and body."
     },
     {
       "id": "FallenHuntressHero",
@@ -2798,7 +2914,8 @@
         "I'm a slob!",
         "Study and practice is all you need.",
         "I'm so witless!"
-      ]
+      ],
+      "lore": "Arrows flew in feathered flocks\nfrom her bow, but she too succumbed."
     },
     {
       "id": "FallenSwashbucklerHero",
@@ -2827,7 +2944,8 @@
         "I'm nobody special.",
         "Your true strength is yet untested.",
         "I'm so lame!"
-      ]
+      ],
+      "lore": "His eye was sharp and his blade\nmighty, but against the count's men\nhe could not prevail."
     },
     {
       "id": "FallenWarriorHero",
@@ -2856,7 +2974,8 @@
         "Fine, I'll dance your little dance!",
         "Even the greatest sometimes fail.",
         "I told you I was no good!"
-      ]
+      ],
+      "lore": "Though he fought valiantly with much\nendurance, eventually he fell beneath\na hundred swords."
     },
     {
       "id": "FallenWizardHero",
@@ -2883,7 +3002,8 @@
         "Do you guys really sit around all day thinking up tests?",
         "Hmmm... that wasn't supposed to happen.",
         "I'll make it up in the written exam!"
-      ]
+      ],
+      "lore": "He was master of the elements but\nin the end the darkness proved stronger."
     },
     {
       "id": "FearfulFarmer",
@@ -2910,7 +3030,8 @@
         "You want some? Is that what you want?",
         "And now, back to farming!",
         "Wow, farming makes you strong!"
-      ]
+      ],
+      "lore": "\"Around here superstition isn't\na sign of ignorance; it's a\nnecessary survival tactic.\""
     },
     {
       "id": "Frankenstein",
@@ -2940,7 +3061,8 @@
         "This is so cool!",
         "No, little worm! Don't go!",
         "Aw, I wasn't even close!"
-      ]
+      ],
+      "lore": "Nailed it! Now THAT's a monster!\n-Dr. F's Build Notes"
     },
     {
       "id": "Gargoyle",
@@ -2971,7 +3093,8 @@
         "Ha! Good one!",
         "That was fun! Let's play again!",
         "Good kid. A little strange, though."
-      ]
+      ],
+      "lore": "\"In this maelstrom of evil, even\nstone moves as though alive.\"\n-Van Helsing's Vampires"
     },
     {
       "id": "GhoulMinion",
@@ -2998,7 +3121,8 @@
         "Everything you do is disgusting!",
         "I will never be free...",
         "I'll be right back!"
-      ]
+      ],
+      "lore": "\"Is there an unhappier creature\non this earth than the Ghoul\nMinion, foul and festering?\"\n-Van Helsing's Vampires"
     },
     {
       "id": "GraveRobber",
@@ -3027,7 +3151,8 @@
         "Is this really how you wanted your life to turn out?",
         "That'll teach you!",
         "This will not stand!"
-      ]
+      ],
+      "lore": "Despite their self-serving\njustifications, grave robbers\nare the bane of historians and\narchaeologists."
     },
     {
       "id": "Grim",
@@ -3054,7 +3179,8 @@
         "I will avenge you, Cassandra!",
         "It was inevitable.",
         "I've never been sadder!"
-      ]
+      ],
+      "lore": "The foreboding specter of Grim\nknows neither pity, nor compassion, nor\nhope."
     },
     {
       "id": "HaggardHeckler",
@@ -3081,7 +3207,8 @@
         "I'm not going to let you get me down!",
         "Now that was some primo heckling!",
         "I feel sorry for you."
-      ]
+      ],
+      "lore": "\"People say they want to hear\nhonest, constructive criticism.\nThen you tell them they're too\nugly and they get offended.\""
     },
     {
       "id": "HatefulHousemaid",
@@ -3108,7 +3235,8 @@
         "People are so generous around here!",
         "Score one for the hired help!",
         "She swings a mean mop, no question..."
-      ]
+      ],
+      "lore": "\"Werewolves, vampires, spiders\nfrom the sky... this broom has\na notch for just about every\nkind of monster there is.\""
     },
     {
       "id": "Highwayman",
@@ -3139,7 +3267,8 @@
         "Hey! Give that back!",
         "Highwayman: 1 Crazy worm: 0!",
         "Gee whiz!"
-      ]
+      ],
+      "lore": "The highwayman came riding,\nriding, riding, up to the\nold inn door. He did some\nwalking, too."
     },
     {
       "id": "LimpingLeper",
@@ -3168,7 +3297,8 @@
         "Leprosy can be cured, y'know.",
         "I'm glad I took my pills today!",
         "Cooties!"
-      ]
+      ],
+      "lore": "Contrary to popular belief,\nleprosy is not incurable and can\nbe treated with a combination of\nanti-bacterial drugs."
     },
     {
       "id": "MaliciousMagistrate",
@@ -3195,7 +3325,8 @@
         "Why do people always gotta smack me?",
         "I did it! Vote Sven for magistrate!",
         "Townsfolk are tough!"
-      ]
+      ],
+      "lore": "\"The safety of our town depends\non diligence, preparation and firm\nleadership. I'm Magistrate Sven,\nand I approve this message.\""
     },
     {
       "id": "MrBlobs",
@@ -3222,7 +3353,8 @@
         "This is the Quagmire, right?",
         "Y'all come back now!",
         "I wish I could've stayed longer!"
-      ]
+      ],
+      "lore": "Curiously, the body of the being\nknown as \"Mr. Blobs\" is made up\nof a rigid, glass-like gel."
     },
     {
       "id": "Parkerstein",
@@ -3250,7 +3382,8 @@
         "Walloping web-snappers!",
         "I'm just a man-spider doing his job...",
         "Curse you, Parkerstein!"
-      ]
+      ],
+      "lore": "Lot of changes in this version.\nNew idea: Multiple limbs. Take a\nlook, see what you think.\n-Dr. F's Build Notes"
     },
     {
       "id": "PlaguedPork",
@@ -3269,7 +3402,8 @@
         "Time to wrap this up!",
         "Really, you should be home in bed!",
         "Well, that was disgusting..."
-      ]
+      ],
+      "lore": "Bacon tastes good,\npork chops taste gooood."
     },
     {
       "id": "QuagHag",
@@ -3295,7 +3429,8 @@
         "Ack!",
         "I could sure use a 10-letter word!",
         "Defeated!"
-      ]
+      ],
+      "lore": "Until a live specimen was\ncaptured in 1715 from the fens\nof Blovnia, most scholars doubted\nthe existence of the Quag Hag."
     },
     {
       "id": "TheCreature",
@@ -3322,7 +3457,8 @@
         "Let's agree to disagree!",
         "So young. So lost.",
         "Next time I'll be smarter!"
-      ]
+      ],
+      "lore": "Little is known about this enigmatic,\nelemental creature."
     },
     {
       "id": "TheMummy",
@@ -3350,7 +3486,8 @@
         "They let second-rate bad guys be bosses, now?",
         "I knew I could play with the big boys!",
         "Now that was just plain cheating!"
-      ]
+      ],
+      "lore": "\"Dying was easy, but getting my\nbrain pulled out through my nose?\nThat stung.\""
     },
     {
       "id": "TombstoneGargoyle",
@@ -3379,7 +3516,8 @@
         "I'm warning you!",
         "Thy life is forfeit.",
         "That's not so good..."
-      ]
+      ],
+      "lore": "Though typically their job is\nto adorn temples and churches,\nsome gargoyles get work on\nsimple tombs and gravestones."
     },
     {
       "id": "UnlivingArcher",
@@ -3406,7 +3544,8 @@
         "Small-time!",
         "Undeadness is the way to go!",
         "I'm undaunted!"
-      ]
+      ],
+      "lore": "\"When I heard the call from beyond\nthe veil of death I knew it could\nmean only one thing: more archering!\""
     },
     {
       "id": "UnlivingBrute",
@@ -3436,7 +3575,8 @@
         "Easy!",
         "And... that's it.",
         "Where's my anti-hammer treasure?"
-      ]
+      ],
+      "lore": "\"In life my vocation was to\ndeliver many crushing blows.\nAs an unliving brute I get to\nplay to those strengths.\""
     },
     {
       "id": "UnlivingFrostmancer",
@@ -3467,7 +3607,8 @@
         "You're not sending me to the cooler!",
         "If you can't take the heat...",
         "Stopped cold!"
-      ]
+      ],
+      "lore": "\"For some reason I always see things\nfrom the perspective of how cold they\nare. It's a coherent worldview.\""
     },
     {
       "id": "UnlivingPyromancer",
@@ -3493,7 +3634,8 @@
         "This is nothing where I come from!",
         "Fwoosh!",
         "I might've been slighty overconfident..."
-      ]
+      ],
+      "lore": "\"I thought I was finished when\nthose townsfolk set me on fire.\nIt's a good thing villains always\nneed undead servants.\""
     },
     {
       "id": "VampireCultist",
@@ -3523,7 +3665,8 @@
         "So... cold...",
         "Hsssss...",
         "Oooh! So close!"
-      ]
+      ],
+      "lore": "\"What he was in life was forever\nerased, all loyalties denied except\nthat to his dread master.\"\n-Van Helsing's Vampires"
     },
     {
       "id": "VampireMistress",
@@ -3558,7 +3701,8 @@
         "Your hair was on fire!",
         "His blood was sweet.",
         "Does this mean I'll have to fight the Ghoul Minion again?"
-      ]
+      ],
+      "lore": "\"There was something about her\nthat made me uneasy.\"\n-Van Helsing's Vampires"
     },
     {
       "id": "WanderingHag",
@@ -3584,7 +3728,8 @@
         "Dang it!",
         "Age beats youth!",
         "She was a fighter!"
-      ]
+      ],
+      "lore": "They called me once, the\nprophetess of lies, the\nwandering hag, the pest of\nevery door..."
     },
     {
       "id": "Warrenstein",
@@ -3611,7 +3756,8 @@
         "Ouchie!",
         "A win for two-headed folks everywhere!",
         "Feels like... failure!"
-      ]
+      ],
+      "lore": "Still some bugs to work out\nof the two-head system. This\nbuild should fix most of them.\n-Dr. F's Build Notes"
     },
     {
       "id": "WereHawk",
@@ -3638,7 +3784,8 @@
         "Why?",
         "I wonder what's on TV?",
         "I knew this forest would be trouble!"
-      ]
+      ],
+      "lore": "\"After I'm done with this battle\nI'm going to chow down on a tasty\nbuffet of worms, grubs and small\nrodents!\""
     },
     {
       "id": "WerePig",
@@ -3665,7 +3812,8 @@
         "Typical!",
         "Th- th- that's all, folks!",
         "Huh? I'm dead? How'd that happen?"
-      ]
+      ],
+      "lore": "\"I didn't think anything of it\nwhen that pig bit me, but the\nnext time I had a ham sandwich\nI almost threw up.\""
     },
     {
       "id": "WereRam",
@@ -3692,7 +3840,8 @@
         "Whatever!",
         "Woo! I rule!",
         "Phooey!"
-      ]
+      ],
+      "lore": "\"Does it get any cooler than\nthis? One day I'm going to\nfind that ram and thank him\nfor changing my life.\""
     },
     {
       "id": "WolfMan",
@@ -3719,7 +3868,8 @@
         "That's right, let it out, don't be shy!",
         "Oh no! I did it again!",
         "I'm sure he had his reasons..."
-      ]
+      ],
+      "lore": "\"Despite the inconvenience I do\nadmit a certain thrill in being a\nwerewolf.\""
     },
     {
       "id": "WolfPack",
@@ -3740,7 +3890,735 @@
         "You'll have to do better than that!",
         "Arooooo!",
         "This wasn't part of the deal!"
-      ]
+      ],
+      "lore": "\"What happens when werewolf\nbites wolf? A were-were? A wolf-\nwolf? A were-werewolf?\""
+    },
+    {
+      "id": "SphinxPuzzle",
+      "lines": [
+        "Sometimes blue, sometimes weeping. Sometimes twinkle, sometimes beaming. Never indoors, but yet the ceiling. What am I?"
+      ],
+      "lore": "Sometimes blue, sometimes weeping.\nSometimes twinkle, sometimes beaming.\nNever indoors, but yet the ceiling.\nWhat am I?"
+    },
+    {
+      "id": "CreatureBaseClass",
+      "lines": [],
+      "lore": ""
+    },
+    {
+      "id": "Angry Ewe",
+      "lines": [],
+      "lore": "\"Suddenly we were beset by a flock of enraged and bloodthirsty ewes. They ate many of my men, and we were forced to withdraw for a time.\"\n-from The Lost E-Mails of Odysseus"
+    },
+    {
+      "id": "Angry Mountain Goat",
+      "lines": [],
+      "lore": "The Mountain Goats of the Cyclopean Islands are well known for their calm and tranquil nature. They will, however, instinctively attack anything green.\n-from Homer's Book o' Beasties"
+    },
+    {
+      "id": "Angry Ram",
+      "lines": [],
+      "lore": "\"With a screech that quailed our souls, the ram leapt forward. It ate many of my men, and we were forced to withdraw for a time.\"\n-from The Lost E-mails of Odysseus"
+    },
+    {
+      "id": "Bronze Stymphalian",
+      "lines": [],
+      "lore": "Found: Flock of metal-feathered bird monsters, scourge of Lake Stymphalus. Can be yours for 10 silver pieces OBO."
+    },
+    {
+      "id": "Calydonian Boar",
+      "lines": [],
+      "lore": "Wanted: Hunters, heroes for Boar-killing, city-saving. Successful applicant to receive tasteful tusk and pelt set. Apply at Public Safety Dept., Calydon."
+    },
+    {
+      "id": "Centaur Grappler",
+      "lines": [],
+      "lore": "\"Grappling is a fine sport, good for your body as well as your mind. I'll wrestle anybody who disagrees with me.\""
+    },
+    {
+      "id": "Centaur Hunter",
+      "lines": [],
+      "lore": "\"Ah, a hunter's life is the best. I hunt eight days a week, and that's not even counting weekends.\""
+    },
+    {
+      "id": "Cerberus (Boss)",
+      "lines": [],
+      "lore": "Travellers are advised to avoid Cerberus at all costs.\n-A Visitor's Guide to the Underworld"
+    },
+    {
+      "id": "Cernian Hind",
+      "lines": [],
+      "lore": "Missing: One golden horned, bronze-hooved deer. Likes to outrun arrows. If found, please return to Artemis c/o The Gods, Mt. Olympus. Reward $$$"
+    },
+    {
+      "id": "Charybdis (Boss)",
+      "lines": [],
+      "lore": "Daughter to Poseidon and Gaia, Charybdis takes the form of a horrific whirlpool, sucking in any sailors foolish enough to approach."
+    },
+    {
+      "id": "Circe (Boss)",
+      "lines": [],
+      "lore": "\"I detest worms.\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Cyclops Herder",
+      "lines": [],
+      "lore": "Though brutish and stupid, the Cyclops Herder has a wonderfully beautiful singing voice and an innate sense of rhythm.\n-from Homer's Book o' Beasties"
+    },
+    {
+      "id": "Cyclops Warrior",
+      "lines": [],
+      "lore": "Lonely nights, me turn eye to heavens, Search stars for answers, find none, Eat goats to feel better.\n-Cyclops Poetry Competition runner-up"
+    },
+    {
+      "id": "Enchanted Eagle",
+      "lines": [],
+      "lore": "\"The second of the sailors I made into a soaring eagle. I'd lost a discus on the roof earlier in the day and I thought, 'Hey, I bet an eagle could get that.'\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Enchanted Hound",
+      "lines": [],
+      "lore": "\"The first of the sailors, I transformed into a hound. I don't know why, exactly. He just seemed kinda doggy to me.\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Enchanted Lion",
+      "lines": [],
+      "lore": "\"The third of the sailors, I changed into a fierce and proud lion. I've always been kind of a cat person, and it just felt right.\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Enchanted Ram",
+      "lines": [],
+      "lore": "\"The fourth sailor I remade in the shape of a ram, mostly because Poseidon bet me twenty bucks I couldn't.\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Enchanted Scorpion",
+      "lines": [],
+      "lore": "\"The fifth sailor, I went one way and the other for a while until wham--'Scorpion!'--it just hit me.\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Enchanted Serpent",
+      "lines": [],
+      "lore": "\"The last sailor I made into a serpent. No reason at all, just totally spontaneous.\"\n-from Circe's private diary"
+    },
+    {
+      "id": "Erymanthian Boar",
+      "lines": [],
+      "lore": "Goddess seeking monster boar or pig for laying waste to farmers' fields, general destruction. Must be in good shape. Bad temper and enormous tusks a plus."
+    },
+    {
+      "id": "Greater Basilisk",
+      "lines": [],
+      "lore": "\"My mother was a rooster and my father was a viper. Is it any wonder I'm such a mess?\""
+    },
+    {
+      "id": "Harpy Witch",
+      "lines": [],
+      "lore": "The Harpy Witch is a rare variant of the common Harpy. It is said that it practices a dark magic known only to itself.\n-Pliny the Absent's Naturalis Historia"
+    },
+    {
+      "id": "Hydra (Head 1)",
+      "lines": [],
+      "lore": "\"The first Hydra head gave me a lot of trouble. It kept regrowing and healing itself, as though it could regenerate.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Hydra (Head 2)",
+      "lines": [],
+      "lore": "\"The second Hydra head kept spewing all this nasty poison gas at me. It really did a number on my asthma.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Hydra (Head 3)",
+      "lines": [],
+      "lore": "\"The third Hydra head had this nasty trick where it'd hit me and I couldn't move, like I was stunned or something.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Hydra (Head 4)",
+      "lines": [],
+      "lore": "\"If there's one thing a guy from Greece hates it's the cold. Well, guess what? That's right--the fourth Hydra head had ice breath.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Hydra (Head 5)",
+      "lines": [],
+      "lore": "\"I always used to like fire. It made me feel comfortable and safe. Then I fought the fifth Hydra head and all that changed.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Hydra (Head 6)",
+      "lines": [],
+      "lore": "\"Just when I thought I'd seen it all, the sixth Hydra head started in with the lightning. What kind of animal breathes lightning?\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Hydra (Main Head)",
+      "lines": [],
+      "lore": "\"I'm pretty sure I killed the Hydra. I mean, it's not like it can regrow or anything.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "Lesser Basilisk",
+      "lines": [],
+      "lore": "\"Basilisks are well known for their petrifying stare and venomous poison; what is less known is that they also love karaoke.\""
+    },
+    {
+      "id": "Limniad",
+      "lines": [],
+      "lore": "\"Y'know what's really great? Fens and wetlands. There's just something about the swampiness and the bugs that makes me feel safe.\""
+    },
+    {
+      "id": "Medusa (Boss)",
+      "lines": [],
+      "lore": "\"I'd kill for some styling gel.\""
+    },
+    {
+      "id": "Minotaur (Boss)",
+      "lines": [],
+      "lore": "With the body of a man and the head of a bull, the Minotaur combines the worst traits of both savage creatures.\n-Pliny the Absent's Naturalis Historia"
+    },
+    {
+      "id": "Nemean Lion (Boss)",
+      "lines": [],
+      "lore": "Wanted: One monster lion w/ impenetrable skin for matching cloak/headgear set."
+    },
+    {
+      "id": "Nessus (Boss)",
+      "lines": [],
+      "lore": "\"People say I poisoned Hercules with my blood. The truth is, he started it.\""
+    },
+    {
+      "id": "Polydamas (Boss)",
+      "lines": [],
+      "lore": "Serving as a mid-level commander under Hector of Troy, Polydamas' skill and military insight earned the respect of friend and foe alike during the Trojan War."
+    },
+    {
+      "id": "Polyphemus (Boss)",
+      "lines": [],
+      "lore": "\"The oculus of Polyphemus radiates discernment and ideality, and through it his will shall neither be impugned nor traduced.\"\n-from Polyphemus' Government, Leadership & Sheep Care, 3rd edition"
+    },
+    {
+      "id": "Sea Elemental",
+      "lines": [],
+      "lore": "Sea elementals are magical beings, immortal yet soulless. Their origins are deeply mysterious, possibly created eons ago by a mad sorcerer."
+    },
+    {
+      "id": "Sea Serpent",
+      "lines": [],
+      "lore": "Sea serpents range in size from man-height to gigantic. They have plagued the shipping lanes for thousands of years, devouring boats whole and leaving little trace of their hapless victims."
+    },
+    {
+      "id": "Sea Witch",
+      "lines": [],
+      "lore": "Dark and disturbed worshippers of the sea-god Poseidon, Sea Witches should be avoided whenever possible. They harbor a deep resentment towards land-based creatures and will not hesitate to conjure storms against them."
+    },
+    {
+      "id": "Steel Stymphalian",
+      "lines": [],
+      "lore": "Wanted: Steel-clawed bird creatures, easily startled, for delivery to King Eurystheus. Please call Hercules at 1-800-DEMIGOD."
+    },
+    {
+      "id": "Trojan Captain",
+      "lines": [],
+      "lore": "The Trojan army is known for its discipline under the stress of battle. Observers credit this to the Trojan officer corps, whose courage and dedication inspires unquestioned loyalty from their men."
+    },
+    {
+      "id": "Trojan Spearman",
+      "lines": [],
+      "lore": "Through careful diet and intense training, Trojan Spearmen make up the backbone of Troy's defensive forces."
+    },
+    {
+      "id": "Trojan Warrior",
+      "lines": [],
+      "lore": "With their powerful weapons forged from the surest bronze, Trojan warriors are feared throughout the Greek archipelago."
+    },
+    {
+      "id": "War Hound",
+      "lines": [],
+      "lore": "Bred for their size, strength and pure ferocity, the War Hounds of Troy have tipped the balance in many battles. Many lesser armies have chosen to lay down their weapons in surrender rather than face them."
+    },
+    {
+      "id": "Air Spirit",
+      "lines": [],
+      "lore": "Few mortals can stand against the angry wind of an Air Spirit."
+    },
+    {
+      "id": "Bilge Dog",
+      "lines": [],
+      "lore": "Though a talented dog, Bilgey soon fell in with bad men and found himself trapped in a world of crime..."
+    },
+    {
+      "id": "Bull Elephant",
+      "lines": [],
+      "lore": "Some speak of \"bull elephants,\" but they are not believed..."
+    },
+    {
+      "id": "Dread Pirate Al-Robarts",
+      "lines": [],
+      "lore": "\"Ship ahoy!\" cried Al-Robarts. \"Now we get to be pirates!\""
+    },
+    {
+      "id": "Embalmed Guardian",
+      "lines": [],
+      "lore": "Flynn was not eager to become a mummy, but he was assured the benefits were considerable so he agreed to the procedure..."
+    },
+    {
+      "id": "Enormous Serpent",
+      "lines": [],
+      "lore": "Legend has it that there is a mysterious island where snakes sometimes grow to five, perhaps seven percent larger than the usual size..."
+    },
+    {
+      "id": "Fire Spirit",
+      "lines": [],
+      "lore": "Born of the flames of creation, Fire Spirits resent the living."
+    },
+    {
+      "id": "Flying Armor",
+      "lines": [],
+      "lore": "New Flying Armor! Soar above the clouds with this handsome item! Disclaimer: This armor does not allow owner to fly."
+    },
+    {
+      "id": "Flying Pig",
+      "lines": [],
+      "lore": "Sure, anybody can own a regular pig, but for a mere fifty gold pieces this astonishing FLYING pig can be yours! Limited offer!"
+    },
+    {
+      "id": "Flying Snake",
+      "lines": [],
+      "lore": "Flying Snake, only two copper pieces. Goes great with any outfit. Only bites a little."
+    },
+    {
+      "id": "Flying Wolf",
+      "lines": [],
+      "lore": "Want to impress your friends? Why not a Flying Wolf? Act now!"
+    },
+    {
+      "id": "Maladin (Boss)",
+      "lines": [],
+      "lore": "Thousands of years later Maladin would return to vex Astropopping heroes..."
+    },
+    {
+      "id": "Mama Roc (Boss)",
+      "lines": [],
+      "lore": "Mama Rocs are relentless in the defense of their young..."
+    },
+    {
+      "id": "Mirage Goat",
+      "lines": [],
+      "lore": "Warning: Mirage Goats in the area! Please check your mind and sense of reality at the door. Thank you, the Management."
+    },
+    {
+      "id": "Mirage Nymph",
+      "lines": [],
+      "lore": "Travellers who find themselves witness to a Mirage Nymph should take care to hydrate themselves immediately."
+    },
+    {
+      "id": "Mirage Skeleton",
+      "lines": [],
+      "lore": "Unlike regular mirages, Mirage Skeletons are not illusions but rather symptoms of deep metaphysical turmoil."
+    },
+    {
+      "id": "Mirage Trojan",
+      "lines": [],
+      "lore": "Mirage Trojans are unusual optical phenomena that only appear when the temperature and humidity fall within an exact and dangerous range."
+    },
+    {
+      "id": "Mirage Xel (Boss)",
+      "lines": [],
+      "lore": "Where am I? What's happening? Was anything ever real?"
+    },
+    {
+      "id": "Monstrous Scorpion",
+      "lines": [],
+      "lore": "It was said at that time that the scarabs, and the cousins of scarabs, grew fat and hungry in the deathly darkness..."
+    },
+    {
+      "id": "Mummified Hound",
+      "lines": [],
+      "lore": "So great was the loyal beast's devotion that it died one hour after its master and was sealed in the tomb alongside him..."
+    },
+    {
+      "id": "Mummified Servant",
+      "lines": [],
+      "lore": "To be entrusted with the task of serving the King after death? Alastair could imagine no greater honor..."
+    },
+    {
+      "id": "Mysterious Assassin (Boss)",
+      "lines": [],
+      "lore": "Some said she had killed twenty men, others insisted the count exceeded five dozen. She was a daggered shadow feared by all..."
+    },
+    {
+      "id": "Pharaoh of Old (Boss)",
+      "lines": [],
+      "lore": "\"I breathe my last,\" said the King as he died. \"It was fun.\""
+    },
+    {
+      "id": "Roc Hatchling",
+      "lines": [],
+      "lore": "It is said by some that a single golden feather from the wing of an infant roc can cure any ill or ailment..."
+    },
+    {
+      "id": "Shaitan (Boss)",
+      "lines": [],
+      "lore": "Jealous of man, the Shaitan seeks to destroy him."
+    },
+    {
+      "id": "Snake Charmer",
+      "lines": [],
+      "lore": "Nobody knew who he was or where he came from. All that was known was that he carried an urn containing sixteen snakes..."
+    },
+    {
+      "id": "Sphinx (Last Riddle)",
+      "lines": [],
+      "lore": "Shapeless, I take shape. Unguarded, I escape. Death in excess, death without slake. What am I?"
+    },
+    {
+      "id": "Sphinx (Riddle 1 of 5)",
+      "lines": [],
+      "lore": "Sometimes blue, sometimes weeping. Sometimes twinkle, sometimes beaming. Never indoors, but yet the ceiling. What am I?"
+    },
+    {
+      "id": "Sphinx (Riddle 2 of 5)",
+      "lines": [],
+      "lore": "I face my brother, he faces me. At our sides two more I see. Together we make room for thee. What am I?"
+    },
+    {
+      "id": "Sphinx (Riddle 3 of 5)",
+      "lines": [],
+      "lore": "Made of ten but two are we. Five apart and we are weak. Five together havoc wreak. What am I?"
+    },
+    {
+      "id": "Sphinx (Riddle 4 of 5)",
+      "lines": [],
+      "lore": "Despised am I by knave and liar. After me the wise inquire. I rise above all death and fire. What am I?"
+    },
+    {
+      "id": "Sword Swallower",
+      "lines": [],
+      "lore": "His chest rippled with many tattoos of a wild and foreign script, and he had skill in the eating of swords..."
+    },
+    {
+      "id": "Thief 1",
+      "lines": [],
+      "lore": "Sidney had not been a thief for long, only a few hours, but he was resolved to bear down and really do a good job..."
+    },
+    {
+      "id": "Thief 12, 13 & 14 (Boss)",
+      "lines": [],
+      "lore": "Huge he was, Kubwa by name and only by accident a thief..."
+    },
+    {
+      "id": "Thief 2 & 3",
+      "lines": [],
+      "lore": "Brothers they were, practiced in thieving from a young age. Misdirection was their game and they knew it well..."
+    },
+    {
+      "id": "Thief 4 & 5",
+      "lines": [],
+      "lore": "Harry was quick where Rufus was strong. Together they preyed on the innocent and the fearful..."
+    },
+    {
+      "id": "Thief 6, 7 & 8",
+      "lines": [],
+      "lore": "Lightning and Billy were his dogs' names. It was said that they knew the smell of gold..."
+    },
+    {
+      "id": "Thief 9, 10 & 11",
+      "lines": [],
+      "lore": "Tysen was the tallest, with a flair for fashion, while Jeff and Steve preferred muted colors..."
+    },
+    {
+      "id": "Toxophilite",
+      "lines": [],
+      "lore": "Toxophilites are essentially archers with a better name."
+    },
+    {
+      "id": "Twisted Vizier (Boss)",
+      "lines": [],
+      "lore": "Those who are powerful fear most the loss of power."
+    },
+    {
+      "id": "Angry Mob! (Boss)",
+      "lines": [],
+      "lore": "\"Good mobs don't happen by accident. It takes planning and a lot of hard work to create something special.\""
+    },
+    {
+      "id": "Bayou Beast",
+      "lines": [],
+      "lore": "Though fearsome and dangerous, the Bayou Beast always maintains a cheery, upbeat disposition."
+    },
+    {
+      "id": "Bog Serpent",
+      "lines": [],
+      "lore": "The Bog Serpent's spikes and viny scales help it quickly gain purchase in the soft, yielding terrain of its home."
+    },
+    {
+      "id": "Carrion Dog",
+      "lines": [],
+      "lore": "The unusual coloration of the Carrion Dog is a consequence of its unspeakable diet."
+    },
+    {
+      "id": "Codex (Final Boss)",
+      "lines": [],
+      "lore": "\"He is a bird of good education, endowed with a phenomenal lexicographical faculty.\""
+    },
+    {
+      "id": "Disturbed Skeleton",
+      "lines": [],
+      "lore": "Such are the evil energies of the damned graveyard that the very bones of the dead sometimes rise to pester the living."
+    },
+    {
+      "id": "Dracula (Boss)",
+      "lines": [],
+      "lore": "\"To fail here is not mere life or death. It is that we become as him.\"\n-Van Helsing's Vampires"
+    },
+    {
+      "id": "Eternal Wanderer (Boss)",
+      "lines": [],
+      "lore": "He had done what was required of him and felt exhausted both in mind and body."
+    },
+    {
+      "id": "Fallen Huntress Hero",
+      "lines": [],
+      "lore": "Arrows flew in feathered flocks from her bow, but she too succumbed."
+    },
+    {
+      "id": "Fallen Swashbuckler Hero",
+      "lines": [],
+      "lore": "His eye was sharp and his blade mighty, but against the count's men he could not prevail."
+    },
+    {
+      "id": "Fallen Warrior Hero",
+      "lines": [],
+      "lore": "Though he fought valiantly with much endurance, eventually he fell beneath a hundred swords."
+    },
+    {
+      "id": "Fallen Wizard Hero (Boss)",
+      "lines": [],
+      "lore": "He was master of the elements but in the end the darkness proved stronger."
+    },
+    {
+      "id": "Fearful Farmer",
+      "lines": [],
+      "lore": "\"Around here superstition isn't a sign of ignorance; it's a necessary survival tactic.\""
+    },
+    {
+      "id": "Frankenstein (Boss)",
+      "lines": [],
+      "lore": "Nailed it! Now THAT's a monster!\n-Dr. F's Build Notes"
+    },
+    {
+      "id": "Ghoul Minion",
+      "lines": [],
+      "lore": "\"Is there an unhappier creature on this earth than the Ghoul Minion, foul and festering?\"\n-Van Helsing's Vampires"
+    },
+    {
+      "id": "Grave Robber",
+      "lines": [],
+      "lore": "Despite their self-serving justifications, grave robbers are the bane of historians and archaeologists."
+    },
+    {
+      "id": "Grim (Boss)",
+      "lines": [],
+      "lore": "The foreboding specter of Grim knows neither pity, nor compassion, nor hope."
+    },
+    {
+      "id": "Haggard Heckler",
+      "lines": [],
+      "lore": "\"People say they want to hear honest, constructive criticism. Then you tell them they're too ugly and they get offended.\""
+    },
+    {
+      "id": "Hateful Housemaid",
+      "lines": [],
+      "lore": "\"Werewolves, vampires, spiders from the sky... this broom has a notch for just about every kind of monster there is.\""
+    },
+    {
+      "id": "Limping Leper",
+      "lines": [],
+      "lore": "Contrary to popular belief, leprosy is not incurable and can be treated with a combination of anti-bacterial drugs."
+    },
+    {
+      "id": "Malicious Magistrate",
+      "lines": [],
+      "lore": "\"The safety of our town depends on diligence, preparation and firm leadership. I'm Magistrate Sven, and I approve this message.\""
+    },
+    {
+      "id": "Mr. Blobs",
+      "lines": [],
+      "lore": "Curiously, the body of the being known as \"Mr. Blobs\" is made up of a rigid, glass-like gel."
+    },
+    {
+      "id": "Plagued Pork",
+      "lines": [],
+      "lore": "Bacon tastes good, pork chops taste gooood."
+    },
+    {
+      "id": "Quag Hag",
+      "lines": [],
+      "lore": "Until a live specimen was captured in 1715 from the fens of Blovnia, most scholars doubted the existence of the Quag Hag."
+    },
+    {
+      "id": "Summoned Cerberus",
+      "lines": [],
+      "lore": "The ferocious beast blinked in confusion. This place was not the Underworld and the caped figure was not its master, yet the Hound of Hades had no choice but to obey."
+    },
+    {
+      "id": "Summoned Medusa",
+      "lines": [],
+      "lore": "The gorgon knew not how she had come to this place. All she knew was the fierce command to kill."
+    },
+    {
+      "id": "Summoned Shaitan",
+      "lines": [],
+      "lore": "How had this happened? By what power was the Shaitan bound? It knew not and seethed in impotent rage."
+    },
+    {
+      "id": "Summoned Wolf-Man",
+      "lines": [],
+      "lore": "The curse had returned, stronger than ever, and the man who had been a wolf could not resist."
+    },
+    {
+      "id": "The Creature (Boss)",
+      "lines": [],
+      "lore": "Little is known about this enigmatic, elemental creature."
+    },
+    {
+      "id": "The Mummy (Boss)",
+      "lines": [],
+      "lore": "\"Dying was easy, but getting my brain pulled out through my nose? That stung.\""
+    },
+    {
+      "id": "The Wolf-Man (Boss)",
+      "lines": [],
+      "lore": "\"Despite the inconvenience I do admit a certain thrill in being a werewolf.\""
+    },
+    {
+      "id": "Tombstone Gargoyle",
+      "lines": [],
+      "lore": "Though typically their job is to adorn temples and churches, some gargoyles get work on simple tombs and gravestones."
+    },
+    {
+      "id": "Unliving Archer",
+      "lines": [],
+      "lore": "\"When I heard the call from beyond the veil of death I knew it could mean only one thing: more archering!\""
+    },
+    {
+      "id": "Unliving Brute",
+      "lines": [],
+      "lore": "\"In life my vocation was to deliver many crushing blows. As an unliving brute I get to play to those strengths.\""
+    },
+    {
+      "id": "Unliving Frostmancer",
+      "lines": [],
+      "lore": "\"For some reason I always see things from the perspective of how cold they are. It's a coherent worldview.\""
+    },
+    {
+      "id": "Unliving Pyromancer",
+      "lines": [],
+      "lore": "\"I thought I was finished when those townsfolk set me on fire. It's a good thing villains always need undead servants.\""
+    },
+    {
+      "id": "Vampire Cultist",
+      "lines": [],
+      "lore": "\"What he was in life was forever erased, all loyalties denied except that to his dread master.\"\n-Van Helsing's Vampires"
+    },
+    {
+      "id": "Vampire Mistress",
+      "lines": [],
+      "lore": "\"There was something about her that made me uneasy.\"\n-Van Helsing's Vampires"
+    },
+    {
+      "id": "Wandering Hag",
+      "lines": [],
+      "lore": "They called me once, the prophetess of lies, the wandering hag, the pest of every door..."
+    },
+    {
+      "id": "Were-Hawk",
+      "lines": [],
+      "lore": "\"After I'm done with this battle I'm going to chow down on a tasty buffet of worms, grubs and small rodents!\""
+    },
+    {
+      "id": "Were-Pig",
+      "lines": [],
+      "lore": "\"I didn't think anything of it when that pig bit me, but the next time I had a ham sandwich I almost threw up.\""
+    },
+    {
+      "id": "Were-Ram",
+      "lines": [],
+      "lore": "\"Does it get any cooler than this? One day I'm going to find that ram and thank him for changing my life.\""
+    },
+    {
+      "id": "Wolf Pack",
+      "lines": [],
+      "lore": "\"What happens when werewolf bites wolf? A were-were? A wolf-wolf? A were-werewolf?\""
+    },
+    {
+      "id": "HydraHead2",
+      "lines": [
+        "HISS! Seven heads of Lerna cannot be stopped!"
+      ],
+      "lore": "\"The second Hydra head kept spewing all\nthis nasty poison gas at me. It really did\na number on my asthma.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "HydraHead3",
+      "lines": [
+        "HISS! Seven heads of Lerna cannot be stopped!"
+      ],
+      "lore": "\"The third Hydra head had this nasty trick\nwhere it'd hit me and I couldn't move, like\nI was stunned or something.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "HydraHead4",
+      "lines": [
+        "HISS! Seven heads of Lerna cannot be stopped!"
+      ],
+      "lore": "\"If there's one thing a guy from Greece hates\nit's the cold. Well, guess what? That's right--the fourth Hydra head had ice breath.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "HydraHead5",
+      "lines": [
+        "HISS! Seven heads of Lerna cannot be stopped!"
+      ],
+      "lore": "\"I always used to like fire. It made me feel\ncomfortable and safe. Then I fought the fifth\nHydra head and all that changed.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "HydraHead6",
+      "lines": [
+        "HISS! Seven heads of Lerna cannot be stopped!"
+      ],
+      "lore": "\"Just when I thought I'd seen it all, the\nsixth Hydra head started in with the lightning.\nWhat kind of animal breathes lightning?\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "HydraHead7",
+      "lines": [
+        "ROARRR! FACE THE MAIN HEAD OF THE HYDRA!"
+      ],
+      "lore": "\"I'm pretty sure I killed the Hydra. I mean,\nit's not like it can regrow or anything.\"\n-Hercules' Battle Notes"
+    },
+    {
+      "id": "SphinxRiddle2",
+      "lines": [
+        "I face my brother, he faces me. At our sides two more I see. Together we make room for thee. What am I?"
+      ],
+      "lore": "I face my brother, he faces me.\nAt our sides two more I see.\nTogether we make room for thee.\nWhat am I?"
+    },
+    {
+      "id": "SphinxRiddle3",
+      "lines": [
+        "Made of ten but two are we. Five apart and we are weak. Five together havoc wreak. What am I?"
+      ],
+      "lore": "Made of ten but two are we.\nFive apart and we are weak.\nFive together havoc wreak.\nWhat am I?"
+    },
+    {
+      "id": "SphinxRiddle4",
+      "lines": [
+        "Despised am I by knave and liar. After me the wise inquire. I rise above all death and fire. What am I?"
+      ],
+      "lore": "Despised am I by knave and liar.\nAfter me the wise inquire.\nI rise above all death and fire.\nWhat am I?"
+    },
+    {
+      "id": "SphinxRiddle5",
+      "lines": [
+        "Shapeless, I take shape. Unguarded, I escape. Death in excess, death without slake. What am I?"
+      ],
+      "lore": "Shapeless, I take shape.\nUnguarded, I escape.\nDeath in excess, death without slake.\nWhat am I?"
+    },
+    {
+      "id": "TrojanSpearman",
+      "lines": [],
+      "lore": "Through careful diet and intense training,\nTrojan Spearmen make up the backbone of Troy's\ndefensive forces."
     }
   ]
 }

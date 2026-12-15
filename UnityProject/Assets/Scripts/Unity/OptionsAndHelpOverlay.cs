@@ -36,8 +36,17 @@ namespace BookwormAdventures.Unity
             _optionsRoot = Panel("OptionsOverlay", parent, new Color(0f, 0f, 0f, 0.72f));
             Stretch(_optionsRoot.GetComponent<RectTransform>());
 
-            var box = Panel("OptionsBox", _optionsRoot.transform, Color.white, _db.GetSprite("Root/dialogbox"));
-            Rect(box.GetComponent<RectTransform>(), 0.22f, 0.10f, 0.78f, 0.90f);
+            var optStage = new GameObject("OptStage43");
+            optStage.transform.SetParent(_optionsRoot.transform, false);
+            var osRt = optStage.AddComponent<RectTransform>();
+            osRt.anchorMin = new Vector2(0.5f, 0f); osRt.anchorMax = new Vector2(0.5f, 1f);
+            osRt.offsetMin = Vector2.zero; osRt.offsetMax = Vector2.zero;
+            var osArf = optStage.AddComponent<AspectRatioFitter>();
+            osArf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            osArf.aspectRatio = 800f / 600f;
+
+            var box = Panel("OptionsBox", optStage.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            Rect(box.GetComponent<RectTransform>(), 0.12f, 0.08f, 0.88f, 0.92f);
 
             var title = Panel("OptTitle", box.transform, Color.white, _db.GetSprite("Root/options_title"));
             title.GetComponent<Image>().preserveAspect = true;
@@ -107,8 +116,17 @@ namespace BookwormAdventures.Unity
             _helpRoot = Panel("HowToPlayOverlay", parent, new Color(0f, 0f, 0f, 0.72f));
             Stretch(_helpRoot.GetComponent<RectTransform>());
 
-            var box = Panel("HelpBox", _helpRoot.transform, Color.white, _db.GetSprite("Root/dialogbox"));
-            Rect(box.GetComponent<RectTransform>(), 0.14f, 0.08f, 0.86f, 0.92f);
+            var hStage = new GameObject("HelpStage43");
+            hStage.transform.SetParent(_helpRoot.transform, false);
+            var hsRt = hStage.AddComponent<RectTransform>();
+            hsRt.anchorMin = new Vector2(0.5f, 0f); hsRt.anchorMax = new Vector2(0.5f, 1f);
+            hsRt.offsetMin = Vector2.zero; hsRt.offsetMax = Vector2.zero;
+            var hsArf = hStage.AddComponent<AspectRatioFitter>();
+            hsArf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            hsArf.aspectRatio = 800f / 600f;
+
+            var box = Panel("HelpBox", hStage.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            Rect(box.GetComponent<RectTransform>(), 0.06f, 0.06f, 0.94f, 0.94f);
 
             var title = Panel("HTitle", box.transform, Color.white, _db.GetSprite("Root/title_howtoplay"));
             title.GetComponent<Image>().preserveAspect = true;

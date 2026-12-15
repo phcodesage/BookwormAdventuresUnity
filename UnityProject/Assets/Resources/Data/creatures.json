@@ -55,9 +55,7 @@
           "name": "Claw",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -86,9 +84,7 @@
           "name": "Wicked Bite",
           "description": "Causes damage to Lex.",
           "damage": 3.5,
-          "effects": [
-            "PetrifyEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -117,9 +113,7 @@
           "name": "Tusk",
           "description": "Causes damage to Lex.",
           "damage": 3.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -205,9 +199,7 @@
           "name": "Punch",
           "description": "Causes damage to Lex.",
           "damage": 3.0,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -236,9 +228,7 @@
           "name": "Clobber",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack4",
@@ -290,9 +280,7 @@
           "name": "Hoof",
           "description": "Causes damage to Lex.",
           "damage": 3.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -321,9 +309,7 @@
           "name": "Swirling Fury",
           "description": "Causes damage to Lex.",
           "damage": 1.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -363,9 +349,7 @@
           "name": "Pounce",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -408,9 +392,7 @@
           "name": "Lightning Bolt",
           "description": "Causes damage to Lex.",
           "damage": 0.75,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -503,9 +485,7 @@
           "name": "Scratch",
           "description": "Causes damage to Lex.",
           "damage": 4.25,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -546,9 +526,7 @@
           "name": "Ball of Thorns",
           "description": "Causes damage to Lex.",
           "damage": 3.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -600,9 +578,7 @@
           "name": "Bite",
           "description": "Causes damage to Lex.",
           "damage": 1.0,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -651,9 +627,7 @@
           "name": "Maul",
           "description": "Causes damage to Lex.",
           "damage": 0.75,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -682,9 +656,7 @@
           "name": "Gouge",
           "description": "Causes damage to Lex.",
           "damage": 0.75,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -724,9 +696,7 @@
           "name": "Claw",
           "description": "Causes damage to Lex.",
           "damage": 0.75,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -757,9 +727,7 @@
           "name": "Bite",
           "description": "Causes damage to Lex.",
           "damage": 1.0,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -800,9 +768,7 @@
           "name": "Bite",
           "description": "Causes damage to Lex.",
           "damage": 0.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         }
       ],
       "traits": []
@@ -822,9 +788,7 @@
           "name": "Nasty Screech",
           "description": "Causes damage to Lex.",
           "damage": 3.75,
-          "effects": [
-            "FireAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -867,9 +831,7 @@
           "name": "Tusk",
           "description": "Causes damage to Lex.",
           "damage": 3.5,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -918,9 +880,7 @@
           "name": "Wicked Bite",
           "description": "Causes damage to Lex.",
           "damage": 4.5,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -982,9 +942,7 @@
           "name": "Claw",
           "description": "Causes damage to Lex.",
           "damage": 2.5,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1015,9 +973,7 @@
           "name": "Claws",
           "description": "Causes damage to Lex.",
           "damage": 2.25,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1062,9 +1018,7 @@
           "name": "Mud Blast",
           "description": "Causes damage to Lex.",
           "damage": 3.25,
-          "effects": [
-            "RegenerateHealth"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1106,9 +1060,9 @@
       "name": "Hydra (Head 1)",
       "maxHealth": 4.0,
       "xp": 100,
-      "isBoss": false,
+      "isBoss": true,
       "treasureDrop": "",
-      "pamPath": "",
+      "pamPath": "images/pam/7Hydra01.pam",
       "attacks": [
         {
           "anim": "attack1",
@@ -1135,9 +1089,7 @@
           "name": "Bite",
           "description": "Causes damage to Lex.",
           "damage": 0.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1181,9 +1133,7 @@
           "name": "Impale",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1212,9 +1162,7 @@
           "name": "Claws",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1303,9 +1251,7 @@
           "name": "Axe Swipe",
           "description": "Causes damage to Lex.",
           "damage": 2.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1410,9 +1356,7 @@
           "name": "Claws",
           "description": "Causes damage to Lex.",
           "damage": 3.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1455,9 +1399,7 @@
           "name": "Dual Blades",
           "description": "Causes damage to Lex.",
           "damage": 3.5,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1511,9 +1453,7 @@
           "name": "Claw",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -1553,9 +1493,7 @@
           "name": "Nasty Cackle",
           "description": "Causes damage to Lex.",
           "damage": 3.5,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1597,9 +1535,7 @@
           "name": "Scream",
           "description": "Causes damage to Lex.",
           "damage": 2.0,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1638,9 +1574,7 @@
           "name": "Slash",
           "description": "Causes damage to Lex.",
           "damage": 0.5,
-          "effects": [
-            "FireAilment"
-          ]
+          "effects": []
         }
       ],
       "traits": [
@@ -1662,9 +1596,7 @@
           "name": "Overhead Smash",
           "description": "Causes damage to Lex.",
           "damage": 1.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1726,9 +1658,7 @@
           "name": "Rake",
           "description": "Causes damage to Lex.",
           "damage": 0.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1770,9 +1700,7 @@
           "name": "Water Spout",
           "description": "Causes damage to Lex.",
           "damage": 0.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1834,9 +1762,7 @@
           "name": "Claws",
           "description": "Causes damage to Lex.",
           "damage": 0.25,
-          "effects": [
-            "RegenerateHealth"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1867,9 +1793,7 @@
           "name": "Shriek",
           "description": "Causes damage to Lex.",
           "damage": 1.75,
-          "effects": [
-            "RegenerateHealth"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -1911,9 +1835,7 @@
           "name": "Claws",
           "description": "Causes damage to Lex.",
           "damage": 0.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -1942,9 +1864,7 @@
           "name": "Scream",
           "description": "Causes damage to Lex.",
           "damage": 1.5,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -1984,9 +1904,7 @@
           "name": "Rake",
           "description": "Causes damage to Lex.",
           "damage": 3.25,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2015,9 +1933,7 @@
           "name": "Bite",
           "description": "Causes damage to Lex.",
           "damage": 3.5,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2126,9 +2042,7 @@
           "name": "Magic Bolt",
           "description": "Causes damage to Lex.",
           "damage": 7.5,
-          "effects": [
-            "LockTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2172,9 +2086,7 @@
           "name": "Cyclone Punch",
           "description": "Causes damage to Lex.",
           "damage": 7.5,
-          "effects": [
-            "FireAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2251,9 +2163,7 @@
           "name": "Claw",
           "description": "Damages Lex.",
           "damage": 5.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2360,9 +2270,7 @@
           "name": "Volley",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "RegenerateHealth"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -2394,9 +2302,7 @@
           "name": "Flurry of Fists",
           "description": "Damages Lex.",
           "damage": 6.5,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2536,9 +2442,7 @@
           "name": "Magic Bolt",
           "description": "Causes damage to Lex.",
           "damage": 7.5,
-          "effects": [
-            "LockTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2742,9 +2646,7 @@
           "name": "Rake",
           "description": "Damages Lex.",
           "damage": 4.5,
-          "effects": [
-            "PoisonTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2823,9 +2725,7 @@
           "name": "Spirit Fist",
           "description": "Causes damage to Lex.",
           "damage": 7.25,
-          "effects": [
-            "FireAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2870,9 +2770,7 @@
           "name": "Torch Bonk",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2915,9 +2813,7 @@
           "name": "Flying Gouge",
           "description": "Damages Lex.",
           "damage": 6.5,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2956,9 +2852,7 @@
           "name": "Flying Tusk",
           "description": "Damages Lex.",
           "damage": 6.5,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -2998,9 +2892,7 @@
           "name": "Flying Tail",
           "description": "Damages Lex.",
           "damage": 6.25,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3042,9 +2934,7 @@
           "name": "Flying Claws",
           "description": "Damages Lex.",
           "damage": 6.5,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3323,9 +3213,7 @@
           "name": "Mirage Bludgeon",
           "description": "Damages Lex.",
           "damage": 6.5,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         }
       ],
       "traits": []
@@ -3345,9 +3233,7 @@
           "name": "Mirage Blade",
           "description": "Damages Lex.",
           "damage": 6.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3377,9 +3263,7 @@
           "name": "Pincer",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3410,9 +3294,7 @@
           "name": "Rake",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3556,9 +3438,7 @@
           "name": "Lightning Strike",
           "description": "Damages Lex.",
           "damage": 4.5,
-          "effects": [
-            "PoisonTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack1",
@@ -3616,9 +3496,7 @@
           "name": "Peck",
           "description": "Damages Lex.",
           "damage": 5.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -3745,16 +3623,33 @@
       "name": "Sphinx (Riddle 1 of 5)",
       "maxHealth": 9.0,
       "xp": 800,
-      "isBoss": false,
+      "isBoss": true,
       "treasureDrop": "",
-      "pamPath": "images/pam/Sinbad.pam",
+      "pamPath": "images/pam/sphinx1.pam",
       "attacks": [
         {
-          "anim": "attack1",
-          "name": "Strike",
-          "description": "Damages Lex.",
-          "damage": 1.25,
-          "effects": []
+          "name": "Sphinx's Gaze",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 70
+        },
+        {
+          "name": "Sphinx's Judgment",
+          "description": "Boosts Sphinx's next attack.",
+          "damage": 0.0,
+          "statusEffect": "PowerUp",
+          "statusMagnitude": 2.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 30
         }
       ],
       "traits": [
@@ -3880,9 +3775,7 @@
           "name": "Sword Shot",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3924,9 +3817,7 @@
           "name": "Stab",
           "description": "Damages Lex.",
           "damage": 4.0,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -3955,9 +3846,7 @@
           "name": "Kubwa angry!",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4012,9 +3901,7 @@
           "name": "Cheap Shot",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4063,9 +3950,7 @@
           "name": "Sword Whomp",
           "description": "Damages Lex.",
           "damage": 3.5,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -4094,9 +3979,7 @@
           "name": "Dogged Release",
           "description": "Damages Lex.",
           "damage": 5.25,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4240,9 +4123,7 @@
           "name": "Claw",
           "description": "Damages Lex.",
           "damage": 4.25,
-          "effects": [
-            "PoisonTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4286,9 +4167,7 @@
           "name": "Bonk!",
           "description": "Damages Lex.",
           "damage": 7.5,
-          "effects": [
-            "RegenerateHealth"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4388,9 +4267,7 @@
           "name": "Big Bite",
           "description": "Damages Lex.",
           "damage": 9.0,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4435,9 +4312,7 @@
           "name": "Searing Poison",
           "description": "Damages Lex.",
           "damage": 8.5,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4480,9 +4355,7 @@
           "name": "Carrion Claw",
           "description": "Damages Lex.",
           "damage": 9.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4518,7 +4391,7 @@
       "xp": 50000,
       "isBoss": true,
       "treasureDrop": "MagicPen",
-      "pamPath": "images/pam/lexcodex.pam",
+      "pamPath": "images/pam/10Codex.pam",
       "attacks": [
         {
           "anim": "attack1",
@@ -4545,9 +4418,7 @@
           "name": "Flurry of Fists",
           "description": "Damages Lex.",
           "damage": 8.5,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4707,9 +4578,7 @@
           "name": "Cane",
           "description": "Damages Lex.",
           "damage": 8.0,
-          "effects": [
-            "StealTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -4870,9 +4739,7 @@
           "name": "Sword Slash",
           "description": "Damages Lex.",
           "damage": 9.25,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5080,9 +4947,7 @@
           "name": "Pierce Heart",
           "description": "Damages Lex.",
           "damage": 10.75,
-          "effects": [
-            "PetrifyEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5127,9 +4992,7 @@
           "name": "Rend Flesh",
           "description": "Damages Lex.",
           "damage": 10.25,
-          "effects": [
-            "PetrifyEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5173,9 +5036,7 @@
           "name": "Shovel Smash",
           "description": "Damages Lex.",
           "damage": 9.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5416,9 +5277,7 @@
           "name": "Long Punch",
           "description": "Damages Lex.",
           "damage": 7.5,
-          "effects": [
-            "DestroyedTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5461,9 +5320,7 @@
           "name": "Cane Concussion",
           "description": "Damages Lex.",
           "damage": 7.25,
-          "effects": [
-            "FireAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5508,9 +5365,7 @@
           "name": "Mucker Punch",
           "description": "Damages Lex.",
           "damage": 9.0,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5554,9 +5409,7 @@
           "name": "Slash",
           "description": "Damages Lex.",
           "damage": 8.0,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack3",
@@ -5599,9 +5452,7 @@
           "name": "Tusks",
           "description": "Damages Lex.",
           "damage": 8.0,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5645,9 +5496,7 @@
           "name": "Eye Scratch",
           "description": "Damages Lex.",
           "damage": 8.75,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5692,9 +5541,7 @@
           "name": "Face Masher",
           "description": "Damages Lex.",
           "damage": 9.0,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5811,9 +5658,7 @@
           "name": "Face Rake",
           "description": "Damages Lex.",
           "damage": 9.25,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5857,9 +5702,7 @@
           "name": "Pinpoint Shot",
           "description": "Damages Lex.",
           "damage": 9.5,
-          "effects": [
-            "PoisonAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -5951,9 +5794,7 @@
           "name": "Chilling Bolt",
           "description": "Damages Lex.",
           "damage": 9.5,
-          "effects": [
-            "FreezeEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6091,9 +5932,7 @@
           "name": "Claw",
           "description": "Damages Lex.",
           "damage": 10.25,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6135,9 +5974,7 @@
           "name": "Cane Wallop",
           "description": "Damages Lex.",
           "damage": 8.0,
-          "effects": [
-            "PoisonTileEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6221,9 +6058,7 @@
           "name": "Were-Beak",
           "description": "Damages Lex.",
           "damage": 8.25,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6267,9 +6102,7 @@
           "name": "Batter",
           "description": "Damages Lex.",
           "damage": 8.25,
-          "effects": [
-            "StunEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6312,9 +6145,7 @@
           "name": "Batter",
           "description": "Damages Lex.",
           "damage": 8.25,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack1",
@@ -6356,9 +6187,7 @@
           "name": "Were-Swipe",
           "description": "Damages Lex.",
           "damage": 8.5,
-          "effects": [
-            "DamageAilment"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6413,9 +6242,7 @@
           "name": "Ravage",
           "description": "Damages Lex.",
           "damage": 8.5,
-          "effects": [
-            "DamageMultiplierEffect"
-          ]
+          "effects": []
         },
         {
           "anim": "attack2",
@@ -6425,6 +6252,388 @@
           "effects": [
             "DamageMultiplierEffect"
           ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "HydraHead2",
+      "book": 1,
+      "name": "Hydra (Head 2)",
+      "maxHealth": 4.0,
+      "xp": 120,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7Hydra02.pam",
+      "attacks": [
+        {
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 60
+        },
+        {
+          "name": "Poison Breath",
+          "description": "Poisons Lex.",
+          "damage": 0.75,
+          "statusEffect": "Poison",
+          "statusMagnitude": 0.5,
+          "statusTurns": 3,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 40
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "HydraHead3",
+      "book": 1,
+      "name": "Hydra (Head 3)",
+      "maxHealth": 4.0,
+      "xp": 130,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7Hydra03.pam",
+      "attacks": [
+        {
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 60
+        },
+        {
+          "name": "Stunning Screech",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.0,
+          "statusEffect": "Stun",
+          "statusMagnitude": 1.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 40
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "HydraHead4",
+      "book": 1,
+      "name": "Hydra (Head 4)",
+      "maxHealth": 4.0,
+      "xp": 140,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7Hydra04.pam",
+      "attacks": [
+        {
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 60
+        },
+        {
+          "name": "Freezing Breath",
+          "description": "Freezes and damages Lex.",
+          "damage": 1.0,
+          "statusEffect": "Freeze",
+          "statusMagnitude": 1.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 40
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "HydraHead5",
+      "book": 1,
+      "name": "Hydra (Head 5)",
+      "maxHealth": 4.0,
+      "xp": 150,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7Hydra05.pam",
+      "attacks": [
+        {
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 60
+        },
+        {
+          "name": "Fire Breath",
+          "description": "Burns and damages Lex.",
+          "damage": 1.25,
+          "statusEffect": "Burn",
+          "statusMagnitude": 0.5,
+          "statusTurns": 3,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 40
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "HydraHead6",
+      "book": 1,
+      "name": "Hydra (Head 6)",
+      "maxHealth": 4.0,
+      "xp": 160,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7Hydra06.pam",
+      "attacks": [
+        {
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 55
+        },
+        {
+          "name": "Lightning Breath",
+          "description": "Strikes Lex with lightning.",
+          "damage": 2.0,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 45
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "HydraHead7",
+      "book": 1,
+      "name": "Hydra (Main Head)",
+      "maxHealth": 7.0,
+      "xp": 450,
+      "isBoss": true,
+      "treasureDrop": "ArchOfApollo",
+      "pamPath": "images/pam/7Hydra07.pam",
+      "attacks": [
+        {
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 45
+        },
+        {
+          "name": "Locking Strike",
+          "description": "Locks tiles.",
+          "damage": 1.0,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "Locked",
+          "tileHazardCount": 2,
+          "healAmount": 0.0,
+          "probability": 30
+        },
+        {
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 0.0,
+          "statusEffect": "PowerUp",
+          "statusMagnitude": 2.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 25
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "SphinxRiddle2",
+      "book": 2,
+      "name": "Sphinx (Riddle 2 of 5)",
+      "maxHealth": 9.0,
+      "xp": 250,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/sphinx2.pam",
+      "attacks": [
+        {
+          "name": "Sphinx's Gaze",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 70
+        },
+        {
+          "name": "Sphinx's Judgment",
+          "description": "Boosts Sphinx's next attack.",
+          "damage": 0.0,
+          "statusEffect": "PowerUp",
+          "statusMagnitude": 2.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 30
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "SphinxRiddle3",
+      "book": 2,
+      "name": "Sphinx (Riddle 3 of 5)",
+      "maxHealth": 9.0,
+      "xp": 250,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/sphinx3.pam",
+      "attacks": [
+        {
+          "name": "Sphinx's Gaze",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 70
+        },
+        {
+          "name": "Sphinx's Judgment",
+          "description": "Boosts Sphinx's next attack.",
+          "damage": 0.0,
+          "statusEffect": "PowerUp",
+          "statusMagnitude": 2.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 30
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "SphinxRiddle4",
+      "book": 2,
+      "name": "Sphinx (Riddle 4 of 5)",
+      "maxHealth": 9.0,
+      "xp": 250,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/sphinx4.pam",
+      "attacks": [
+        {
+          "name": "Sphinx's Gaze",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 70
+        },
+        {
+          "name": "Sphinx's Judgment",
+          "description": "Boosts Sphinx's next attack.",
+          "damage": 0.0,
+          "statusEffect": "PowerUp",
+          "statusMagnitude": 2.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 30
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "SphinxRiddle5",
+      "book": 2,
+      "name": "Sphinx (Last Riddle)",
+      "maxHealth": 9.0,
+      "xp": 800,
+      "isBoss": true,
+      "treasureDrop": "SphinxLantern",
+      "pamPath": "images/pam/sphinx5.pam",
+      "attacks": [
+        {
+          "name": "Sphinx's Gaze",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "statusEffect": "",
+          "statusMagnitude": 0.0,
+          "statusTurns": 0,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 70
+        },
+        {
+          "name": "Sphinx's Judgment",
+          "description": "Boosts Sphinx's next attack.",
+          "damage": 0.0,
+          "statusEffect": "PowerUp",
+          "statusMagnitude": 2.0,
+          "statusTurns": 1,
+          "tileHazard": "",
+          "tileHazardCount": 0,
+          "healAmount": 0.0,
+          "probability": 30
         }
       ],
       "traits": []

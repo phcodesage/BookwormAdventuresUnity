@@ -6,10 +6,24 @@ using BookwormAdventures.Core;
 namespace BookwormAdventures.Unity
 {
     [Serializable]
+    public class ThemedWordListsData
+    {
+        public string[] colors;
+        public string[] metals;
+        public string[] mammals;
+        public string[] ancient;
+        public string[] bone;
+        public string[] fire;
+        public string[] bigcats;
+        public string[] fruitsandvegs;
+    }
+
+    [Serializable]
     public class CreatureBanterEntry
     {
         public string id;
         public string[] lines;
+        public string lore;
     }
 
     [Serializable]
@@ -36,7 +50,8 @@ namespace BookwormAdventures.Unity
         private readonly Dictionary<string, CharacterAnimData> _animMetaById = new Dictionary<string, CharacterAnimData>();
         private readonly Dictionary<string, Sprite[]> _animFramesCache = new Dictionary<string, Sprite[]>();
         private readonly Dictionary<string, StoryDialogSequence> _storyDialogsById = new Dictionary<string, StoryDialogSequence>();
-        private readonly Dictionary<string, string[]> _creatureBanterById = new Dictionary<string, string[]>();
+        private readonly Dictionary<string, string[]> _creatureBanterById = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, string> _creatureLoreById = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public void LoadAll()
         {
@@ -46,6 +61,13 @@ namespace BookwormAdventures.Unity
             var dictAsset = Resources.Load<TextAsset>("Data/dictionary");
             if (dictAsset != null)
                 Dictionary.LoadFromText(dictAsset.text);
+
+            var wlAsset = Resources.Load<TextAsset>("Data/wordlists");
+            if (wlAsset != null)
+            {
+                var wl = JsonUtility.FromJson<ThemedWordListsData>(wlAsset.text);
+                if (wl != null) Dictionary.LoadThemedWordLists(wl.colors, wl.metals, wl.mammals, wl.ancient, wl.bone, wl.fire, wl.bigcats, wl.fruitsandvegs);
+            }
 
             var booksAsset = Resources.Load<TextAsset>("Data/books");
             Books = booksAsset != null ? JsonUtility.FromJson<BookDatabase>(booksAsset.text) : new BookDatabase { books = new BookData[0] };
@@ -84,14 +106,20 @@ namespace BookwormAdventures.Unity
 
             var banterAsset = Resources.Load<TextAsset>("Data/creature_banter");
             _creatureBanterById.Clear();
+            _creatureLoreById.Clear();
             if (banterAsset != null)
             {
                 var bdb = JsonUtility.FromJson<CreatureBanterDatabase>(banterAsset.text);
                 if (bdb?.entries != null)
                 {
                     foreach (var e in bdb.entries)
-                        if (!string.IsNullOrEmpty(e.id) && e.lines != null && e.lines.Length > 0)
+                    {
+                        if (string.IsNullOrEmpty(e.id)) continue;
+                        if (e.lines != null && e.lines.Length > 0)
                             _creatureBanterById[e.id] = e.lines;
+                        if (!string.IsNullOrEmpty(e.lore))
+                            _creatureLoreById[e.id] = e.lore;
+                    }
                 }
             }
 
@@ -110,6 +138,12 @@ namespace BookwormAdventures.Unity
             if (string.IsNullOrEmpty(creatureId) || !_creatureBanterById.TryGetValue(creatureId, out var lines) || lines.Length == 0)
                 return null;
             return lines[UnityEngine.Random.Range(0, lines.Length)];
+        }
+
+        public string GetCreatureLore(string creatureId)
+        {
+            if (string.IsNullOrEmpty(creatureId)) return null;
+            return _creatureLoreById.TryGetValue(creatureId, out var lore) ? lore : null;
         }
 
         public Sprite[] GetSlicedAnimFrames(string charId, out CharacterAnimData meta)

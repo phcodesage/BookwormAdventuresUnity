@@ -51,16 +51,14 @@ namespace BookwormAdventures.Core
 
                 float bonus = constants.letterBonuses.TryGetValue(t.Letter, out float b) ? b : 0f;
 
-                // Treasure letter bonuses
+                // Treasure letter bonuses (100% authentic PopCap scripts/treasures/*.luc rules!)
                 if (lex != null)
                 {
                     foreach (var tr in lex.EquippedTreasures)
                     {
-                        if (tr.id == "ArchOfApollo" && (t.Letter == 'X' || t.Letter == 'Y' || t.Letter == 'Z'))
+                        if (tr.effectType == "letter_xyz" && (t.Letter == 'X' || t.Letter == 'Y' || t.Letter == 'Z'))
                             bonus += tr.value;
-                        else if (tr.id == "ArtemisBow" && (t.Letter == 'J' || t.Letter == 'K' || t.Letter == 'Q' || t.Letter == 'V' || t.Letter == 'W'))
-                            bonus += tr.value;
-                        else if (tr.id == "WoodenParrot" && (t.Letter == 'R' || t.Letter == 'S' || t.Letter == 'T' || t.Letter == 'L' || t.Letter == 'N'))
+                        else if (tr.effectType == "letter_r_boost" && t.Letter == 'R')
                             bonus += tr.value;
                     }
                 }
@@ -105,11 +103,32 @@ namespace BookwormAdventures.Core
                         totalDmg *= eff.Magnitude;
                 }
 
-                // Equipped treasure damage multipliers
+                // Equipped treasure damage bonuses (authentic PopCap 30-Treasure mechanics + themed wordlists!)
                 foreach (var tr in lex.EquippedTreasures)
                 {
                     switch (tr.effectType)
                     {
+                        case "flat_attack":
+                            totalDmg += tr.value;
+                            break;
+                        case "metal_bonus":
+                            totalDmg += tr.value;
+                            if (dictionary != null && dictionary.IsMetalWord(word)) totalDmg *= 1.50f;
+                            break;
+                        case "color_bonus":
+                        case "color_heal_bonus":
+                            if (dictionary != null && (dictionary.IsColorWord(word) || dictionary.IsAncientWord(word))) totalDmg += tr.value + 0.50f;
+                            break;
+                        case "max_health_bonus":
+                            if (dictionary != null && dictionary.IsAncientWord(word)) totalDmg += 0.75f;
+                            break;
+                        case "mammal_bonus":
+                        case "mammal_bleed_bonus":
+                            if (dictionary != null && dictionary.IsMammalWord(word)) totalDmg += tr.value + 0.50f;
+                            break;
+                        case "qua_bonus":
+                            if (word.IndexOf("QUA", StringComparison.OrdinalIgnoreCase) >= 0) totalDmg += tr.value + 0.75f;
+                            break;
                         case "attack_bonus":
                             totalDmg *= (1f + tr.value);
                             break;
@@ -143,6 +162,22 @@ namespace BookwormAdventures.Core
             // Enemy armor resistance (25% reduction)
             if (enemy != null && enemy.IsArmored)
                 totalDmg *= 0.75f;
+
+            // Authentic PopCap Creature Weaknesses (Bone words vs Undead/Mummies, Sphinx 5 Riddles 10x instant solve!)
+            if (enemy != null && enemy.Data != null && dictionary != null)
+            {
+                string eid = enemy.Data.id ?? "";
+                if (dictionary.IsBoneWord(word) && (eid == "PharoahOfOld" || eid == "TheMummy" || eid == "MummifiedServant" ||
+                    eid == "MonstrousScorpion" || eid == "UndeadHound" || eid.StartsWith("Unliving", StringComparison.OrdinalIgnoreCase)))
+                {
+                    totalDmg *= 1.50f;
+                }
+                else if (IsSphinxRiddleAnswer(eid, word))
+                {
+                    totalDmg *= 10.0f;
+                    result.WasCritical = true;
+                }
+            }
 
             // Enemy Immune trait (e.g. Nemean Lion): 3-letter words deal 0 damage!
             if (enemy != null && enemy.IsImmuneToShortWords && word.Length <= 3)
@@ -182,6 +217,25 @@ namespace BookwormAdventures.Core
                 gem = (GemType)((int)gem + 1);
 
             return gem;
+        }
+
+        /// <summary>
+        /// Authentic PopCap SphinxPuzzle.luc 5 Riddle Answers (10x instant-solve damage):
+        /// Riddle 1: SKY/SKIES, Riddle 2: WALL/WALLS, Riddle 3: FIST/FISTS, Riddle 4: TRUTH/TRUTHS, Riddle 5: WATER/WATERS.
+        /// </summary>
+        public static bool IsSphinxRiddleAnswer(string enemyId, string word)
+        {
+            if (string.IsNullOrEmpty(enemyId) || string.IsNullOrEmpty(word)) return false;
+            string w = word.ToUpperInvariant();
+            switch (enemyId)
+            {
+                case "SphinxPuzzle":  return w == "SKY"   || w == "SKIES";
+                case "SphinxRiddle2": return w == "WALL"  || w == "WALLS";
+                case "SphinxRiddle3": return w == "FIST"  || w == "FISTS";
+                case "SphinxRiddle4": return w == "TRUTH" || w == "TRUTHS";
+                case "SphinxRiddle5": return w == "WATER" || w == "WATERS";
+                default: return false;
+            }
         }
     }
 }

@@ -181,23 +181,33 @@ namespace BookwormAdventures.Core
                 }
             }
 
-            // Scimitar of Justice: 5+ letter words inflict Bleed
-            if (eval.Word.Length >= 5 && Lex.HasTreasure("bleed_attack", out var scimitar))
-            {
-                CurrentEnemy.StatusEffects.Add(new StatusEffectInstance
-                {
-                    Type = AilmentType.Bleed,
-                    Magnitude = scimitar.value,
-                    TurnsRemaining = 2
-                });
-            }
-
-            // Immortal Wrappings: heal 0.25 hearts every 2nd word
-            if (Lex.WordsSpelledInBattle % 2 == 0 && Lex.HasTreasure("regen_heart", out var wrap))
+            // Authentic PopCap Post-Word Treasure Side-Effects (Tablet of the Ages, Slayer Talisman, Quadrumvir Signet, The Magic Pen!)
+            if (Lex.HasTreasure("color_heal_bonus", out _) && Dictionary.IsColorWord(eval.Word))
             {
                 float before = Lex.CurrentHealth;
-                Lex.CurrentHealth = Math.Min(Lex.MaxHealth, Lex.CurrentHealth + wrap.value);
+                Lex.CurrentHealth = Math.Min(Lex.MaxHealth, Lex.CurrentHealth + 0.50f);
                 outcome.LexHealAmount += (Lex.CurrentHealth - before);
+            }
+            if (Lex.HasTreasure("mammal_bleed_bonus", out _) && Dictionary.IsMammalWord(eval.Word))
+            {
+                ApplyAilmentToEnemy(AilmentType.Bleed, 0.50f, 3);
+            }
+            if (Lex.HasTreasure("qua_bonus", out _) && eval.Word.IndexOf("QUA", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                Lex.StatusEffects.RemoveAll(e => e.Type != AilmentType.PowerUp);
+                Grid.PurifyOneHazard();
+            }
+            if (Lex.HasTreasure("stun_enemy", out var pen) && _rng.NextDouble() < pen.value)
+            {
+                ApplyAilmentToEnemy(AilmentType.Stun, 1f, 1);
+            }
+            // Wanderer's Hourglass & Grim's Timepiece extend Burn/Poison duration on enemies!
+            if (Lex.HasTreasure("dot_extend", out var dotTr))
+            {
+                int ext = Math.Max(1, (int)Math.Round(dotTr.value));
+                foreach (var eff in CurrentEnemy.StatusEffects)
+                    if (eff.Type == AilmentType.Burn || eff.Type == AilmentType.Poison)
+                        eff.TurnsRemaining = Math.Max(eff.TurnsRemaining, 2 + ext);
             }
 
             // Consume tiles & refill with gem spawn
@@ -226,10 +236,10 @@ namespace BookwormAdventures.Core
             var outcome = new TurnOutcome { PlayerActionSucceeded = true };
             Grid.Scramble();
 
-            // Icarus Sandals: 50% chance scramble is free!
-            if (Lex.HasTreasure("scramble_free", out var sandals) && _rng.NextDouble() < sandals.value)
+            // Icarus Sandals / Boots of Theseus: chance scramble is free!
+            if ((Lex.HasTreasure("scramble_free", out var sandals) || Lex.HasTreasure("stun_resist", out sandals)) && _rng.NextDouble() < sandals.value * 0.5f)
             {
-                outcome.Message = "Board scrambled! (Icarus Sandals saved your turn!)";
+                outcome.Message = $"Board scrambled! ({sandals.name} saved your turn!)";
                 return outcome;
             }
 
@@ -244,7 +254,10 @@ namespace BookwormAdventures.Core
         public TurnOutcome UsePotion(PotionType potion)
         {
             var outcome = new TurnOutcome();
-            float genieMult = Lex.HasTreasure("potion_boost", out var lamp) ? (1f + lamp.value) : 1f;
+            float healMult = 1f;
+            float powerMult = 1f;
+            if (Lex.HasTreasure("heal_potion_boost", out var lan)) healMult += lan.value;
+            if (Lex.HasTreasure("potion_boost", out var lamp)) { healMult += lamp.value; powerMult += lamp.value; }
 
             switch (potion)
             {
@@ -252,7 +265,7 @@ namespace BookwormAdventures.Core
                     if (Lex.HealthPotions <= 0) { outcome.Message = "No Health Potions left!"; return outcome; }
                     if (Lex.CurrentHealth >= Lex.MaxHealth) { outcome.Message = "Health is already full!"; return outcome; }
                     Lex.HealthPotions--;
-                    float heal = DamageCalculator.DecimalCeil(Constants.healthPotionRestoreHearts * genieMult, 0.25f);
+                    float heal = DamageCalculator.DecimalCeil(Constants.healthPotionRestoreHearts * healMult, 0.25f);
                     Lex.CurrentHealth = Math.Min(Lex.MaxHealth, Lex.CurrentHealth + heal);
                     outcome.PlayerActionSucceeded = true;
                     outcome.Message = $"Drank Health Potion (+{heal:0.##} Hearts)!";
@@ -262,7 +275,7 @@ namespace BookwormAdventures.Core
                     if (Lex.AttackPotions <= 0) { outcome.Message = "No Power Up Potions left!"; return outcome; }
                     if (Lex.HasEffect(AilmentType.PowerUp)) { outcome.Message = "Already powered up!"; return outcome; }
                     Lex.AttackPotions--;
-                    float mult = Constants.attackPotionMultiplier * (genieMult > 1f ? 1.25f : 1f);
+                    float mult = Constants.attackPotionMultiplier * (powerMult > 1f ? 1.25f : 1f);
                     Lex.StatusEffects.Add(new StatusEffectInstance { Type = AilmentType.PowerUp, Magnitude = mult, TurnsRemaining = 1 });
                     outcome.PlayerActionSucceeded = true;
                     outcome.Message = $"Drank Power Up Potion (x{mult:0.##} next word)!";
@@ -310,15 +323,15 @@ namespace BookwormAdventures.Core
             // Lex Defense level reduction
             dmg *= Math.Max(0.25f, 1.0f - Lex.DefenseLevel * Constants.defenseReductionPerLevel);
 
+            // Poseidon's Shield (-0.5) & Aegis of Athena (-1.0) flat damage negation!
+            if (Lex.HasTreasure("flat_defense", out var flatDef))
+                dmg = Math.Max(0f, dmg - flatDef.value);
             if (Lex.HasTreasure("defense_bonus", out var defTr))
-            {
-                if (defTr.id == "AegisOfAthena") dmg *= (1f - defTr.value);
-                else if (defTr.id == "TheseusBoots") dmg = Math.Max(0.25f, dmg - defTr.value);
-            }
+                dmg = Math.Max(0.25f, dmg * (1f - defTr.value));
 
             dmg = dmg > 0f ? Math.Max(0.25f, DamageCalculator.DecimalCeil(dmg, 0.25f)) : 0f;
 
-            // Apply enemy attack effects
+            // Apply enemy attack effects (with exact PopCap treasure resistances!)
             if (atk.effects != null)
             {
                 foreach (var eff in atk.effects)
@@ -327,35 +340,40 @@ namespace BookwormAdventures.Core
                     switch (eff)
                     {
                         case "PoisonAilment":
-                            if (Lex.HasTreasure("poison_resist", out _))
+                            if ((Lex.HasTreasure("poison_resist", out var pr) || Lex.HasTreasure("poison_fire_resist", out pr)) && _rng.NextDouble() < pr.value)
                                 outcome.ResistedStatusBanner = "Characters/statustext_poisonresisted";
-                            ApplyAilmentToLex(AilmentType.Poison, 0.25f, 3);
+                            else
+                                ApplyAilmentToLex(AilmentType.Poison, 0.25f, 3);
                             break;
                         case "FireAilment":
-                            if (Lex.HasTreasure("fire_resist", out _))
+                            if ((Lex.HasTreasure("fire_resist", out var fr) || Lex.HasTreasure("poison_fire_resist", out fr)) && _rng.NextDouble() < fr.value)
                                 outcome.ResistedStatusBanner = "Characters/statustext_burningresisted";
-                            ApplyAilmentToLex(AilmentType.Burn, 0.25f, 3);
+                            else
+                                ApplyAilmentToLex(AilmentType.Burn, 0.25f, 3);
                             break;
                         case "DamageAilment":
                             ApplyAilmentToLex(AilmentType.Bleed, 0.25f, 2);
                             break;
                         case "StunEffect":
-                            if (!Lex.HasTreasure("petrify_resist", out _))
-                                ApplyAilmentToLex(AilmentType.Stun, 1f, 1);
-                            else
+                            if (Lex.HasTreasure("stun_resist", out var sr) && _rng.NextDouble() < sr.value)
                                 outcome.ResistedStatusBanner = "Characters/statustext_stunresisted";
+                            else
+                                ApplyAilmentToLex(AilmentType.Stun, 1f, 1);
                             break;
                         case "PetrifyEffect":
-                            if (!Lex.HasTreasure("petrify_resist", out _))
-                                ApplyAilmentToLex(AilmentType.Petrify, 1f, 1);
-                            else
+                            if (Lex.HasTreasure("petrify_resist", out var petR) && _rng.NextDouble() < petR.value)
                                 outcome.ResistedStatusBanner = "Characters/statustext_petrifyresisted";
+                            else
+                                ApplyAilmentToLex(AilmentType.Petrify, 1f, 1);
                             break;
                         case "FreezeEffect":
                             ApplyAilmentToLex(AilmentType.Freeze, 1f, 1);
                             break;
                         case "DamageMultiplierEffect":
-                            ApplyAilmentToLex(AilmentType.Weaken, 0.75f, 2);
+                            if (Lex.HasTreasure("petrify_resist", out var wkR) && _rng.NextDouble() < wkR.value)
+                                outcome.ResistedStatusBanner = "Characters/statustext_powerdownresisted";
+                            else
+                                ApplyAilmentToLex(AilmentType.Weaken, 0.75f, 2);
                             break;
                         case "PoisonTileEffect":
                             Grid.ApplyHazardToRandomTile(TileHazard.Plagued, 4);
@@ -364,10 +382,12 @@ namespace BookwormAdventures.Core
                             Grid.ApplyHazardToRandomTile(TileHazard.Fire, 3);
                             break;
                         case "DestroyedTileEffect":
-                            Grid.ApplyHazardToRandomTile(TileHazard.Smashed, 99);
+                            if (!(Lex.HasTreasure("tile_resist", out var smR) && _rng.NextDouble() < smR.value))
+                                Grid.ApplyHazardToRandomTile(TileHazard.Smashed, 99);
                             break;
                         case "LockTileEffect":
-                            Grid.ApplyHazardToRandomTile(TileHazard.Locked, 3);
+                            if (!(Lex.HasTreasure("tile_resist", out var lkR) && _rng.NextDouble() < lkR.value))
+                                Grid.ApplyHazardToRandomTile(TileHazard.Locked, 3);
                             break;
                         case "RegenerateHealth":
                             CurrentEnemy.CurrentHealth = Math.Min(CurrentEnemy.MaxHealth, CurrentEnemy.CurrentHealth + 1.5f);

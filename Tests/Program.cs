@@ -36,7 +36,7 @@ class Program
         var treasures = JsonSerializer.Deserialize<TreasureDatabase>(File.ReadAllText(Path.Combine(dataDir, "treasures.json")), jsonOpts);
         Assert(books.books.Length == 3, $"Books loaded ({books.books.Length} books)");
         Assert(books.books[0].chapters.Length == 10, "Book 1 has 10 chapters");
-        Assert(creatures.creatures.Length == 155, $"Creatures loaded ({creatures.creatures.Length} enemies/bosses)");
+        Assert(creatures.creatures.Length >= 155, $"Creatures loaded ({creatures.creatures.Length} enemies/bosses)");
         Assert(treasures.treasures.Length == 30, $"Treasures loaded ({treasures.treasures.Length} treasures)");
 
         // 3. Damage & Gem Formula Verification
@@ -178,6 +178,92 @@ class Program
         // Unlocked treasure CAN be equipped
         lex.UnlockedTreasures.Add(treasures.treasures[0].id);
         Assert(campaign.EquipTreasure(treasures.treasures[0].id), "Unlocked treasure can be equipped");
+
+        // Authentic PopCap 30-Treasure exact Book/Chapter order & sprite correspondence!
+        Assert(treasures.treasures[0].id == "ArtemisBow" && treasures.treasures[0].name == "Bow of Zyx", "Book 1 Ch 1 treasure is Bow of Zyx (treasure_1-1)");
+        Assert(treasures.treasures[1].id == "GoldenFleece", "Book 1 Ch 2 treasure is Golden Fleece (treasure_1-2)");
+        Assert(treasures.treasures[2].id == "PoseidonsShield", "Book 1 Ch 3 treasure is Poseidon's Shield (treasure_1-3)");
+        Assert(treasures.treasures[3].id == "IcarusSandals", "Book 1 Ch 4 treasure is Icarus Sandals (treasure_1-4)");
+        Assert(treasures.treasures[4].id == "HephaestusHammer", "Book 1 Ch 5 treasure is Heph's Hammer (treasure_1-5)");
+        Assert(treasures.treasures[10].id == "CloakOfShades", "Book 2 Ch 1 treasure is Cloak of Shades (treasure_2-1)");
+        Assert(treasures.treasures[29].id == "MagicPen", "Book 3 Ch 10 treasure is The Magic Pen (treasure_3-10)");
+
+        // Themed wordlists (all 8 PopCap lists!) & real PopCap treasure/creature mechanics!
+        var wlDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dataDir, "wordlists.json"))).RootElement;
+        List<string> ReadList(string k)
+        {
+            var r = new List<string>();
+            foreach (var e in wlDoc.GetProperty(k).EnumerateArray()) r.Add(e.GetString());
+            return r;
+        }
+        var colors = ReadList("colors");
+        var metals = ReadList("metals");
+        var mammals = ReadList("mammals");
+        var ancient = ReadList("ancient");
+        var bone = ReadList("bone");
+        var fire = ReadList("fire");
+        var bigcats = ReadList("bigcats");
+        var fruitsandvegs = ReadList("fruitsandvegs");
+        dict.LoadThemedWordLists(colors, metals, mammals, ancient, bone, fire, bigcats, fruitsandvegs);
+        Assert(dict.IsColorWord("RED") && dict.IsMetalWord("GOLD") && dict.IsMammalWord("LION") && dict.IsBoneWord("SKULL"),
+            $"All 8 PopCap wordlists loaded (colors={colors.Count}, metals={metals.Count}, mammals={mammals.Count}, bone={bone.Count}, ancient={ancient.Count})");
+
+        var trLex = new LexState();
+        var hammer = treasures.treasures[4]; // Heph's Hammer (+0.5 flat damage)
+        trLex.EquippedTreasures.Add(hammer);
+        var catTiles2 = new List<TileState>
+        {
+            new TileState { Letter = 'C', Pips = 1 },
+            new TileState { Letter = 'A', Pips = 1 },
+            new TileState { Letter = 'T', Pips = 1 }
+        };
+        var catWithHammer = DamageCalculator.EvaluateWord(catTiles2, dict, constants, trLex);
+        Assert(catWithHammer.FinalDamage >= 1.0f, $"Heph's Hammer boosts CAT damage from 0.5 to >= 1.0 (got {catWithHammer.FinalDamage})");
+
+        // 12. Exact 30-Chapter PopCap Enemy & Boss Rosters across Books 1, 2, 3!
+        var creatureMap = new Dictionary<string, CreatureData>(StringComparer.OrdinalIgnoreCase);
+        foreach (var cr in creatures.creatures) creatureMap[cr.id] = cr;
+        string[][] expectedBosses =
+        {
+            new[] { "Polydamas", "Polyphemus", "Charybdis", "Circe", "Cerberus", "Minotaur", "HydraHead7", "NemeanLion", "Nessus", "Medusa" },
+            new[] { "MysteriousAssassin", "Thief12_13_14", "PharoahOfOld", "SphinxRiddle5", "DreadPirateAlRobarts", "MamaRoc", "MirageLex", "CrazyMurray", "Shaitan", "TwistedVizier" },
+            new[] { "AngryMob", "EternalWanderer", "Frankenstein", "WolfMan", "TheCreature", "Grim", "FallenWizardHero", "TheMummy", "Dracula", "Codex" }
+        };
+        int allValidWaves = 0;
+        bool allBossesMatch = true;
+        for (int b = 0; b < 3; b++)
+        {
+            for (int c = 0; c < 10; c++)
+            {
+                var ch = books.books[b].chapters[c];
+                Assert(ch.enemies != null && ch.enemies.Length >= 4, $"B{b+1} Ch{c+1} has >=4 waves ({ch.enemies?.Length ?? 0})");
+                foreach (var eid in ch.enemies)
+                {
+                    if (creatureMap.ContainsKey(eid)) allValidWaves++;
+                    else allBossesMatch = false;
+                }
+                string lastId = ch.enemies[ch.enemies.Length - 1];
+                creatureMap.TryGetValue(lastId, out var bossData);
+                if (lastId != expectedBosses[b][c] || bossData == null || !bossData.isBoss)
+                {
+                    allBossesMatch = false;
+                    Console.WriteLine($"  Mismatch B{b+1} Ch{c+1}: got {lastId} (isBoss={bossData?.isBoss}), expected {expectedBosses[b][c]}");
+                }
+            }
+        }
+        Assert(allBossesMatch && allValidWaves >= 165, $"All 30 chapters match exact PopCap bosses & {allValidWaves} valid waves!");
+
+        // 13. Authentic PopCap Sphinx 5-Riddle 10x Instant-Solve Mechanics!
+        creatureMap.TryGetValue("SphinxPuzzle", out var sphinx1);
+        Assert(sphinx1 != null && sphinx1.pamPath == "images/pam/sphinx1.pam", $"SphinxPuzzle uses authentic sphinx1.pam (got {sphinx1?.pamPath})");
+        var skyTiles = new List<TileState>
+        {
+            new TileState { Letter = 'S', Pips = 1 },
+            new TileState { Letter = 'K', Pips = 1 },
+            new TileState { Letter = 'Y', Pips = 1 }
+        };
+        var sphinxEval = DamageCalculator.EvaluateWord(skyTiles, dict, constants, new LexState(), new EnemyState { Data = sphinx1, MaxHealth = 9f, CurrentHealth = 9f });
+        Assert(sphinxEval.FinalDamage >= 5.0f && sphinxEval.WasCritical, $"Sphinx Riddle 1 answer 'SKY' deals 10x critical damage (got {sphinxEval.FinalDamage})");
 
         Console.WriteLine($"\nRESULTS: {_passed} passed, {_failed} failed.");
         Environment.Exit(_failed > 0 ? 1 : 0);

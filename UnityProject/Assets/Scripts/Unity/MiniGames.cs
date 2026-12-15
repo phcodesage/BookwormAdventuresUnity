@@ -80,21 +80,41 @@ namespace BookwormAdventures.Unity
         {
             _db = db; _audio = audio; _font = font; _onClose = onClose; _onRewardCallback = onRewardCallback; _dict = db.Dictionary;
 
-            _root = Panel("MiniGamesScreen", parent, new Color(0.08f, 0.04f, 0.06f));
+            _root = Panel("MiniGamesScreen", parent, new Color(0.10f, 0.02f, 0.02f));
             Stretch(_root.GetComponent<RectTransform>());
+
+            // Official PopCap Widescreen Crimson Velvet Side Curtains flanking the 4:3 (800x600) Mini-Games Stage!
+            var wcL = Panel("MiniCurtainL", _root.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
+            wcL.GetComponent<Image>().raycastTarget = false;
+            Rect(wcL.GetComponent<RectTransform>(), 0f, 0f, 0.28f, 1f);
+            var wcR = Panel("MiniCurtainR", _root.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
+            wcR.GetComponent<Image>().raycastTarget = false;
+            Rect(wcR.GetComponent<RectTransform>(), 0.72f, 0f, 1f, 1f);
+
+            var stage = Panel("MiniStage800x600", _root.transform, Color.black);
+            var stRt = stage.GetComponent<RectTransform>();
+            stRt.anchorMin = new Vector2(0.5f, 0f);
+            stRt.anchorMax = new Vector2(0.5f, 1f);
+            stRt.pivot = new Vector2(0.5f, 0.5f);
+            stRt.offsetMin = Vector2.zero;
+            stRt.offsetMax = Vector2.zero;
+            var arf = stage.AddComponent<AspectRatioFitter>();
+            arf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            arf.aspectRatio = 800f / 600f;
+
             _root.SetActive(false);
 
-            BuildTentPickerMenu();
+            BuildTentPickerMenu(stage.transform);
 
-            _play = Panel("Play", _root.transform, Color.white, _db.GetSprite("MiniGames/tentbackground"));
+            _play = Panel("Play", stage.transform, Color.white, _db.GetSprite("MiniGames/tentbackground"));
             Stretch(_play.GetComponent<RectTransform>());
             _play.SetActive(false);
             _playHost = _play.transform;
         }
 
-        private void BuildTentPickerMenu()
+        private void BuildTentPickerMenu(Transform stageParent)
         {
-            _menu = Panel("TentMenu", _root.transform, Color.white, _db.GetSprite("MiniGames/miniUI_introbg"));
+            _menu = Panel("TentMenu", stageParent, Color.white, _db.GetSprite("MiniGames/miniUI_introbg"));
             Stretch(_menu.GetComponent<RectTransform>());
 
             // Top-left authentic PopCap Back button

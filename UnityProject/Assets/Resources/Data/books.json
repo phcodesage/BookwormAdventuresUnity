@@ -14,7 +14,8 @@
             "TrojanWarrior",
             "WarHound",
             "TrojanCaptain",
-            "Alexander"
+            "Alexander",
+            "Polydamas"
           ],
           "mapX": 121,
           "mapY": 130
@@ -24,11 +25,12 @@
           "title": "Chapter 2: Island of the Cyclopes",
           "description": "Fleeing from the tumultuous lands to the north, Lex finds himself washed ashore upon an unforgiving rocky isle. Before Lex lies the land of one-eyed giants and adventure!",
           "enemies": [
-            "Polydamas",
             "MountainGoat",
             "Ewe",
             "CyclopsHerder",
-            "AngryRam"
+            "AngryRam",
+            "CyclopsWarrior",
+            "Polyphemus"
           ],
           "mapX": 148,
           "mapY": 281
@@ -38,11 +40,13 @@
           "title": "Chapter 3: The Wandering Rocks",
           "description": "Having defeated the Cyclopes, Lex sets sail in search of Cassandra and is beset by storms, sirens and spirits of the sea. Will you survive Poseidon's wrath?",
           "enemies": [
-            "CyclopsWarrior",
-            "Polyphemus",
             "SeaSerpent",
             "Siren",
-            "SeaWitch"
+            "SeaWitch",
+            "SeaElemental",
+            "Kraken",
+            "Scylla",
+            "Charybdis"
           ],
           "mapX": 272,
           "mapY": 273
@@ -52,11 +56,13 @@
           "title": "Chapter 4: Isle of Circe",
           "description": "Narrowly surviving the trials of the angry sea god, Lex finds himself shipwrecked on an enchanted isle lush with life. It is said that Circe's enchanted beasts strike with unusual force!",
           "enemies": [
-            "SeaElemental",
-            "Kraken",
-            "Scylla",
-            "Charybdis",
-            "EnchantedHound"
+            "EnchantedHound",
+            "EnchantedEagle",
+            "EnchantedLion",
+            "EnchantedRam",
+            "EnchantedScorpion",
+            "EnchantedSerpent",
+            "Circe"
           ],
           "mapX": 328,
           "mapY": 215
@@ -66,11 +72,13 @@
           "title": "Chapter 5: The Underworld",
           "description": "Circe tells of a blacksmith deep in the Underworld named Hephaestus who can forge gems into powerful new letter tiles! Circe warns that your tiles will come under attack!",
           "enemies": [
-            "EnchantedEagle",
-            "EnchantedLion",
-            "EnchantedRam",
-            "EnchantedScorpion",
-            "EnchantedSerpent"
+            "Shade",
+            "Specter",
+            "Banshee",
+            "Phantom",
+            "Manes",
+            "Orthrus",
+            "Cerberus"
           ],
           "mapX": 392,
           "mapY": 278
@@ -80,11 +88,12 @@
           "title": "Chapter 6: Labyrinth of Crete",
           "description": "Emerging safely and with new powers, Lex feels stronger than ever. Before Lex lies the Minotaur Labyrinth. Within the maze await especially poisonous and stunning foes.",
           "enemies": [
-            "Circe",
-            "Shade",
-            "Specter",
-            "Banshee",
-            "Phantom"
+            "Griffon",
+            "Harpy",
+            "Manticore",
+            "Chimera",
+            "HarpyWitch",
+            "Minotaur"
           ],
           "mapX": 464,
           "mapY": 350
@@ -94,11 +103,13 @@
           "title": "Chapter 7: Lernean Swamp",
           "description": "Lex's next challenge is the legendary 7-headed Hydra of Lernea, each head more fearsome than the one before! There will be no rest between each head, so be wary!",
           "enemies": [
-            "Manes",
-            "Orthrus",
-            "Cerberus",
-            "Griffon",
-            "Harpy"
+            "Hydra",
+            "HydraHead2",
+            "HydraHead3",
+            "HydraHead4",
+            "HydraHead5",
+            "HydraHead6",
+            "HydraHead7"
           ],
           "mapX": 528,
           "mapY": 242
@@ -108,11 +119,12 @@
           "title": "Chapter 8: Nemean Forest",
           "description": "Just beyond lies the forbidden forest of Nemea, home to many a beast even the mighty Hercules fears. However, these beasts are weak to special categories of words.",
           "enemies": [
-            "Manticore",
-            "Chimera",
-            "HarpyWitch",
-            "Minotaur",
-            "Hydra"
+            "CernianHind",
+            "ErymanthianBoar",
+            "CaledonianBoar",
+            "StymphalianBirdBronze",
+            "StymphalianBirdSteel",
+            "NemeanLion"
           ],
           "mapX": 458,
           "mapY": 181
@@ -122,11 +134,13 @@
           "title": "Chapter 9: River Evenus",
           "description": "Only the Evenus River area and its centaur guardian Nessus stand between Lex and Cassandra. He and his minions employ the powers of poison, plague and nature!",
           "enemies": [
-            "CernianHind",
-            "ErymanthianBoar",
-            "CaledonianBoar",
-            "StymphalianBirdBronze",
-            "StymphalianBirdSteel"
+            "CentaurWarrior",
+            "CentaurArcher",
+            "Satyr",
+            "Helead",
+            "Dryad",
+            "Naiad",
+            "Nessus"
           ],
           "mapX": 555,
           "mapY": 112
@@ -136,14 +150,6 @@
           "title": "Chapter 10: Delphi",
           "description": "All around you stand grand statues of warriors and beasts. Cassandra is imprisoned deep in the temple. One would be wise to prepare for the denizens' many petrifying attacks.",
           "enemies": [
-            "NemeanLion",
-            "CentaurWarrior",
-            "CentaurArcher",
-            "Satyr",
-            "Helead",
-            "Dryad",
-            "Naiad",
-            "Nessus",
             "Basilisk",
             "Pemphredo",
             "Enyo",
@@ -169,7 +175,9 @@
             "Cutthroat",
             "SnakeCharmer",
             "Bandit",
-            "SwordSwallower"
+            "SwordSwallower",
+            "Firebreather",
+            "MysteriousAssassin"
           ],
           "mapX": 254,
           "mapY": 119
@@ -179,10 +187,12 @@
           "title": "Chapter 2: Lex Baba and the 14 Thieves",
           "description": "Promised knowledge of the weapon's location, Lex fights Maladin's enemies deep in a cave vault.",
           "enemies": [
-            "Firebreather",
             "Thief1",
             "Thief2_3",
-            "Thief4_5"
+            "Thief4_5",
+            "Thief6_7_8",
+            "Thief9_10_11",
+            "Thief12_13_14"
           ],
           "mapX": 158,
           "mapY": 193
@@ -192,10 +202,11 @@
           "title": "Chapter 3: Tomb of the Ancients",
           "description": "Abandoned by Maladin, Lex stumbles through a cursed Egyptian tomb.",
           "enemies": [
-            "Thief6_7_8",
-            "Thief9_10_11",
             "MonstrousScorpion",
-            "UndeadHound"
+            "UndeadHound",
+            "MummifiedServant",
+            "EmbalmedGuardian",
+            "PharoahOfOld"
           ],
           "mapX": 165,
           "mapY": 315
@@ -205,10 +216,11 @@
           "title": "Chapter 4: Riddle of the Sphinx",
           "description": "Making good with the Pharaoh's ghost, Lex faces yet another barrier, the riddles of the Sphinx.",
           "enemies": [
-            "MummifiedServant",
-            "EmbalmedGuardian",
-            "BilgeDog",
-            "Deckswabber"
+            "SphinxPuzzle",
+            "SphinxRiddle2",
+            "SphinxRiddle3",
+            "SphinxRiddle4",
+            "SphinxRiddle5"
           ],
           "mapX": 277,
           "mapY": 256
@@ -218,10 +230,11 @@
           "title": "Chapter 5: Thar be Pirates!",
           "description": "Lex sets sail aboard Sinbad's ship, only to be boarded by a crew of angry pirates!",
           "enemies": [
+            "BilgeDog",
+            "Deckswabber",
             "Cannoneer",
             "Swashbuckler",
-            "Elephant",
-            "EnormousSerpent"
+            "DreadPirateAlRobarts"
           ],
           "mapX": 390,
           "mapY": 273
@@ -231,10 +244,11 @@
           "title": "Chapter 6: Island of Immensity",
           "description": "Washed ashore after the pirates destroy the ship, Lex must battle animals of unusual size in an attempt to find a way back to civilization.",
           "enemies": [
+            "Elephant",
+            "EnormousSerpent",
             "RocHatchling",
             "BullElephant",
-            "MirageTrojan",
-            "MirageSkeleton"
+            "MamaRoc"
           ],
           "mapX": 444,
           "mapY": 334
@@ -244,10 +258,11 @@
           "title": "Chapter 7: Mirage Mania",
           "description": "Discarded deep in the Arabian Desert, Lex goes mad, battling apparitions and mirages.",
           "enemies": [
+            "MirageTrojan",
+            "MirageSkeleton",
             "MirageNymph",
             "MirageGoat",
-            "MirageLex",
-            "FlyingSnake"
+            "MirageLex"
           ],
           "mapX": 568,
           "mapY": 276
@@ -257,10 +272,11 @@
           "title": "Chapter 8: Crazy Murray's Bizarre Bazaar",
           "description": "Making his way across the desert, Lex comes upon a luxurious tent and a familiar face.",
           "enemies": [
+            "FlyingSnake",
             "FlyingWolf",
             "FlyingPig",
             "FlyingArmor",
-            "Afreet"
+            "CrazyMurray"
           ],
           "mapX": 496,
           "mapY": 219
@@ -270,6 +286,7 @@
           "title": "Chapter 9: Genies, Genies, Genies",
           "description": "Lex takes hold of the Genie Lamp and unwittingly lets loose an army of genies who do not bow to his will easily.",
           "enemies": [
+            "Afreet",
             "FireSpirit",
             "Djinn",
             "AirSpirit",
@@ -286,7 +303,8 @@
             "Hypnotist",
             "Summoner",
             "Elementalist",
-            "Necromancer"
+            "Necromancer",
+            "TwistedVizier"
           ],
           "mapX": 539,
           "mapY": 115
@@ -306,7 +324,8 @@
             "MaliciousMagistrate",
             "HaggardHeckler",
             "FearfulFarmer",
-            "HatefulHousemaid"
+            "HatefulHousemaid",
+            "AngryMob"
           ],
           "mapX": 62,
           "mapY": 208
@@ -316,10 +335,11 @@
           "title": "Chapter 2: Highway to Heck",
           "description": "In the distance Lex sees a castle's tower. The path that leads there, however, is not easy...",
           "enemies": [
-            "AngryMob",
             "Highwayman",
             "WanderingHag",
-            "LimpingLeper"
+            "LimpingLeper",
+            "PlaguedPork",
+            "EternalWanderer"
           ],
           "mapX": 63,
           "mapY": 289
@@ -329,10 +349,11 @@
           "title": "Chapter 3: Light in Frankenstein's House",
           "description": "Having battled through the sickness of the Highway to Heck, Lex enters the mysterious castle...",
           "enemies": [
-            "PlaguedPork",
-            "EternalWanderer",
             "Connystein",
-            "Warrenstein"
+            "Warrenstein",
+            "Parkerstein",
+            "Arnoldstein",
+            "Frankenstein"
           ],
           "mapX": 147,
           "mapY": 222
@@ -342,10 +363,11 @@
           "title": "Chapter 4: The Haunt",
           "description": "Following the good doctor's advice, Lex steels his courage and wiggles under the darkened boughs of the fell forest known only as The Haunt.",
           "enemies": [
-            "Parkerstein",
-            "Arnoldstein",
             "WerePig",
-            "WereRam"
+            "WereRam",
+            "WolfPack",
+            "WereHawk",
+            "WolfMan"
           ],
           "mapX": 225,
           "mapY": 181
@@ -355,10 +377,11 @@
           "title": "Chapter 5: The Quagmire",
           "description": "Lex travels into even darker and more hostile lands. Losing hope and feeling desperately lost, Lex's morale is shaken.",
           "enemies": [
-            "WolfPack",
-            "WereHawk",
             "BogSerpent",
-            "QuagHag"
+            "QuagHag",
+            "BayouBeast",
+            "MrBlobs",
+            "TheCreature"
           ],
           "mapX": 343,
           "mapY": 137
@@ -368,10 +391,11 @@
           "title": "Chapter 6: Graveyard of Lost Hopes",
           "description": "Haunted by the swamp creature's foretelling of doom, Lex battles forward to see for himself.",
           "enemies": [
-            "BayouBeast",
-            "MrBlobs",
-            "TheCreature",
-            "GraveRobber"
+            "GraveRobber",
+            "CarrionDog",
+            "TombstoneGargoyle",
+            "DisturbedSkeleton",
+            "Grim"
           ],
           "mapX": 323,
           "mapY": 218
@@ -381,10 +405,10 @@
           "title": "Chapter 7: Tomb of Heroes",
           "description": "Driven to despair by Grim's omen, Lex loses faith and wanders aimlessly into a dark tomb.",
           "enemies": [
-            "CarrionDog",
-            "TombstoneGargoyle",
-            "DisturbedSkeleton",
-            "Grim"
+            "FallenWarriorHero",
+            "FallenSwashbucklerHero",
+            "FallenHuntressHero",
+            "FallenWizardHero"
           ],
           "mapX": 290,
           "mapY": 288
@@ -394,10 +418,11 @@
           "title": "Chapter 8: Army of Darkitude",
           "description": "Pointed at last in the right direction by the Fallen Heroes, Lex makes one last push onward to dread Dracula's domain!",
           "enemies": [
-            "FallenWarriorHero",
-            "FallenSwashbucklerHero",
-            "FallenHuntressHero",
-            "FallenWizardHero"
+            "UnlivingArcher",
+            "UnlivingFrostmancer",
+            "UnlivingBrute",
+            "UnlivingPyromancer",
+            "TheMummy"
           ],
           "mapX": 427,
           "mapY": 321
@@ -407,10 +432,11 @@
           "title": "Chapter 9: Dracula's Castle",
           "description": "Finally in the correct tower, Lex pulls out all the stops for a definitive beat-down of evil!",
           "enemies": [
-            "UnlivingArcher",
-            "UnlivingFrostmancer",
-            "UnlivingBrute",
-            "UnlivingPyromancer"
+            "GhoulMinion",
+            "Gargoyle",
+            "VampireMistress",
+            "VampireCultist",
+            "Dracula"
           ],
           "mapX": 460,
           "mapY": 197
@@ -420,11 +446,11 @@
           "title": "Chapter 10: The Great Library",
           "description": "Lex learns the truth and it's more horrible than he ever imagined. Can anyone survive?",
           "enemies": [
-            "TheMummy",
-            "GhoulMinion",
-            "Gargoyle",
-            "VampireMistress",
-            "VampireCultist"
+            "Cerberus",
+            "Medusa",
+            "Shaitan",
+            "WolfMan",
+            "Codex"
           ],
           "mapX": 438,
           "mapY": 72
