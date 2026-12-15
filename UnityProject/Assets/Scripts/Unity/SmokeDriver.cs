@@ -151,7 +151,54 @@ public class SmokeDriver : MonoBehaviour
         if (mode == "mini") return Flat(MiniScript());
         if (mode == "all_modes") return Flat(AllModesScript());
         if (mode == "title") return Flat(TitleScript());
+        if (mode == "map_lock") return Flat(MapLockScript());
         return Flat(Script());
+    }
+
+    private IEnumerator MapLockScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var showScreen = _game.GetType().GetMethod("ShowScreen", F);
+        var screenEnum = showScreen.GetParameters()[0].ParameterType;
+        var completed = (HashSet<string>)Get("_completedChapters");
+        var nodeBtns = (Button[])Get("_mapNodeBtns");
+        var bookBtns = (Button[])Get("_bookTabBtns");
+
+        // Fresh profile: 0 chapters completed
+        completed.Clear();
+        showScreen.Invoke(_game, new[] { Enum.Parse(screenEnum, "BookMap") });
+        if (story != null) story.ForceClose();
+        yield return Sleep(0.25f);
+        yield return Shot("m01_map_initial_locked");
+
+        // Attempt to click locked Chapter 2 -> must NOT advance selection & must show lock banner
+        nodeBtns[1].onClick.Invoke();
+        yield return Sleep(0.15f);
+        int selAfterCh2 = (int)Get("_selectedChapterIdx");
+        if (selAfterCh2 != 0) throw new Exception($"Expected Ch 2 locked (sel=0), got {selAfterCh2}");
+        yield return Shot("m02_click_locked_ch2");
+
+        // Attempt to click locked Book 2 tab -> must NOT switch book & must show lock banner
+        bookBtns[1].onClick.Invoke();
+        yield return Sleep(0.15f);
+        int bkAfterB2 = (int)Get("_selectedBookIdx");
+        if (bkAfterB2 != 0) throw new Exception($"Expected Book 2 locked (bk=0), got {bkAfterB2}");
+        yield return Shot("m03_click_locked_book2");
+
+        // Complete Chapter 1 ("0-0") -> Ch 1 checkmarked, trail 1->2 lit, Ch 2 unlocked, Ch 3..10 still locked!
+        completed.Add("0-0");
+        _game.GetType().GetField("_selectedChapterIdx", F).SetValue(_game, 1);
+        Call("RefreshMapUI");
+        yield return Sleep(0.20f);
+        // Attempt clicking already-completed Ch 1 -> must stay on Ch 2
+        nodeBtns[0].onClick.Invoke();
+        yield return Sleep(0.15f);
+        if ((int)Get("_selectedChapterIdx") != 1) throw new Exception("Completed Ch 1 should not be re-selectable!");
+        yield return Shot("m04_after_ch1_won");
+
+        Note("Episode & Book lock progression visually verified (Ch1->Ch2 unlock, Ch2..10 & Book2..3 locked)!");
     }
 
     private IEnumerator TitleScript()

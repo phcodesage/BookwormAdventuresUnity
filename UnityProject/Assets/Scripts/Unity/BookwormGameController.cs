@@ -110,10 +110,20 @@ namespace BookwormAdventures.Unity
         private int _selectedBookIdx = 0;
         private int _selectedChapterIdx = 0;
         private int _treasurePage = 0;
+        private readonly Button[] _bookTabBtns = new Button[3];
+        private readonly Image[] _bookTabImgs = new Image[3];
+        private readonly Image[] _bookTabLocks = new Image[3];
+        private readonly Text[] _bookTabTexts = new Text[3];
         private readonly Button[] _mapNodeBtns = new Button[10];
         private readonly Image[] _mapNodeIcons = new Image[10];
         private readonly Image[] _mapNodeChecks = new Image[10];
+        private readonly Image[] _mapNodeLocks = new Image[10];
         private readonly Text[] _mapNodeNums = new Text[10];
+        private Button _mapEnterBtn;
+        private Image _mapEnterBtnImg;
+        private GameObject _mapToastGo;
+        private Text _mapToastText;
+        private float _mapToastTimer = 0f;
         private readonly List<RectTransform> _mapTrailDots = new List<RectTransform>();
         private readonly List<Image> _mapTrailDotImgs = new List<Image>();
         private readonly List<Button> _treasureButtons = new List<Button>();
@@ -309,17 +319,12 @@ namespace BookwormAdventures.Unity
             _audio.Initialize(_db);
 
             _lex = new LexState();
-            if (_db.Treasures.treasures != null)
-            {
-                for (int i = 0; i < Mathf.Min(10, _db.Treasures.treasures.Length); i++)
-                    _lex.UnlockedTreasures.Add(_db.Treasures.treasures[i].id);
-            }
-
             _campaign = new CampaignManager(_db.Books, _db.Creatures, _db.Treasures, _lex);
             _battle = new BattleEngine(_db.Constants, _db.Dictionary, _lex);
             _hofStats = new HallOfFameStats();
             _hofStats.Load();
             LoadProgress();
+            _campaign.GetAdventureFrontier(_completedChapters, out _selectedBookIdx, out _selectedChapterIdx);
 
             BuildAllScreens();
             ApplySafeArea();
@@ -342,6 +347,7 @@ namespace BookwormAdventures.Unity
             PlayerPrefs.SetInt("BWA_PotATK", _lex.AttackPotions);
             PlayerPrefs.SetInt("BWA_PotPUR", _lex.PurifyPotions);
             PlayerPrefs.SetString("BWA_Completed", string.Join(",", _completedChapters));
+            PlayerPrefs.SetString("BWA_Treasures", string.Join(",", _lex.UnlockedTreasures));
             PlayerPrefs.Save();
         }
 
@@ -364,6 +370,32 @@ namespace BookwormAdventures.Unity
             {
                 foreach (var k in comp.Split(','))
                     if (!string.IsNullOrEmpty(k)) _completedChapters.Add(k);
+            }
+            _lex.UnlockedTreasures.Clear();
+            string trSaved = PlayerPrefs.GetString("BWA_Treasures", "");
+            if (!string.IsNullOrEmpty(trSaved))
+            {
+                foreach (var tid in trSaved.Split(','))
+                    if (!string.IsNullOrEmpty(tid) && !_lex.UnlockedTreasures.Contains(tid))
+                        _lex.UnlockedTreasures.Add(tid);
+            }
+            // Guarantee every completed chapter grants its corresponding treasure
+            if (_db.Treasures?.treasures != null)
+            {
+                foreach (var key in _completedChapters)
+                {
+                    var parts = key.Split('-');
+                    if (parts.Length == 2 && int.TryParse(parts[0], out int bk) && int.TryParse(parts[1], out int ch))
+                    {
+                        int trIdx = bk * 10 + ch;
+                        if (trIdx >= 0 && trIdx < _db.Treasures.treasures.Length)
+                        {
+                            string tid = _db.Treasures.treasures[trIdx].id;
+                            if (!_lex.UnlockedTreasures.Contains(tid))
+                                _lex.UnlockedTreasures.Add(tid);
+                        }
+                    }
+                }
             }
         }
 
@@ -419,6 +451,13 @@ namespace BookwormAdventures.Unity
                     float sc = Mathf.Sin(phase * Mathf.PI) * 1.4f;
                     sp.localScale = new Vector3(sc, sc, 1f);
                 }
+            }
+
+            if (_mapToastTimer > 0f)
+            {
+                _mapToastTimer -= Time.unscaledDeltaTime;
+                if (_mapToastTimer <= 0f && _mapToastGo != null)
+                    _mapToastGo.SetActive(false);
             }
 
             if (_battleScreen != null && _battleScreen.activeSelf)
@@ -694,6 +733,13 @@ namespace BookwormAdventures.Unity
             else if (screen == GameScreen.BookMap)
             {
                 _audio.PlayBgm("bgm_map", 0.40f);
+                if (_mapToastGo != null) { _mapToastGo.SetActive(false); _mapToastTimer = 0f; }
+                // Snap cleanly to the player's true unlocked Adventure frontier if pointing at a locked Book or Chapter!
+                if (!_campaign.IsBookUnlocked(_selectedBookIdx, _completedChapters) ||
+                    !_campaign.IsChapterUnlocked(_selectedBookIdx, _selectedChapterIdx, _completedChapters))
+                {
+                    _campaign.GetAdventureFrontier(_completedChapters, out _selectedBookIdx, out _selectedChapterIdx);
+                }
                 RefreshMapUI();
                 if (_pendingWalkFromCh >= 0 && _pendingWalkToCh >= 0)
                 {
@@ -961,7 +1007,10 @@ namespace BookwormAdventures.Unity
             if (_db.Treasures?.treasures == null || trIdx >= _db.Treasures.treasures.Length) yield break;
             var tr = _db.Treasures.treasures[trIdx];
             if (!_lex.UnlockedTreasures.Contains(tr.id))
+            {
                 _lex.UnlockedTreasures.Add(tr.id);
+                SaveProgress();
+            }
 
             _treasureUnlockIcon.sprite = _db.GetTreasureSprite(trIdx);
             _treasureUnlockTitle.text = tr.name;
@@ -1555,9 +1604,21 @@ namespace BookwormAdventures.Unity
                         yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine($"B{completedBk}_C{completedCh}_WIN"));
                     yield return StartCoroutine(ShowTreasureUnlockCoroutine(completedBk, completedCh));
 
-                    int nextCh = (completedCh + 1) % _campaign.CurrentBook.chapters.Length;
-                    int nextBk = completedBk + (nextCh == 0 ? 1 : 0);
-                    if (nextBk >= _campaign.Books.books.Length) nextBk = 0;
+                    int nextCh = completedCh + 1;
+                    int nextBk = completedBk;
+                    if (nextCh >= _campaign.CurrentBook.chapters.Length)
+                    {
+                        if (completedBk + 1 < _campaign.Books.books.Length)
+                        {
+                            nextBk = completedBk + 1;
+                            nextCh = 0;
+                        }
+                        else
+                        {
+                            nextBk = completedBk;
+                            nextCh = completedCh;
+                        }
+                    }
                     _pendingNextBookAfterVictory = nextBk;
                     _pendingNextChAfterVictory = nextCh;
                     _pendingCompletedBookAfterVictory = completedBk;
@@ -2613,11 +2674,41 @@ namespace BookwormAdventures.Unity
         private void ToggleEquipTreasure(string treasureId)
         {
             if (_lex.EquippedTreasures.Exists(t => t.id == treasureId))
+            {
                 _campaign.UnequipTreasure(treasureId);
+                _audio.PlaySfx("click1", 0.85f);
+            }
+            else if (!_lex.UnlockedTreasures.Contains(treasureId))
+            {
+                _audio.PlaySfx("word_invalid", 0.85f);
+                int idx = _db.Treasures?.treasures != null ? System.Array.FindIndex(_db.Treasures.treasures, t => t.id == treasureId) : -1;
+                string hint = idx >= 0
+                    ? $"Locked Treasure! Complete Book {idx / 10 + 1}, Chapter {idx % 10 + 1} to unlock."
+                    : "Locked Treasure! Defeat more chapters to unlock.";
+                ShowMapToast(hint);
+                return;
+            }
+            else if (_lex.EquippedTreasures.Count >= 3)
+            {
+                _audio.PlaySfx("word_invalid", 0.85f);
+                ShowMapToast("All 3 Treasure slots full! Tap an equipped Treasure to unequip it first.");
+                return;
+            }
             else
+            {
                 _campaign.EquipTreasure(treasureId);
-            _audio.PlaySfx("click1", 0.85f);
+                _audio.PlaySfx("click1", 0.85f);
+            }
             RefreshMapUI();
+        }
+
+        private void ShowMapToast(string msg, float duration = 2.6f)
+        {
+            if (_mapToastGo == null || _mapToastText == null) return;
+            _mapToastText.text = msg;
+            _mapToastGo.SetActive(true);
+            _mapToastGo.transform.SetAsLastSibling();
+            _mapToastTimer = duration;
         }
 
         // ==================== UI BUILDERS ====================
@@ -3002,17 +3093,36 @@ namespace BookwormAdventures.Unity
             SetRect(backBtn.GetComponent<RectTransform>(), new Vector2(0.015f, 0.14f), new Vector2(0.13f, 0.86f));
 
             string[] bookLabels = { "Book 1: Oedipus Lex", "Book 2: Arabian Knight", "Book 3: Lexonomicon" };
+            var lockSp = _db.GetSprite("MainMenu/locked_left");
             for (int b = 0; b < 3; b++)
             {
                 int idx = b;
                 var btn = CreateStyledButton($"BookTab_{b}", topBar.transform, bookLabels[b], () =>
                 {
+                    if (!_campaign.IsBookUnlocked(idx, _completedChapters))
+                    {
+                        _audio.PlaySfx("word_invalid", 0.9f);
+                        ShowMapToast($"Locked! Complete Book {idx} (Chapter 10) first to unlock {bookLabels[idx]}.");
+                        return;
+                    }
                     _selectedBookIdx = idx;
-                    _selectedChapterIdx = 0;
+                    _selectedChapterIdx = _campaign.GetFrontierChapter(idx, _completedChapters);
                     _audio.PlaySfx("click1", 0.85f);
                     RefreshMapUI();
-                }, _db.GetSprite("Board/lore_plate"), new Color(0.45f, 0.26f, 0.11f), 18);
+                }, _db.GetSprite("Board/lore_plate"), new Color(0.45f, 0.26f, 0.11f), 17);
                 SetRect(btn.GetComponent<RectTransform>(), new Vector2(0.15f + b * 0.28f, 0.12f), new Vector2(0.41f + b * 0.28f, 0.88f));
+
+                var lockGo = CreatePanel("BookLock", btn.transform, Color.white, lockSp);
+                var lockImg = lockGo.GetComponent<Image>();
+                lockImg.preserveAspect = true;
+                lockImg.raycastTarget = false;
+                SetRect(lockImg.rectTransform, new Vector2(0.01f, 0.06f), new Vector2(0.18f, 0.94f));
+                lockImg.enabled = false;
+
+                _bookTabBtns[b] = btn;
+                _bookTabImgs[b] = btn.GetComponent<Image>();
+                _bookTabLocks[b] = lockImg;
+                _bookTabTexts[b] = btn.GetComponentInChildren<Text>();
             }
 
             // LEFT/CENTER: COMPLETE ILLUSTRATED POPCAP OVERWORLD MAP (`638 x 526`!)
@@ -3075,6 +3185,24 @@ namespace BookwormAdventures.Unity
                 var btn = nodeGo.AddComponent<Button>();
                 btn.onClick.AddListener(() =>
                 {
+                    if (!_campaign.IsChapterUnlocked(_selectedBookIdx, cIdx, _completedChapters))
+                    {
+                        _audio.PlaySfx("word_invalid", 0.9f);
+                        ShowMapToast($"Locked! Complete Chapter {cIdx} first to unlock Chapter {cIdx + 1}.");
+                        return;
+                    }
+                    if (_campaign.IsChapterCompleted(_selectedBookIdx, cIdx, _completedChapters))
+                    {
+                        _audio.PlaySfx("click2", 0.85f);
+                        int frontier = _campaign.GetFrontierChapter(_selectedBookIdx, _completedChapters);
+                        if (_campaign.IsChapterPlayable(_selectedBookIdx, frontier, _completedChapters))
+                            ShowMapToast($"Chapter {cIdx + 1} already completed! Head to Chapter {frontier + 1} to continue.");
+                        else if (_selectedBookIdx + 1 < _db.Books.books.Length)
+                            ShowMapToast($"Book {_selectedBookIdx + 1} completed! Switch to Book {_selectedBookIdx + 2} above.");
+                        else
+                            ShowMapToast("All 3 Books completed! Challenge the Arena or Mini-Games!");
+                        return;
+                    }
                     _selectedChapterIdx = cIdx;
                     _audio.PlaySfx("click1", 0.9f);
                     RefreshMapUI();
@@ -3098,11 +3226,32 @@ namespace BookwormAdventures.Unity
                 chkImg.raycastTarget = false;
                 chkImg.enabled = false;
 
+                // Locked Future Episode PopCap Golden Padlock badge (centered on locked landmarks!)
+                var nLockGo = CreatePanel("NodeLock", nodeGo.transform, Color.white, lockSp);
+                SetRect(nLockGo.GetComponent<RectTransform>(), new Vector2(0.14f, 0.14f), new Vector2(0.86f, 0.90f));
+                var nLockImg = nLockGo.GetComponent<Image>();
+                nLockImg.preserveAspect = true;
+                nLockImg.raycastTarget = false;
+                nLockImg.enabled = false;
+
                 _mapNodeBtns[ch] = btn;
                 _mapNodeIcons[ch] = img;
                 _mapNodeChecks[ch] = chkImg;
+                _mapNodeLocks[ch] = nLockImg;
                 _mapNodeNums[ch] = numTxt;
             }
+
+            // Crisp PopCap Lock / Progression Feedback Banner along bottom of Overworld Map
+            _mapToastGo = CreatePanel("MapToastBanner", mapCanvasGo.transform, new Color(0.16f, 0.07f, 0.03f, 0.94f));
+            SetRect(_mapToastGo.GetComponent<RectTransform>(), new Vector2(0.05f, 0.025f), new Vector2(0.95f, 0.12f));
+            AddOutline(_mapToastGo, new Color(0.96f, 0.78f, 0.25f, 0.95f));
+            _mapToastGo.GetComponent<Image>().raycastTarget = false;
+            _mapToastText = CreateText("MapToastTxt", _mapToastGo.transform, 15, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.45f));
+            _mapToastText.fontStyle = FontStyle.Bold;
+            _mapToastText.raycastTarget = false;
+            AddOutline(_mapToastText.gameObject, Color.black);
+            SetRect(_mapToastText.rectTransform, new Vector2(0.03f, 0.05f), new Vector2(0.97f, 0.95f));
+            _mapToastGo.SetActive(false);
 
             // Tiny Lex Standing Marker on selected Chapter!
             var lexPinGo = CreatePanel("MapLexPin", mapCanvasGo.transform, Color.white, _db.GetLexPose("victory"));
@@ -3181,6 +3330,17 @@ namespace BookwormAdventures.Unity
             var enterBtn = CreateImageButton("EnterBattleBtn", rightPanel.transform, _db.GetSprite("Sliced/btn_enter_normal"), () =>
             {
                 if (_curtains != null && _curtains.IsTransitioning) return;
+                if (!_campaign.IsChapterPlayable(_selectedBookIdx, _selectedChapterIdx, _completedChapters))
+                {
+                    _audio.PlaySfx("word_invalid", 0.9f);
+                    if (_campaign.IsAdventureCompleted(_completedChapters))
+                        ShowMapToast("Adventure Mode completed! Challenge the Arena or Mini-Games!");
+                    else if (_campaign.IsChapterCompleted(_selectedBookIdx, _selectedChapterIdx, _completedChapters))
+                        ShowMapToast($"Book {_selectedBookIdx + 1} completed! Switch to Book {_selectedBookIdx + 2} above.");
+                    else
+                        ShowMapToast($"Locked! Complete Chapter {_selectedChapterIdx} first.");
+                    return;
+                }
                 _audio.PlaySfx("v_go", 1.0f);
                 if (_curtains != null)
                 {
@@ -3197,6 +3357,8 @@ namespace BookwormAdventures.Unity
                     StartChapterBattle(_selectedBookIdx, _selectedChapterIdx);
                 }
             });
+            _mapEnterBtn = enterBtn;
+            _mapEnterBtnImg = enterBtn.GetComponent<Image>();
             SetRect(enterBtn.GetComponent<RectTransform>(), new Vector2(0.12f, 0.04f), new Vector2(0.88f, 0.15f));
         }
 
@@ -4178,6 +4340,30 @@ namespace BookwormAdventures.Unity
         private void RefreshMapUI()
         {
             if (_db.Books.books == null || _db.Books.books.Length == 0) return;
+
+            // Update Book 1 / Book 2 / Book 3 Tabs with PopCap golden padlock for locked books!
+            string[] bookLabels = { "Book 1: Oedipus Lex", "Book 2: Arabian Knight", "Book 3: Lexonomicon" };
+            for (int b = 0; b < 3; b++)
+            {
+                bool bUnlocked = _campaign.IsBookUnlocked(b, _completedChapters);
+                bool bDone = _campaign.IsChapterCompleted(b, 9, _completedChapters);
+                bool bSelected = (b == _selectedBookIdx);
+                if (_bookTabLocks[b] != null) _bookTabLocks[b].enabled = !bUnlocked;
+                if (_bookTabImgs[b] != null)
+                {
+                    _bookTabImgs[b].color = !bUnlocked
+                        ? new Color(0.42f, 0.40f, 0.40f, 0.85f)
+                        : (bSelected ? new Color(1f, 0.96f, 0.72f) : new Color(0.76f, 0.68f, 0.56f));
+                }
+                if (_bookTabTexts[b] != null)
+                {
+                    _bookTabTexts[b].text = bDone ? $"✓ {bookLabels[b]}" : bookLabels[b];
+                    _bookTabTexts[b].color = !bUnlocked
+                        ? new Color(0.72f, 0.70f, 0.68f, 0.85f)
+                        : (bSelected ? new Color(1f, 0.95f, 0.35f) : Color.white);
+                }
+            }
+
             var book = _db.Books.books[_selectedBookIdx];
             var ch = book.chapters[_selectedChapterIdx];
 
@@ -4203,20 +4389,43 @@ namespace BookwormAdventures.Unity
 
                 var iconSp = _db.GetChapterIconSprite(_selectedBookIdx, i);
                 if (iconSp != null) _mapNodeIcons[i].sprite = iconSp;
-                bool isSel = (i == _selectedChapterIdx);
-                bool isDone = _completedChapters.Contains($"{_selectedBookIdx}-{i}");
+
+                bool isUnlocked = _campaign.IsChapterUnlocked(_selectedBookIdx, i, _completedChapters);
+                bool isDone = _campaign.IsChapterCompleted(_selectedBookIdx, i, _completedChapters);
+                bool isPlayable = isUnlocked && !isDone;
+                bool isSel = (i == _selectedChapterIdx) && isPlayable;
+
                 if (_mapNodeChecks[i] != null) _mapNodeChecks[i].enabled = isDone;
-                _mapNodeIcons[i].color = isSel ? Color.white : (isDone ? new Color(0.95f, 1f, 0.90f) : new Color(0.86f, 0.86f, 0.86f));
-                nrt.localScale = isSel ? new Vector3(1.22f, 1.22f, 1f) : Vector3.one;
+                if (_mapNodeLocks[i] != null) _mapNodeLocks[i].enabled = !isUnlocked;
+
+                if (!isUnlocked)
+                {
+                    _mapNodeIcons[i].color = new Color(0.26f, 0.26f, 0.30f, 0.72f);
+                    if (_mapNodeNums[i] != null) _mapNodeNums[i].color = new Color(0.65f, 0.62f, 0.56f, 0.75f);
+                    nrt.localScale = new Vector3(0.92f, 0.92f, 1f);
+                }
+                else if (isDone)
+                {
+                    _mapNodeIcons[i].color = new Color(0.92f, 1f, 0.88f, 0.96f);
+                    if (_mapNodeNums[i] != null) _mapNodeNums[i].color = new Color(0.45f, 1f, 0.52f);
+                    nrt.localScale = Vector3.one;
+                }
+                else
+                {
+                    _mapNodeIcons[i].color = Color.white;
+                    if (_mapNodeNums[i] != null) _mapNodeNums[i].color = new Color(1f, 0.92f, 0.30f);
+                    nrt.localScale = isSel ? new Vector3(1.22f, 1.22f, 1f) : new Vector3(1.08f, 1.08f, 1f);
+                }
             }
 
-            // Place dotted adventure trail connecting Chapter 1 -> 2 -> ... -> 10 (lit green/gold for completed paths!)
+            // Dotted Adventure Trail (PopCap Book:Draw rule: ONLY show trails up to unlocked chapters!)
+            var completedDotSp = _db.GetSprite("Sliced/map_dot_2") ?? _db.GetSprite("Sliced/map_dot_0");
             int dotIdx = 0;
             for (int seg = 0; seg < 9; seg++)
             {
                 Vector2 p0 = anchors[seg];
                 Vector2 p1 = anchors[seg + 1];
-                bool segDone = _completedChapters.Contains($"{_selectedBookIdx}-{seg}");
+                bool segDone = _campaign.IsChapterCompleted(_selectedBookIdx, seg, _completedChapters);
                 for (int k = 1; k <= 6 && dotIdx < _mapTrailDots.Count; k++)
                 {
                     Vector2 p = Vector2.Lerp(p0, p1, k / 7f);
@@ -4224,16 +4433,22 @@ namespace BookwormAdventures.Unity
                     drt.anchorMin = p;
                     drt.anchorMax = p;
                     drt.anchoredPosition = Vector2.zero;
-                    if (dotIdx < _mapTrailDotImgs.Count)
-                        _mapTrailDotImgs[dotIdx].color = segDone ? new Color(0.35f, 1f, 0.45f, 1f) : new Color(1f, 0.72f, 0.30f, 0.85f);
+                    drt.gameObject.SetActive(segDone);
+                    if (segDone && dotIdx < _mapTrailDotImgs.Count)
+                    {
+                        if (completedDotSp != null) _mapTrailDotImgs[dotIdx].sprite = completedDotSp;
+                        _mapTrailDotImgs[dotIdx].color = Color.white;
+                    }
                     dotIdx++;
                 }
             }
 
-            // Place spinning Golden Starburst & Lex standing marker on selected chapter!
+            // Place spinning Golden Starburst & Lex standing marker on current active chapter!
+            bool isSelectedPlayable = _campaign.IsChapterPlayable(_selectedBookIdx, _selectedChapterIdx, _completedChapters);
             Vector2 selA = anchors[_selectedChapterIdx];
             if (_mapHighlightRing != null)
             {
+                _mapHighlightRing.enabled = isSelectedPlayable;
                 var hrt = _mapHighlightRing.rectTransform;
                 hrt.anchorMin = selA;
                 hrt.anchorMax = selA;
@@ -4246,8 +4461,16 @@ namespace BookwormAdventures.Unity
                 _mapLexMarker.anchorMax = lexPos;
                 _mapLexMarker.anchoredPosition = Vector2.zero;
             }
+            if (_mapEnterBtnImg != null)
+                _mapEnterBtnImg.color = isSelectedPlayable ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.72f);
 
             // Right Panel: Chapter Title, Lore, Boss Preview, & 30-Treasure Armory
+            string statusTag = "";
+            if (_campaign.IsAdventureCompleted(_completedChapters))
+                statusTag = "\n\n★ ADVENTURE COMPLETE! ★";
+            else if (_campaign.IsChapterCompleted(_selectedBookIdx, _selectedChapterIdx, _completedChapters))
+                statusTag = $"\n\n✓ BOOK {_selectedBookIdx + 1} COMPLETE! Switch to Book {_selectedBookIdx + 2} above.";
+
             _mapChapterTitleText.text = ch.title;
             int enemyCount = ch.enemies != null ? ch.enemies.Length : 0;
             string bossId = enemyCount > 0 ? ch.enemies[enemyCount - 1] : "Medusa";
@@ -4255,10 +4478,10 @@ namespace BookwormAdventures.Unity
                 _mapBossAnim.LoadCharacter(bossId, _db, _db.GetSprite($"AssembledCharacters/{bossId}"));
 
             string bossName = _campaign.CreaturesById.TryGetValue(bossId, out var bossData) ? bossData.name : bossId;
-            _mapChapterInfoText.text = $"{ch.description}\n\nWaves: {enemyCount}  •  Boss: {bossName}";
+            _mapChapterInfoText.text = $"{ch.description}\n\nWaves: {enemyCount}  •  Boss: {bossName}{statusTag}";
 
             string eqNames = _lex.EquippedTreasures.Count == 0
-                ? "None (tap icons below)"
+                ? (_lex.UnlockedTreasures.Count == 0 ? "Unlock by beating chapters!" : "None (tap unlocked icons)")
                 : string.Join(", ", _lex.EquippedTreasures.ConvertAll(t => t.name));
             _mapTreasuresText.text = $"Treasures ({_lex.EquippedTreasures.Count}/3) [Bk {_treasurePage + 1}]: {eqNames}";
 
@@ -4270,8 +4493,11 @@ namespace BookwormAdventures.Unity
                 {
                     var tr = _db.Treasures.treasures[idx];
                     img.sprite = _db.GetTreasureSprite(idx);
+                    bool unlocked = _lex.UnlockedTreasures.Contains(tr.id);
                     bool eq = _lex.EquippedTreasures.Exists(e => e.id == tr.id);
-                    img.color = eq ? new Color(1f, 0.96f, 0.35f) : new Color(0.76f, 0.76f, 0.76f);
+                    img.color = !unlocked
+                        ? new Color(0.20f, 0.20f, 0.24f, 0.58f)
+                        : (eq ? new Color(1f, 0.96f, 0.35f) : Color.white);
                 }
             }
         }

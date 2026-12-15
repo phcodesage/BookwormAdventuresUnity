@@ -149,6 +149,36 @@ class Program
         int vowelsAfter = grid5.GetAllTiles().FindAll(t => TileGrid.IsVowel(t.Letter)).Count;
         Assert(mutated && vowelsAfter == vowelsBefore - 1, $"VowelToConsonantEffect mutated vowel ({vowelsBefore} -> {vowelsAfter})");
 
+        // 11. Authentic PopCap Episode, Book & Treasure Unlock Progression Rules (Book.lua)
+        var completed = new HashSet<string>();
+        Assert(campaign.IsBookUnlocked(0, completed), "Book 1 unlocked at start");
+        Assert(!campaign.IsBookUnlocked(1, completed), "Book 2 locked before beating Book 1 Ch 10");
+        Assert(!campaign.IsBookUnlocked(2, completed), "Book 3 locked before beating Book 2 Ch 10");
+        Assert(campaign.IsChapterPlayable(0, 0, completed), "Book 1 Ch 1 playable at start");
+        Assert(!campaign.IsChapterUnlocked(0, 1, completed), "Book 1 Ch 2 locked until Ch 1 is completed");
+        Assert(!campaign.IsChapterPlayable(0, 1, completed), "Book 1 Ch 2 cannot be played early");
+        Assert(!campaign.EquipTreasure(treasures.treasures[0].id), "Locked treasure cannot be equipped before unlocking");
+
+        // Completing Book 1 Ch 1 unlocks Ch 2 and locks Ch 1 against replay (PopCap Book:MouseUp rule)
+        completed.Add("0-0");
+        Assert(!campaign.IsChapterPlayable(0, 0, completed), "Completed Ch 1 marked done & non-replayable in Adventure");
+        Assert(campaign.IsChapterPlayable(0, 1, completed), "Completing Ch 1 unlocks Ch 2");
+        Assert(!campaign.IsChapterUnlocked(0, 2, completed), "Ch 3 remains locked until Ch 2 is completed");
+        campaign.GetAdventureFrontier(completed, out int fb, out int fc);
+        Assert(fb == 0 && fc == 1, $"Adventure frontier advances cleanly to Book 1 Ch 2 (got {fb}-{fc})");
+
+        // Completing Book 1 Ch 10 unlocks Book 2 Ch 1
+        for (int c = 1; c < 10; c++) completed.Add($"0-{c}");
+        Assert(campaign.IsBookUnlocked(1, completed), "Completing Book 1 Ch 10 unlocks Book 2");
+        Assert(campaign.IsChapterPlayable(1, 0, completed), "Book 2 Ch 1 playable after beating Book 1");
+        Assert(!campaign.IsBookUnlocked(2, completed), "Book 3 still locked until Book 2 Ch 10 completed");
+        campaign.GetAdventureFrontier(completed, out fb, out fc);
+        Assert(fb == 1 && fc == 0, $"Adventure frontier advances to Book 2 Ch 1 (got {fb}-{fc})");
+
+        // Unlocked treasure CAN be equipped
+        lex.UnlockedTreasures.Add(treasures.treasures[0].id);
+        Assert(campaign.EquipTreasure(treasures.treasures[0].id), "Unlocked treasure can be equipped");
+
         Console.WriteLine($"\nRESULTS: {_passed} passed, {_failed} failed.");
         Environment.Exit(_failed > 0 ? 1 : 0);
     }
