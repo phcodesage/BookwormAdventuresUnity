@@ -35,6 +35,12 @@ namespace BookwormAdventures.Unity
         private RectTransform _safeAreaRoot;
         private Rect _lastSafeArea;
         private Font _font;
+        // Official PopCap Bitmap Fonts extracted directly from main.pak/fonts/!
+        private Font _tileFont;    // CooperBlack24 (native black core + luminous white outer halo + Qu ligature!)
+        private Font _miniTileFont;// CooperBlack20 (compact Best Words mini tiles)
+        private Font _comicFont;   // BlambotPro10 (comic speech bubbles)
+        private Font _uiBoldFont;  // Humanst521BT13Bold (headers, potion counts, treasure titles)
+        private Font _uiBodyFont;  // Humanst521BT11 (enemy lore, hint text, compact captions)
 
         // Screens & Modals
         private GameObject _menuScreen;
@@ -111,11 +117,28 @@ namespace BookwormAdventures.Unity
         private Text _chCompleteStatsText;
         private Image _chCompleteTreasureImg;
 
-        // Level Up UI
-        private Text _levelUpDetailText;
+        // Level Up UI (Authentic PopCap LevelupEffect.luc: XP Bar Full Zoom + 800x600 Trophy + Banner + Stars/Fireworks/Confetti + Flying Award Icon!)
+        private Image _levelUpBgDimImage;
+        private RectTransform _levelUpFrame43Rect;
+        private Image _levelUpXpZoomImage;
+        private Image _levelUpXpZoomWhiteImage;
+        private Image _levelUpWhiteFlashImage;
+        private CanvasGroup _levelUpTrophyGroup;
+        private Image _levelUpWatermarkImage;
+        private Image _levelUpTrophyGlowImage;
         private RectTransform _levelUpTrophyGlowRect;
+        private Image _levelUpTrophyImage;
+        private Image _levelUpTitleTextImage;
         private Image _levelUpStatIconImage;
+        private Text _levelUpRankText;
+        private Text _levelUpDetailText;
+        private Text _levelUpNextXpText;
+        private Text _levelUpTapPromptText;
+        private RectTransform _levelUpParticlesRoot;
         private readonly RectTransform[] _levelUpSparkles = new RectTransform[10];
+        private bool _levelUpDismissed = false;
+        private bool _levelUpCanDismiss = false;
+        private Color _levelUpAwardColor = new Color(1f, 0.85f, 0.30f, 1f);
 
         // Map Screen UI (Complete Illustrated Overworld Map)
         private Image _mapBgImage;
@@ -189,12 +212,19 @@ namespace BookwormAdventures.Unity
         private Image _milestoneBannerImage;
         private Image _lexSpriteImage;
         private Image _lexPowerAuraImage;
+        private Image _lexPotionFxImage;
+        private Image _boardPurifyFxImage;
         private Image _enemySpriteImage;
+        private readonly Image[] _potionHintFxImages = new Image[3];
+        private RectTransform _lowHealthArrowRt;
+        private float _lexHeartBlinkTimer = 0f;
+        private bool _isAnimatingHealHearts = false;
         private PopCapSpriteAnimator _lexAnim;
         private PopCapSpriteAnimator _enemyAnim;
         private Image _gravestoneImage;
         private Image _gravestoneGlowImage;
         private Image _gravestoneSmokeImage;
+        private Text _gravestoneXpText;
         private Image _bossBannerImage;
         private Image _attackBtnImage;
         private Image _scrambleBtnImage;
@@ -206,8 +236,11 @@ namespace BookwormAdventures.Unity
         private Image _altarGlowBeamImage;
         private Image _altarBubbleLeft;
         private Image _altarBubbleRight;
+        private RectTransform _xpBarEmptyRect;
         private Image _xpBarFillImage;
+        private Image _xpBarGlowImage;
         private Image _xpBarFlashImage;
+        private bool _isAnimatingXpBar = false;
         private GameObject _enemySpeechBubble;
         private Text _enemySpeechText;
         private GameObject _lexSpeechBubble;
@@ -351,6 +384,13 @@ namespace BookwormAdventures.Unity
             _db = new GameDatabase();
             _db.LoadAll();
 
+            // Load all 5 official PopCap bitmap fonts extracted from main.pak/fonts/!
+            _tileFont = _db.GetFont("CooperBlack24") ?? _font;
+            _miniTileFont = _db.GetFont("CooperBlack20") ?? _font;
+            _comicFont = _db.GetFont("BlambotPro10") ?? _font;
+            _uiBoldFont = _db.GetFont("Humanst521BT13Bold") ?? _font;
+            _uiBodyFont = _db.GetFont("Humanst521BT11") ?? _font;
+
             _audio = gameObject.AddComponent<AudioManager>();
             _audio.Initialize(_db);
 
@@ -476,21 +516,35 @@ namespace BookwormAdventures.Unity
                 _mapHighlightRing.rectTransform.localScale = new Vector3(hs, hs, 1f);
             }
 
-            if (_levelUpOverlay != null && _levelUpOverlay.activeSelf)
+            if (_levelUpOverlay != null && _levelUpOverlay.activeSelf && _levelUpTrophyGroup != null && _levelUpTrophyGroup.alpha > 0.01f)
             {
-                if (_levelUpTrophyGlowRect != null)
-                    _levelUpTrophyGlowRect.Rotate(0f, 0f, 38f * Time.deltaTime);
+                // Authentic PopCap LevelupEffect.luc: horizontal rim glow pulses softly along the trophy rim (never spins!)
+                if (_levelUpTrophyGlowImage != null)
+                {
+                    float pulse = 0.55f + 0.45f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.5f));
+                    _levelUpTrophyGlowImage.color = new Color(
+                        Mathf.Lerp(1f, _levelUpAwardColor.r, 0.35f),
+                        Mathf.Lerp(1f, _levelUpAwardColor.g, 0.35f),
+                        Mathf.Lerp(1f, _levelUpAwardColor.b, 0.35f),
+                        pulse);
+                }
+                if (_levelUpWatermarkImage != null)
+                {
+                    float wmAlpha = 0.32f + 0.24f * (0.5f + 0.5f * Mathf.Sin(Time.time * 2.8f));
+                    _levelUpWatermarkImage.color = new Color(1f, 1f, 1f, wmAlpha);
+                }
                 for (int i = 0; i < _levelUpSparkles.Length; i++)
                 {
                     var sp = _levelUpSparkles[i];
                     if (sp == null) continue;
-                    float phase = (Time.time * 0.45f + i * 0.13f) % 1f;
-                    float bx = 0.22f + (i * 0.062f) + Mathf.Sin(Time.time * 3f + i) * 0.015f;
-                    float by = 0.22f + phase * 0.62f;
+                    float phase = (Time.time * 0.65f + i * 0.17f) % 1f;
+                    // Authentic PopCap mTrophyParticles rising softly out of the trophy rim (ax: 0.28..0.72, ay: 0.56..0.78)!
+                    float bx = 0.30f + (i * 0.044f) + Mathf.Sin(Time.time * 3.5f + i * 1.1f) * 0.016f;
+                    float by = 0.56f + phase * 0.22f;
                     sp.anchorMin = new Vector2(bx, by);
                     sp.anchorMax = new Vector2(bx, by);
                     sp.anchoredPosition = Vector2.zero;
-                    float sc = Mathf.Sin(phase * Mathf.PI) * 1.4f;
+                    float sc = Mathf.Sin(phase * Mathf.PI) * 1.15f;
                     sp.localScale = new Vector3(sc, sc, 1f);
                 }
             }
@@ -573,20 +627,102 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // Persistent golden Power-Up x2 aura pulsing behind Lex!
+            // Official PopCap fx_powerup.pam effectloop ("Powered Up!" radiant green arrow + rising green energy orbs behind Lex!)
             if (_lexPowerAuraImage != null)
             {
                 bool powered = _lex.HasEffect(AilmentType.PowerUp);
                 _lexPowerAuraImage.enabled = powered;
                 if (powered)
                 {
-                    float pulse = 1.0f + 0.12f * Mathf.Sin(Time.time * 6f);
-                    _lexPowerAuraImage.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
-                    _lexPowerAuraImage.rectTransform.Rotate(0f, 0f, -45f * Time.deltaTime);
-                    var c = _lexPowerAuraImage.color;
-                    c.a = 0.65f + 0.25f * Mathf.Sin(Time.time * 5f);
-                    _lexPowerAuraImage.color = c;
+                    var frames = _db.GetSlicedSheetFrames("fx_powerup_loop", 10);
+                    if (frames != null && frames.Length > 0)
+                    {
+                        int fi = Mathf.FloorToInt(Time.time * 12f) % frames.Length;
+                        _lexPowerAuraImage.sprite = frames[fi];
+                        _lexPowerAuraImage.rectTransform.localEulerAngles = Vector3.zero;
+                        _lexPowerAuraImage.rectTransform.localScale = Vector3.one;
+                        _lexPowerAuraImage.color = new Color(1f, 1f, 1f, 0.90f);
+                    }
+                    else
+                    {
+                        float pulse = 1.0f + 0.12f * Mathf.Sin(Time.time * 6f);
+                        _lexPowerAuraImage.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+                        _lexPowerAuraImage.color = new Color(0.45f, 1f, 0.45f, 0.72f);
+                    }
                 }
+            }
+
+            // Official PopCap HealthBar.luc heart blink (heartblink_c 16-frame animation on low health or recent heal/hit!)
+            if (_lexHeartBlinkTimer > 0f) _lexHeartBlinkTimer = Mathf.Max(0f, _lexHeartBlinkTimer - Time.deltaTime);
+            bool lexLowHp = _lex != null && _lex.CurrentHealth > 0f && (_lex.CurrentHealth <= 1.0f || _lex.CurrentHealth <= _lex.MaxHealth * 0.30f);
+            if (!_isAnimatingHealHearts && (lexLowHp || _lexHeartBlinkTimer > 0f) && _lex != null)
+            {
+                int totalSlots = Mathf.Clamp(Mathf.CeilToInt(_lex.MaxHealth), 1, MaxHeartIcons);
+                float hpPerHeart = _lex.MaxHealth > MaxHeartIcons ? (_lex.MaxHealth / MaxHeartIcons) : 1.0f;
+                int blinkFrame = Mathf.FloorToInt(Time.time * 18f) % 16;
+                var blinkSp = _db.GetSprite($"Sliced/heart_blink_{blinkFrame}");
+                if (blinkSp != null)
+                {
+                    for (int i = 0; i < totalSlots; i++)
+                    {
+                        float fill = Mathf.Clamp01((_lex.CurrentHealth - i * hpPerHeart) / hpPerHeart);
+                        if (fill > 0.01f && _lexHearts[i] != null && _lexHearts[i].gameObject.activeSelf)
+                        {
+                            // Blink full/partial living hearts cleanly when low health or right after heal/hit!
+                            bool flashOn = (blinkFrame % 4 < 2);
+                            if (flashOn && fill >= 0.75f)
+                                _lexHearts[i].sprite = blinkSp;
+                            else
+                                _lexHearts[i].sprite = _db.GetSprite($"Sliced/heart_{Mathf.RoundToInt(fill * 4f)}");
+                        }
+                    }
+                }
+            }
+
+            // Official PopCap fx_potionhint_heal / fx_potionhint_purify PAM rings + bright bottle highlight + bouncing golden low-health arrow!
+            bool hidePots = (_tutorialStage >= 1 || !_leftCurtainOpen);
+            bool showHealHint = !hidePots && lexLowHp && _lex != null && _lex.HealthPotions > 0 && !_isBusyAnimating;
+            bool gridNeedsPurify = false;
+            if (!hidePots && _battle != null && _lex != null && _lex.PurifyPotions > 0)
+            {
+                for (int r = 0; r < TileGrid.Rows && !gridNeedsPurify; r++)
+                    for (int c = 0; c < TileGrid.Cols && !gridNeedsPurify; c++)
+                        if (_battle.Grid.GetTile(r, c).Hazard != TileHazard.None) gridNeedsPurify = true;
+            }
+            bool lexHasDebuff = _lex != null && _lex.StatusEffects.Exists(e => e.Type != AilmentType.PowerUp);
+            bool showPurifyHint = !hidePots && (lexHasDebuff || gridNeedsPurify) && _lex != null && _lex.PurifyPotions > 0 && !_isBusyAnimating;
+
+            if (_potionBottleImages[0] != null && _potionBottleImages[0].enabled)
+                _potionBottleImages[0].sprite = _db.GetSprite(showHealHint && (Mathf.FloorToInt(Time.time * 6f) % 2 == 0) ? "Sliced/item_health_2" : "Sliced/item_health_1");
+            if (_potionBottleImages[1] != null && _potionBottleImages[1].enabled)
+                _potionBottleImages[1].sprite = _db.GetSprite(_lex.HasEffect(AilmentType.PowerUp) ? "Sliced/item_attack_2" : "Sliced/item_attack_1");
+            if (_potionBottleImages[2] != null && _potionBottleImages[2].enabled)
+                _potionBottleImages[2].sprite = _db.GetSprite(showPurifyHint && (Mathf.FloorToInt(Time.time * 6f) % 2 == 0) ? "Sliced/item_purify_2" : "Sliced/item_purify_1");
+
+            if (_potionHintFxImages[0] != null)
+            {
+                _potionHintFxImages[0].enabled = showHealHint;
+                if (showHealHint)
+                {
+                    var hf = _db.GetSlicedSheetFrames("fx_potionhint_heal", 10);
+                    if (hf != null && hf.Length > 0) _potionHintFxImages[0].sprite = hf[Mathf.FloorToInt(Time.time * 14f) % hf.Length];
+                }
+            }
+            if (_potionHintFxImages[1] != null) _potionHintFxImages[1].enabled = false;
+            if (_potionHintFxImages[2] != null)
+            {
+                _potionHintFxImages[2].enabled = showPurifyHint;
+                if (showPurifyHint)
+                {
+                    var pf = _db.GetSlicedSheetFrames("fx_potionhint_purify", 10);
+                    if (pf != null && pf.Length > 0) _potionHintFxImages[2].sprite = pf[Mathf.FloorToInt(Time.time * 14f) % pf.Length];
+                }
+            }
+            if (_lowHealthArrowRt != null)
+            {
+                _lowHealthArrowRt.gameObject.SetActive(showHealHint);
+                if (showHealHint)
+                    _lowHealthArrowRt.anchoredPosition = new Vector2(0f, Mathf.Abs(Mathf.Sin(Time.time * 5.5f)) * 10f);
             }
 
             // Authentic PopCap Lex ailment animations (stunned / frozen / petrify PAM clips + Book 3 Ch 6-7 idlesad!)
@@ -876,9 +1012,10 @@ namespace BookwormAdventures.Unity
             _chWordsSpelled = 0;
             _chXpEarned = 0;
             _chLongestWord = "";
-            if (_gravestoneImage != null) _gravestoneImage.enabled = false;
-            if (_gravestoneGlowImage != null) _gravestoneGlowImage.enabled = false;
-            if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
+            _isAnimatingXpBar = false;
+            if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+            if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
+            HideAndResetGravestone();
             if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
             if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
             if (_lexStatsPopup != null) _lexStatsPopup.SetActive(false);
@@ -908,6 +1045,10 @@ namespace BookwormAdventures.Unity
             _campaign.SelectChapter(bookIdx, chapterIdx);
 
             // Reset Best Words scroll & tutorial overlays for the new chapter
+            _isAnimatingXpBar = false;
+            if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+            if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
+            HideAndResetGravestone();
             _battleBestWords.Clear();
             RefreshBestWordsScroll();
             SetRightBayMode(false);
@@ -1028,9 +1169,10 @@ namespace BookwormAdventures.Unity
                     _arenaRoster.Add(_db.Creatures.creatures[i]);
             }
 
-            if (_gravestoneImage != null) _gravestoneImage.enabled = false;
-            if (_gravestoneGlowImage != null) _gravestoneGlowImage.enabled = false;
-            if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
+            _isAnimatingXpBar = false;
+            if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+            if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
+            HideAndResetGravestone();
             if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
             if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
             if (_lexStatsPopup != null) _lexStatsPopup.SetActive(false);
@@ -1096,6 +1238,9 @@ namespace BookwormAdventures.Unity
             if (_isBusyAnimating && !clearedAll) return;
             StopAllCoroutines();
             _isBusyAnimating = false;
+            _isAnimatingXpBar = false;
+            if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+            if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
             _hofStats.RecordArenaRun(_arenaScore, _chEnemiesDefeated, _arenaElapsed, clearedAll);
             SaveProgress();
 
@@ -1344,10 +1489,9 @@ namespace BookwormAdventures.Unity
             ghostRt.anchoredPosition = localStart;
             ghostGo.GetComponent<Image>().raycastTarget = false;
 
-            var txt = CreateText("L", ghostGo.transform, 26, TextAnchor.MiddleCenter,
-                gem != GemType.None ? Color.white : new Color(0.16f, 0.08f, 0.02f));
-            txt.fontStyle = FontStyle.Bold;
-            txt.text = letter;
+            var txt = CreateText("L", ghostGo.transform, 26, TextAnchor.MiddleCenter, Color.white);
+            ApplyPopCapFont(txt, _tileFont, 0.72f);
+            txt.text = (letter == "Qu" && _tileFont != null && _tileFont.name.StartsWith("CooperBlack")) ? "Q" : letter;
             txt.raycastTarget = false;
             StretchFull(txt.rectTransform);
 
@@ -1429,9 +1573,12 @@ namespace BookwormAdventures.Unity
             var preview = _battle.PreviewCurrentWord();
             int usedTileCount = _battle.Grid.SelectedTiles.Count;
 
-            // Snapshot enemy & lex HP before resolving turn
+            // Snapshot enemy HP, lex HP, & XP/Level before resolving turn so XP bar & hearts animate cleanly like PopCap!
             float enemyHpBefore = _battle.CurrentEnemy.CurrentHealth;
             float lexHpBefore = _lex.CurrentHealth;
+            float lexMaxHpBefore = _lex.MaxHealth;
+            int xpBefore = _lex.XP;
+            int levelBefore = _lex.Level;
 
             // Execute core combat logic (we animate the visual timeline step by step!)
             bool wasWave1Tutorial = (_tutorialStage == 1);
@@ -1441,6 +1588,13 @@ namespace BookwormAdventures.Unity
             {
                 _isBusyAnimating = false;
                 yield break;
+            }
+            if (outcome.EnemyDefeated)
+            {
+                // Hold the XP bar at its pre-victory value until the Gravestone XP particle stream reaches it!
+                _isAnimatingXpBar = true;
+                if (_xpBarFillImage != null)
+                    _xpBarFillImage.fillAmount = ComputeXpBarFraction(xpBefore, levelBefore);
             }
             // Authentic PopCap IntroTutorial rule: spelling 'P-L-A-Y' ALWAYS vanquishes Wave 1 Trojan Spearman in one strike!
             if (wasWave1Tutorial && _battle.CurrentEnemy != null && !_battle.CurrentEnemy.IsDead)
@@ -1722,6 +1876,9 @@ namespace BookwormAdventures.Unity
 
                 // 2. Refill board while enemy plays its FULL UNOBSTRUCTED 5-frame PopCap .pam death collapse!
                 RefreshBattleUI();
+                // If this defeat grants a Health Level-Up, hold Lex's displayed hearts at pre-level values until the flying Heart Award hits Lex!
+                if (outcome.LeveledUp && outcome.LevelUpStatIndex == 0)
+                    UpdateHeartRow(_lexHearts, lexHpBefore, lexMaxHpBefore);
                 PlayBoardDropAnimation();
                 if (outcome.WordResult.SpawnedGem != GemType.None)
                 {
@@ -1731,17 +1888,15 @@ namespace BookwormAdventures.Unity
                 SetCombatLog(outcome.Message);
 
                 _chEnemiesDefeated++;
+                _chXpEarned += outcome.XpGained;
                 if (_battle.CurrentEnemy != null && _battle.CurrentEnemy.Data != null)
                 {
-                    _chXpEarned += _battle.CurrentEnemy.Data.xp;
                     _hofStats.RecordEnemyDefeated(_battle.CurrentEnemy.Data.id);
                     string deathSfx = GetCreatureDeathSfx(_battle.CurrentEnemy.Data);
                     if (!string.IsNullOrEmpty(deathSfx)) _audio.PlaySfx(deathSfx, 0.92f);
                 }
 
                 _audio.PlaySfx(OverkillPairs[okIdx].voice, 1.0f);
-                _audio.PlaySfx("XPGain4", 0.9f);
-                StartCoroutine(PlayXpBarFlash(outcome.LeveledUp));
                 if (_lexAnim != null) _lexAnim.PlayOnce("victory", fps: 12f, returnToIdle: true);
 
                 // Play all 5 .pam death frames cleanly at crisp 7.5 FPS with natural backward tumble knockback!
@@ -1772,7 +1927,7 @@ namespace BookwormAdventures.Unity
                 _enemyAnimY = 0f;
 
                 // Brief beat on the fallen pose so player clearly sees the defeated enemy lying on the ground!
-                yield return new WaitForSeconds(0.20f);
+                yield return new WaitForSeconds(0.18f);
 
                 // Clean fade-out right on the ground while the 10-frame PopCap Gravestone & smoke rise simultaneously!
                 StartCoroutine(PlayGravestoneRiseCoroutine());
@@ -1788,34 +1943,28 @@ namespace BookwormAdventures.Unity
                 _enemyAnimX = 0f;
                 _enemyAnimY = 0f;
                 _enemySpriteImage.enabled = false;
-                yield return new WaitForSeconds(0.20f);
+                yield return new WaitForSeconds(0.14f);
 
+                // 3. AUTHENTIC POPCAP GRAVESTONE.LUC XP STREAM + BOUNCING POTION + ANIMATED XP BAR + PULSING XPBAR_GLOW!
+                float finalXpFrac = ComputeXpBarFraction(_lex.XP, _lex.Level);
                 if (outcome.DroppedPotion.HasValue)
-                {
-                    _audio.PlaySfx("potionpickup", 0.95f);
-                    StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 8, "blue"));
-                    StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, $"+1 {outcome.DroppedPotion.Value} Potion!", new Color(0.45f, 1f, 0.65f)));
-                }
+                    StartCoroutine(AnimateDroppedPotionToPedestalCoroutine(outcome.DroppedPotion.Value));
 
+                if (outcome.XpGained > 0)
+                    yield return StartCoroutine(PlayGravestoneXpStreamCoroutine(xpBefore, levelBefore, outcome, finalXpFrac));
+
+                // 4. AUTHENTIC POPCAP LEVELUPEFFECT.LUC FULL CELEBRATION (LEVEL UP BAR FULL! Zoom -> Trophy -> Flying Award -> Overflow XP Fill!)
                 if (outcome.LeveledUp)
                 {
-                    _audio.PlaySfx("lex_levelup", 1.0f);
-                    _audio.PlaySfx("crowdcheer", 0.85f);
-                    _audio.PlaySfx("firework1", 0.85f);
-                    _levelUpDetailText.text = outcome.LevelUpMessage;
-                    if (_levelUpStatIconImage != null)
-                    {
-                        string iconName = outcome.LevelUpStatIndex == 0 ? "levelup_icon_hp" : (outcome.LevelUpStatIndex == 1 ? "levelup_icon_atk" : "levelup_icon_def");
-                        _levelUpStatIconImage.sprite = _db.GetSprite($"Sliced/{iconName}");
-                    }
-                    _levelUpOverlay.SetActive(true);
-                    yield return new WaitForSeconds(2.2f);
-                    _levelUpOverlay.SetActive(false);
+                    yield return StartCoroutine(PlayFullPopCapLevelUpCoroutine(outcome, finalXpFrac));
                 }
                 else
                 {
-                    yield return new WaitForSeconds(0.50f);
+                    yield return new WaitForSeconds(0.28f);
                 }
+
+                _isAnimatingXpBar = false;
+                RefreshXpBar();
 
                 if (_isArenaMode)
                 {
@@ -2188,6 +2337,7 @@ namespace BookwormAdventures.Unity
                     $"-{outcome.DamageDealtToLex:0.##}", new Color(1f, 0.32f, 0.28f)));
 
                 UpdateHeartRow(_lexHearts, _lex.CurrentHealth, _lex.MaxHealth);
+                _lexHeartBlinkTimer = 0.45f;
                 _lexHpLabelText.text = $"Lv.{_lex.Level}  HP: {_lex.CurrentHealth:0.##}/{_lex.MaxHealth:0.##}  XP: {_lex.XP}";
 
                 if (_lexAnim != null) _lexAnim.PlayOnce("flinch", fps: 13f, returnToIdle: true);
@@ -2288,9 +2438,42 @@ namespace BookwormAdventures.Unity
 
         private IEnumerator SpawnHeartShardsBurst(Vector3 originWorldPos, int count)
         {
+            // Authentic PopCap Heart.luc: physical quarter/half/full heart pieces arc out, drop to floor, & shatter into heartbits!
+            int mainHearts = Mathf.Clamp(Mathf.CeilToInt(count * 0.5f), 1, 3);
+            for (int i = 0; i < mainHearts; i++)
+                StartCoroutine(SinglePopCapFallingHeartCoroutine(originWorldPos, Random.Range(-75f, 75f), Random.Range(75f, 130f)));
             for (int i = 0; i < count; i++)
-                StartCoroutine(SingleParticleArc(originWorldPos, $"Sliced/heartbit_{Random.Range(3, 7)}", 24f, Random.Range(-110f, 110f), Random.Range(50f, 130f), 0.55f, Color.white));
+                StartCoroutine(SingleParticleArc(originWorldPos, $"Sliced/heartbit_{Random.Range(3, 7)}", 22f, Random.Range(-115f, 115f), Random.Range(55f, 135f), 0.55f, Color.white));
             yield break;
+        }
+
+        private IEnumerator SinglePopCapFallingHeartCoroutine(Vector3 startPos, float vx, float vy)
+        {
+            var sp = _db.GetSprite($"Sliced/heart_{Random.Range(2, 5)}");
+            if (sp == null || _battleScreen == null) yield break;
+            var go = CreatePanel("FallingHeart", _battleScreen.transform, Color.white, sp);
+            var img = go.GetComponent<Image>();
+            img.raycastTarget = false;
+            img.preserveAspect = true;
+            var rt = img.rectTransform;
+            rt.sizeDelta = new Vector2(28f, 24f);
+            rt.position = startPos;
+
+            float dur = 0.42f;
+            float t = 0f;
+            Vector3 lastPos = startPos;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                lastPos = startPos + new Vector3(vx * t, vy * t - 580f * t * t, 0f);
+                rt.position = lastPos;
+                rt.Rotate(0f, 0f, (vx >= 0 ? -240f : 240f) * Time.deltaTime);
+                yield return null;
+            }
+            Destroy(go);
+            // Shatter on arena floor impact into 4 bouncing PopCap heartbits (Heart.luc L42)!
+            for (int k = 0; k < 4; k++)
+                StartCoroutine(SingleParticleArc(lastPos, $"Sliced/heartbit_{Random.Range(3, 7)}", 18f, Random.Range(-95f, 95f), Random.Range(45f, 105f), 0.42f, Color.white));
         }
 
         private IEnumerator SpawnSparkleBurst(Vector3 originWorldPos, int count, string colorSet)
@@ -2472,6 +2655,689 @@ namespace BookwormAdventures.Unity
                 SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f, 0.05f), new Vector2(0.90f, 0.24f));
             }
             if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
+            if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
+        }
+
+        // ==================== AUTHENTIC POPCAP GRAVESTONE XP STREAM, BOUNCING POTIONS & FULL LEVELUP EFFECT ====================
+
+        private float ComputeXpBarFraction(int xp, int level)
+        {
+            if (_db?.Constants?.xpLevels == null || _db.Constants.xpLevels.Length == 0) return 0f;
+            int lvIdx = Mathf.Clamp(level - 1, 0, _db.Constants.xpLevels.Length - 1);
+            int prevReq = lvIdx > 0 ? _db.Constants.xpLevels[lvIdx - 1] : 0;
+            int nextReq = _db.Constants.xpLevels[lvIdx];
+            return Mathf.Clamp01((xp - prevReq) / (float)Mathf.Max(1, nextReq - prevReq));
+        }
+
+        private int GetXpTargetForLevel(int level)
+        {
+            if (_db?.Constants?.xpLevels == null || _db.Constants.xpLevels.Length == 0) return 100;
+            int lvIdx = Mathf.Clamp(level - 1, 0, _db.Constants.xpLevels.Length - 1);
+            return _db.Constants.xpLevels[lvIdx];
+        }
+
+        private string GetRankNameForLevel(int level)
+        {
+            var ranks = _db?.Constants?.rankNames;
+            if (ranks == null || ranks.Length == 0) return "Overlord Bookworm!";
+            int idx = Mathf.Clamp(level - 1, 0, ranks.Length - 1);
+            return ranks[idx];
+        }
+
+        private IEnumerator PlayGravestoneXpStreamCoroutine(int xpBefore, int levelBefore, TurnOutcome outcome, float finalFrac)
+        {
+            float startFrac = ComputeXpBarFraction(xpBefore, levelBefore);
+            float targetFrac = outcome.LeveledUp ? 1.0f : finalFrac;
+            if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = startFrac;
+
+            // Show "+<XP> xp" right over the rising gravestone (Gravestone.luc mXPStr) and count down to "+0 xp"!
+            if (_gravestoneXpText != null)
+            {
+                _gravestoneXpText.enabled = true;
+                _gravestoneXpText.text = $"+{outcome.XpGained} xp";
+                _gravestoneXpText.color = new Color(0.58f, 0.97f, 1f, 1f);
+                _gravestoneXpText.transform.SetAsLastSibling();
+            }
+            if (_xpBarGlowImage != null)
+            {
+                _xpBarGlowImage.enabled = true;
+                _xpBarGlowImage.color = new Color(0.65f, 1f, 1f, 0.25f);
+            }
+
+            _audio.PlaySfx("XPGain4", 0.95f);
+
+            Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
+            Vector3 graveWorld = _gravestoneImage != null ? _gravestoneImage.rectTransform.position : Vector3.zero;
+            Vector2 startLocal = (Vector2)stageTr.InverseTransformPoint(graveWorld) + new Vector2(0f, 18f);
+
+            float streamDur = outcome.LeveledUp ? 1.18f : 0.96f;
+            int totalParticles = outcome.LeveledUp ? 42 : 34;
+            int spawned = 0;
+            float elapsed = 0f;
+
+            while (elapsed < streamDur)
+            {
+                elapsed += Time.deltaTime;
+                float u = Mathf.Clamp01(elapsed / streamDur);
+                // Smooth ease-in-out bar fill (Lex.luc UpdateAnimatingXPBar)
+                float fillU = Mathf.SmoothStep(0f, 1f, u);
+                float curFill = Mathf.Lerp(startFrac, targetFrac, fillU);
+                if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = curFill;
+
+                // Pulse PopCap Board/xpbar_glow (Sliced/xpbar_glow_alpha) rapidly over the LEVEL UP bar!
+                if (_xpBarGlowImage != null)
+                {
+                    float pulse = 0.30f + 0.70f * Mathf.Abs(Mathf.Sin(elapsed * 16f));
+                    _xpBarGlowImage.color = new Color(0.75f, 1f, 1f, pulse);
+                }
+
+                // Pulse Gravestone glow warmly while XP pours out
+                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                    _gravestoneGlowImage.color = new Color(0.60f, 0.96f, 1f, 0.45f + 0.40f * Mathf.Abs(Mathf.Sin(elapsed * 10f)));
+
+                // Count down "+N xp" -> "+0 xp" over gravestone
+                if (_gravestoneXpText != null)
+                {
+                    int remXp = Mathf.Max(0, Mathf.RoundToInt(Mathf.Lerp(outcome.XpGained, 0f, u)));
+                    _gravestoneXpText.text = $"+{remXp} xp";
+                    float txtAlpha = u < 0.78f ? 1f : Mathf.Lerp(1f, 0f, (u - 0.78f) / 0.22f);
+                    _gravestoneXpText.color = new Color(0.65f, 0.98f, 1f, txtAlpha);
+                }
+
+                // Continuously spawn cyan/white twinkling XP particles (sparkle_small & sparkle_medium) flying to the live fill edge of the XP bar!
+                int desiredSpawned = Mathf.FloorToInt(u * totalParticles);
+                while (spawned < desiredSpawned)
+                {
+                    spawned++;
+                    Vector3 barTargetWorld = GetXpBarLiveFillWorldPos(curFill);
+                    Vector2 endLocal = (Vector2)stageTr.InverseTransformPoint(barTargetWorld);
+                    Vector2 jitterStart = startLocal + new Vector2(Random.Range(-18f, 18f), Random.Range(-10f, 20f));
+                    StartCoroutine(FlySingleXpParticleCoroutine(stageTr, jitterStart, endLocal, spawned % 3 == 0));
+                }
+
+                yield return null;
+            }
+
+            if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = targetFrac;
+            if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
+            if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                _gravestoneGlowImage.color = new Color(1f, 0.94f, 0.55f, 0.45f);
+
+            // Let trailing XP particles land on the bar while keeping xpbar_glow softly fading out
+            float tailT = 0f;
+            float tailDur = outcome.LeveledUp ? 0.28f : 0.34f;
+            while (tailT < tailDur)
+            {
+                tailT += Time.deltaTime;
+                if (_xpBarGlowImage != null)
+                {
+                    float a = outcome.LeveledUp
+                        ? (0.55f + 0.45f * Mathf.Abs(Mathf.Sin(tailT * 22f)))
+                        : Mathf.Lerp(0.85f, 0f, Mathf.Clamp01(tailT / tailDur));
+                    _xpBarGlowImage.color = new Color(0.78f, 1f, 1f, a);
+                }
+                yield return null;
+            }
+            if (!outcome.LeveledUp && _xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+        }
+
+        private Vector3 GetXpBarLiveFillWorldPos(float fillFrac)
+        {
+            if (_xpBarEmptyRect == null) return Vector3.zero;
+            Vector3[] corners = new Vector3[4];
+            _xpBarEmptyRect.GetWorldCorners(corners);
+            // corners: 0=BL, 1=TL, 2=TR, 3=BR
+            Vector3 leftMid = (corners[0] + corners[1]) * 0.5f;
+            Vector3 rightMid = (corners[2] + corners[3]) * 0.5f;
+            return Vector3.Lerp(leftMid, rightMid, Mathf.Clamp(fillFrac, 0.06f, 0.96f));
+        }
+
+        private IEnumerator FlySingleXpParticleCoroutine(Transform stageTr, Vector2 startLocal, Vector2 endLocal, bool medium)
+        {
+            if (stageTr == null) yield break;
+            string prefix = medium ? "Sliced/xp_sparkle_med_" : "Sliced/xp_sparkle_small_";
+            var sp0 = _db.GetSprite($"{prefix}0") ?? _db.GetSprite("Sliced/sparkle_blue_0");
+            if (sp0 == null) yield break;
+
+            Color tint = medium ? new Color(0.65f, 0.98f, 1f, 1f) : new Color(0.88f, 1f, 1f, 1f);
+            var go = CreatePanel("XpParticle", stageTr, tint, sp0);
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            float sz = medium ? Random.Range(24f, 32f) : Random.Range(17f, 23f);
+            rt.sizeDelta = new Vector2(sz, sz);
+            rt.anchoredPosition = startLocal;
+
+            // Graceful upward PopCap Gravestone.luc arc curving across the sky straight into the top-left LEVEL UP bar!
+            float arcH = Random.Range(42f, 105f);
+            float dur = Random.Range(0.36f, 0.50f);
+            float t = 0f;
+            int startCel = Random.Range(0, 14);
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = u * u * (3f - 2f * u);
+                Vector2 pos = Vector2.Lerp(startLocal, endLocal, ease);
+                pos.y += Mathf.Sin(u * Mathf.PI) * arcH;
+                rt.anchoredPosition = pos;
+                int cel = (startCel + Mathf.FloorToInt(t * 28f)) % 14;
+                var sp = _db.GetSprite($"{prefix}{cel}");
+                if (sp != null) img.sprite = sp;
+                float sc = Mathf.Lerp(0.85f, 1.25f, Mathf.Sin(u * Mathf.PI));
+                rt.localScale = new Vector3(sc, sc, 1f);
+                yield return null;
+            }
+
+            // Arrival splash pop right off the top-left XP bar (Gravestone.luc UpdateXPParticles DegToRad(270 ± 45)!)
+            float splashAngle = Random.Range(225f, 315f) * Mathf.Deg2Rad;
+            float speed = Random.Range(35f, 80f);
+            Vector2 vel = new Vector2(Mathf.Cos(splashAngle) * speed, -Mathf.Sin(splashAngle) * speed * 0.55f);
+            float st = 0f, sDur = 0.22f;
+            while (st < sDur)
+            {
+                st += Time.deltaTime;
+                float su = Mathf.Clamp01(st / sDur);
+                rt.anchoredPosition = endLocal + vel * st + new Vector2(0f, -90f * st * st);
+                img.color = new Color(tint.r, tint.g, tint.b, 1f - su);
+                float sc = Mathf.Lerp(1.1f, 0.25f, su);
+                rt.localScale = new Vector3(sc, sc, 1f);
+                yield return null;
+            }
+            Destroy(go);
+        }
+
+        private IEnumerator AnimateDroppedPotionToPedestalCoroutine(PotionType type)
+        {
+            string spPath = type == PotionType.Health ? "Sliced/potion_health"
+                : (type == PotionType.Attack ? "Sliced/potion_attack" : "Sliced/potion_purify");
+            var sp = _db.GetSprite(spPath);
+            Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
+            if (sp == null || stageTr == null) yield break;
+
+            Vector3 graveWorld = _gravestoneImage != null ? _gravestoneImage.rectTransform.position : Vector3.zero;
+            Vector2 startLocal = (Vector2)stageTr.InverseTransformPoint(graveWorld) + new Vector2(-10f, 14f);
+            int idx = Mathf.Clamp((int)type, 0, _potionBottleImages.Length - 1);
+            Vector3 targetWorld = _potionBottleImages[idx] != null
+                ? _potionBottleImages[idx].rectTransform.position
+                : (_lexSpriteImage != null ? _lexSpriteImage.rectTransform.position : Vector3.zero);
+            Vector2 endLocal = (Vector2)stageTr.InverseTransformPoint(targetWorld);
+
+            var go = CreatePanel("DroppedPotionBottle", stageTr, Color.white, sp);
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(54f, 54f);
+            rt.anchoredPosition = startLocal;
+
+            // Phase 1: Bounce twice out of the gravestone on the arena floor (Gravestone.luc UpdatePotions!)
+            float bt = 0f, bDur = 0.52f;
+            Vector2 bounceEnd = startLocal + new Vector2(-58f, -18f);
+            while (bt < bDur)
+            {
+                bt += Time.deltaTime;
+                float u = Mathf.Clamp01(bt / bDur);
+                Vector2 p = Vector2.Lerp(startLocal, bounceEnd, u);
+                float bounceH = u < 0.62f
+                    ? Mathf.Sin((u / 0.62f) * Mathf.PI) * 58f
+                    : Mathf.Sin(((u - 0.62f) / 0.38f) * Mathf.PI) * 26f;
+                p.y += bounceH;
+                rt.anchoredPosition = p;
+                rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(u * Mathf.PI * 3f) * 16f);
+                yield return null;
+            }
+
+            // Phase 2: Fly smoothly from arena floor straight onto Lex's matching silver potion pedestal!
+            float ft = 0f, fDur = 0.48f;
+            while (ft < fDur)
+            {
+                ft += Time.deltaTime;
+                float u = Mathf.Clamp01(ft / fDur);
+                float ease = u * u * (3f - 2f * u);
+                Vector2 p = Vector2.Lerp(bounceEnd, endLocal, ease);
+                p.y += Mathf.Sin(u * Mathf.PI) * 48f;
+                rt.anchoredPosition = p;
+                rt.localEulerAngles = Vector3.zero;
+                float sc = Mathf.Lerp(1.05f, 0.88f, u);
+                rt.localScale = new Vector3(sc, sc, 1f);
+                yield return null;
+            }
+            Destroy(go);
+
+            _audio.PlaySfx("potionpickup", 0.95f);
+            StartCoroutine(SpawnSparkleBurst(targetWorld, 8, "blue"));
+            StartCoroutine(PlayFloatingDamage(targetWorld + new Vector3(0f, 24f, 0f), $"+1 {type} Potion!", new Color(0.45f, 1f, 0.65f)));
+            RefreshBattleUI();
+        }
+
+        private IEnumerator PlayFullPopCapLevelUpCoroutine(TurnOutcome outcome, float overflowFrac)
+        {
+            if (_levelUpOverlay == null) yield break;
+            _levelUpDismissed = false;
+            _levelUpCanDismiss = false;
+            _levelUpAwardColor = outcome.LevelUpStatIndex == 0
+                ? new Color(1f, 0.38f, 0.38f, 1f)   // Health = ruby red
+                : (outcome.LevelUpStatIndex == 1
+                    ? new Color(1f, 0.82f, 0.25f, 1f) // Attack = radiant gold
+                    : new Color(0.38f, 0.84f, 1f, 1f)); // Defense = azure shield
+
+            // Configure banner text, rank name, stat icon, and Next Level XP matching PopCap LevelupEffect.luc!
+            string rankName = GetRankNameForLevel(_lex.Level);
+            int nextXpReq = GetXpTargetForLevel(_lex.Level);
+            int xpRemaining = Mathf.Max(0, nextXpReq - _lex.XP);
+            string statBonusLabel = outcome.LevelUpStatIndex == 0
+                ? "Health Increased! (+1 Heart)"
+                : (outcome.LevelUpStatIndex == 1 ? "Attack Increased! (+12.5%)" : "Defense Increased! (+10%)");
+            string statIconPath = outcome.LevelUpStatIndex == 0
+                ? "Sliced/levelup_icon_hp"
+                : (outcome.LevelUpStatIndex == 1 ? "Sliced/levelup_icon_atk" : "Sliced/levelup_icon_def");
+
+            if (_levelUpRankText != null) _levelUpRankText.text = $"Level {_lex.Level}: {rankName}";
+            if (_levelUpDetailText != null) _levelUpDetailText.text = statBonusLabel;
+            if (_levelUpNextXpText != null) _levelUpNextXpText.text = $"Next Level: {xpRemaining:N0} XP";
+            if (_levelUpStatIconImage != null)
+            {
+                _levelUpStatIconImage.sprite = _db.GetSprite(statIconPath);
+                _levelUpStatIconImage.enabled = true;
+            }
+            // Authentic PopCap LevelupEffect.luc:DrawParticles — rising trophy rim particles use exact cel `mAwardCel` (Heart / Fist / Shield)!
+            var risingParticleSp = _db.GetSprite($"Sliced/levelup_trophy_particle_{Mathf.Clamp(outcome.LevelUpStatIndex, 0, 2)}")
+                ?? _db.GetSprite("LevelUp/LevelUp_SparkleSmall");
+            for (int i = 0; i < _levelUpSparkles.Length; i++)
+            {
+                if (_levelUpSparkles[i] == null) continue;
+                var spImg = _levelUpSparkles[i].GetComponent<Image>();
+                if (spImg != null && risingParticleSp != null)
+                {
+                    spImg.sprite = risingParticleSp;
+                    spImg.color = Color.white;
+                }
+            }
+            if (_levelUpTapPromptText != null) _levelUpTapPromptText.enabled = false;
+
+            // Reset overlay elements for Phase A (UpdateXPZoom)
+            if (_levelUpBgDimImage != null) _levelUpBgDimImage.color = new Color(0f, 0f, 0f, 0f);
+            if (_levelUpTrophyGroup != null) _levelUpTrophyGroup.alpha = 0f;
+            if (_levelUpWhiteFlashImage != null)
+            {
+                _levelUpWhiteFlashImage.enabled = false;
+                _levelUpWhiteFlashImage.color = new Color(1f, 1f, 1f, 0f);
+            }
+            ClearLevelUpDynamicParticles();
+
+            _levelUpOverlay.SetActive(true);
+            _levelUpOverlay.transform.SetAsLastSibling();
+
+            // Lex plays levelupgiggle ("victory") while XP Bar Full zooms out of the top-left bar to center screen!
+            if (_lexAnim != null) _lexAnim.PlayLoop("victory", 12f);
+            _audio.PlaySfx("lex_levelup", 1.0f);
+            _audio.PlaySfx("crowdcheer", 0.88f);
+            _audio.PlaySfx("firework1", 0.90f);
+
+            // PHASE A: PopCap UpdateXPZoom ("LEVEL UP BAR FULL!" zooms from top-left XP bar -> screen center + white flash!)
+            if (_levelUpXpZoomImage != null && _levelUpFrame43Rect != null)
+            {
+                _levelUpXpZoomImage.enabled = true;
+                _levelUpXpZoomImage.color = Color.white;
+                if (_levelUpXpZoomWhiteImage != null)
+                {
+                    _levelUpXpZoomWhiteImage.enabled = true;
+                    _levelUpXpZoomWhiteImage.color = new Color(1f, 1f, 1f, 0f);
+                }
+
+                Vector2 startPos = new Vector2(-240f, 260f);
+                if (_xpBarEmptyRect != null)
+                {
+                    Vector3 barCenterWorld = GetXpBarLiveFillWorldPos(0.5f);
+                    startPos = (Vector2)_levelUpFrame43Rect.InverseTransformPoint(barCenterWorld);
+                }
+                Vector2 centerPos = new Vector2(0f, 22f);
+                var zRt = _levelUpXpZoomImage.rectTransform;
+                zRt.anchoredPosition = startPos;
+                zRt.localScale = new Vector3(0.28f, 0.28f, 1f);
+
+                float zDur = 0.62f;
+                float zt = 0f;
+                while (zt < zDur)
+                {
+                    zt += Time.deltaTime;
+                    float u = Mathf.Clamp01(zt / zDur);
+                    float ease = 1f - Mathf.Pow(1f - u, 3f);
+                    zRt.anchoredPosition = Vector2.Lerp(startPos, centerPos, ease);
+                    float sc = Mathf.Lerp(0.28f, 1.06f, ease);
+                    zRt.localScale = new Vector3(sc, sc, 1f);
+                    if (_levelUpBgDimImage != null)
+                        _levelUpBgDimImage.color = new Color(0f, 0f, 0f, Mathf.Lerp(0f, 0.74f, u));
+                    yield return null;
+                }
+
+                // Hold briefly at center while xpbar_effect_white flashes bright white -> reveals Trophy!
+                float holdDur = 0.42f;
+                float ht = 0f;
+                while (ht < holdDur)
+                {
+                    ht += Time.deltaTime;
+                    float hu = Mathf.Clamp01(ht / holdDur);
+                    float bounce = 1.06f - 0.06f * hu;
+                    zRt.localScale = new Vector3(bounce, bounce, 1f);
+                    if (_levelUpXpZoomWhiteImage != null)
+                        _levelUpXpZoomWhiteImage.color = new Color(1f, 1f, 1f, Mathf.Clamp01(hu * 1.4f));
+                    if (_levelUpWhiteFlashImage != null && hu > 0.62f)
+                    {
+                        _levelUpWhiteFlashImage.enabled = true;
+                        float fu = (hu - 0.62f) / 0.38f;
+                        _levelUpWhiteFlashImage.color = new Color(1f, 1f, 1f, fu * 0.85f);
+                    }
+                    yield return null;
+                }
+
+                _levelUpXpZoomImage.enabled = false;
+                if (_levelUpXpZoomWhiteImage != null) _levelUpXpZoomWhiteImage.enabled = false;
+            }
+
+            // PHASE B: PopCap DrawTrophy + 24 Radial Stars + Fireworks + Falling Confetti!
+            if (_levelUpTrophyGroup != null) _levelUpTrophyGroup.alpha = 1f;
+            if (_levelUpBgDimImage != null) _levelUpBgDimImage.color = new Color(0f, 0f, 0f, 0.75f);
+            if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+
+            // Launch authentic PopCap 24-star 360-degree radial ring (`Sliced/levelup_star_0..12`), fireworks & falling confetti!
+            StartCoroutine(SpawnLevelUpRadialStarsCoroutine());
+            StartCoroutine(SpawnLevelUpFireworkBurstCoroutine(new Vector2(-210f, 155f), 0.10f));
+            StartCoroutine(SpawnLevelUpFireworkBurstCoroutine(new Vector2(215f, 145f), 0.42f));
+            StartCoroutine(SpawnLevelUpFireworkBurstCoroutine(new Vector2(0f, 205f), 0.82f));
+            StartCoroutine(SpawnLevelUpConfettiCoroutine(28));
+
+            // Fade white transition flash away cleanly over 0.30s
+            if (_levelUpWhiteFlashImage != null)
+            {
+                float ft = 0f, fDur = 0.28f;
+                while (ft < fDur)
+                {
+                    ft += Time.deltaTime;
+                    _levelUpWhiteFlashImage.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.85f, 0f, Mathf.Clamp01(ft / fDur)));
+                    yield return null;
+                }
+                _levelUpWhiteFlashImage.enabled = false;
+            }
+
+            // Show tap prompt after 0.65s; wait for player tap OR auto-continue at 2.65s!
+            float waitT = 0f;
+            float autoDur = 2.65f;
+            while (waitT < autoDur && !_levelUpDismissed)
+            {
+                waitT += Time.deltaTime;
+                if (waitT >= 0.60f && !_levelUpCanDismiss)
+                {
+                    _levelUpCanDismiss = true;
+                    if (_levelUpTapPromptText != null) _levelUpTapPromptText.enabled = true;
+                }
+                yield return null;
+            }
+
+            // PHASE C: PopCap mAwardIsMoving — Detach Stat Award Icon & fly it straight into Lex with blue sparkle trail!
+            Vector3 iconStartWorld = _levelUpStatIconImage != null ? _levelUpStatIconImage.rectTransform.position : Vector3.zero;
+            if (_levelUpStatIconImage != null) _levelUpStatIconImage.enabled = false;
+            var flyRoutine = StartCoroutine(FlyLevelUpAwardIconToLexCoroutine(statIconPath, iconStartWorld));
+
+            // Smoothly fade trophy & dim overlay while the award icon flies to Lex!
+            float outT = 0f, outDur = 0.32f;
+            while (outT < outDur)
+            {
+                outT += Time.deltaTime;
+                float u = Mathf.Clamp01(outT / outDur);
+                if (_levelUpTrophyGroup != null) _levelUpTrophyGroup.alpha = 1f - u;
+                if (_levelUpBgDimImage != null) _levelUpBgDimImage.color = new Color(0f, 0f, 0f, Mathf.Lerp(0.75f, 0f, u));
+                yield return null;
+            }
+
+            ClearLevelUpDynamicParticles();
+            _levelUpOverlay.SetActive(false);
+            yield return flyRoutine;
+
+            // Update Lex's hearts & stats immediately as the award icon bursts into Lex!
+            UpdateHeartRow(_lexHearts, _lex.CurrentHealth, _lex.MaxHealth);
+            if (_lexAnim != null) _lexAnim.PlayLoop(GetLexIdleClip(), 8f);
+
+            // PopCap Lex.luc:LevelUpComplete — reset top-left XP bar 100% -> 0% and smoothly fill any overflow XP!
+            if (_xpBarFillImage != null)
+            {
+                _xpBarFillImage.fillAmount = 0f;
+                if (overflowFrac > 0.005f)
+                {
+                    if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = true;
+                    float ovT = 0f, ovDur = 0.45f;
+                    while (ovT < ovDur)
+                    {
+                        ovT += Time.deltaTime;
+                        float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ovT / ovDur));
+                        _xpBarFillImage.fillAmount = Mathf.Lerp(0f, overflowFrac, u);
+                        if (_xpBarGlowImage != null)
+                            _xpBarGlowImage.color = new Color(0.75f, 1f, 1f, Mathf.Sin(u * Mathf.PI) * 0.90f);
+                        yield return null;
+                    }
+                    _xpBarFillImage.fillAmount = overflowFrac;
+                    if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+                }
+            }
+        }
+
+        private void ClearLevelUpDynamicParticles()
+        {
+            if (_levelUpParticlesRoot == null) return;
+            for (int i = _levelUpParticlesRoot.childCount - 1; i >= 0; i--)
+                Destroy(_levelUpParticlesRoot.GetChild(i).gameObject);
+        }
+
+        private IEnumerator SpawnLevelUpRadialStarsCoroutine()
+        {
+            if (_levelUpParticlesRoot == null) yield break;
+            const int numStars = 24;
+            for (int i = 0; i < numStars; i++)
+            {
+                float angleDeg = i * (360f / numStars);
+                StartCoroutine(AnimateSingleLevelUpStarCoroutine(angleDeg));
+            }
+            yield break;
+        }
+
+        private IEnumerator AnimateSingleLevelUpStarCoroutine(float angleDeg)
+        {
+            if (_levelUpParticlesRoot == null) yield break;
+            var sp0 = _db.GetSprite("Sliced/levelup_star_0") ?? _db.GetSprite("Root/star_yellow");
+            if (sp0 == null) yield break;
+
+            var go = CreatePanel("LUStar", _levelUpParticlesRoot, Color.white, sp0);
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(46f, 46f);
+            rt.anchoredPosition = new Vector2(0f, 10f);
+
+            float rad = angleDeg * Mathf.Deg2Rad;
+            Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+            float speed = 310f;
+            float dur = 1.05f;
+            float t = 0f;
+            while (t < dur && go != null)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float dist = speed * t * (1f - 0.25f * u);
+                rt.anchoredPosition = new Vector2(0f, 10f) + dir * dist;
+                rt.Rotate(0f, 0f, 180f * Time.deltaTime);
+                int cel = Mathf.Clamp(Mathf.FloorToInt(u * 13f), 0, 12);
+                var sp = _db.GetSprite($"Sliced/levelup_star_{cel}");
+                if (sp != null) img.sprite = sp;
+                img.color = new Color(1f, 0.96f, 0.65f, u < 0.7f ? 1f : Mathf.Lerp(1f, 0f, (u - 0.7f) / 0.3f));
+                yield return null;
+            }
+            if (go != null) Destroy(go);
+        }
+
+        private IEnumerator SpawnLevelUpFireworkBurstCoroutine(Vector2 originLocal, float delay)
+        {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            if (_levelUpParticlesRoot == null || _levelUpOverlay == null || !_levelUpOverlay.activeSelf) yield break;
+
+            _audio.PlaySfx("firework2", 0.80f);
+            Color[] palette =
+            {
+                new Color(1f, 0.92f, 0.28f),
+                new Color(0.35f, 0.95f, 1f),
+                new Color(1f, 0.42f, 0.82f),
+                new Color(0.45f, 1f, 0.45f),
+                new Color(1f, 0.62f, 0.22f)
+            };
+            Color tint = palette[Random.Range(0, palette.Length)];
+            var sp = _db.GetSprite("LevelUp/LevelUp_SparkleSmall") ?? _db.GetSprite("Sliced/sparkle_blue_0");
+            if (sp == null) yield break;
+
+            const int rays = 14;
+            for (int i = 0; i < rays; i++)
+                StartCoroutine(AnimateFireworkSparkCoroutine(originLocal, i * (360f / rays) + Random.Range(-8f, 8f), sp, tint));
+        }
+
+        private IEnumerator AnimateFireworkSparkCoroutine(Vector2 origin, float angleDeg, Sprite sp, Color tint)
+        {
+            if (_levelUpParticlesRoot == null) yield break;
+            var go = CreatePanel("LUFireworkSpark", _levelUpParticlesRoot, tint, sp);
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(20f, 20f);
+            rt.anchoredPosition = origin;
+
+            float rad = angleDeg * Mathf.Deg2Rad;
+            float spd = Random.Range(110f, 195f);
+            Vector2 vel = new Vector2(Mathf.Cos(rad) * spd, Mathf.Sin(rad) * spd);
+            float dur = Random.Range(0.55f, 0.85f);
+            float t = 0f;
+            while (t < dur && go != null)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                rt.anchoredPosition = origin + vel * (t * (1f - 0.35f * u)) + new Vector2(0f, -95f * t * t);
+                float sc = Mathf.Lerp(1.25f, 0.30f, u);
+                rt.localScale = new Vector3(sc, sc, 1f);
+                img.color = new Color(tint.r, tint.g, tint.b, 1f - u * u);
+                yield return null;
+            }
+            if (go != null) Destroy(go);
+        }
+
+        private IEnumerator SpawnLevelUpConfettiCoroutine(int count)
+        {
+            if (_levelUpParticlesRoot == null) yield break;
+            Color[] colors =
+            {
+                new Color(1f, 0.88f, 0.22f),
+                new Color(0.32f, 0.92f, 1f),
+                new Color(1f, 0.38f, 0.48f),
+                new Color(0.45f, 1f, 0.45f),
+                new Color(0.95f, 0.52f, 1f)
+            };
+            var sp = _db.GetSprite("LevelUp/LevelUp_SparkleSmall");
+            if (sp == null) yield break;
+
+            for (int i = 0; i < count; i++)
+                StartCoroutine(AnimateSingleConfettiCoroutine(sp, colors[i % colors.Length], Random.Range(0f, 0.9f)));
+            yield break;
+        }
+
+        private IEnumerator AnimateSingleConfettiCoroutine(Sprite sp, Color tint, float delay)
+        {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            if (_levelUpParticlesRoot == null || _levelUpOverlay == null || !_levelUpOverlay.activeSelf) yield break;
+
+            var go = CreatePanel("LUConfetti", _levelUpParticlesRoot, tint, sp);
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            float sz = Random.Range(14f, 22f);
+            rt.sizeDelta = new Vector2(sz, sz);
+
+            float startX = Random.Range(-360f, 360f);
+            float fallSpeed = Random.Range(140f, 240f);
+            float swayFreq = Random.Range(2.5f, 5.5f);
+            float swayAmp = Random.Range(14f, 32f);
+            float dur = Random.Range(1.6f, 2.5f);
+            float t = 0f;
+            while (t < dur && go != null)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float x = startX + Mathf.Sin(t * swayFreq) * swayAmp;
+                float y = 310f - fallSpeed * t;
+                rt.anchoredPosition = new Vector2(x, y);
+                rt.Rotate(0f, 0f, 260f * Time.deltaTime);
+                img.color = new Color(tint.r, tint.g, tint.b, u < 0.75f ? 0.95f : Mathf.Lerp(0.95f, 0f, (u - 0.75f) / 0.25f));
+                yield return null;
+            }
+            if (go != null) Destroy(go);
+        }
+
+        private IEnumerator FlyLevelUpAwardIconToLexCoroutine(string iconSpritePath, Vector3 startWorld)
+        {
+            var sp = _db.GetSprite(iconSpritePath);
+            Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
+            if (sp == null || stageTr == null) yield break;
+
+            Vector3 lexWorld = _lexSpriteImage != null ? _lexSpriteImage.rectTransform.position : Vector3.zero;
+            Vector2 startLocal = (Vector2)stageTr.InverseTransformPoint(startWorld);
+            Vector2 endLocal = (Vector2)stageTr.InverseTransformPoint(lexWorld) + new Vector2(0f, 18f);
+
+            var go = CreatePanel("FlyingLevelAwardIcon", stageTr, Color.white, sp);
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(50f, 44f);
+            rt.anchoredPosition = startLocal;
+
+            float dur = 0.56f;
+            float t = 0f;
+            int trailTick = 0;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float ease = u * u * (3f - 2f * u);
+                Vector2 pos = Vector2.Lerp(startLocal, endLocal, ease);
+                pos.y += Mathf.Sin(u * Mathf.PI) * 52f;
+                rt.anchoredPosition = pos;
+                float sc = Mathf.Lerp(1.25f, 0.90f, u);
+                rt.localScale = new Vector3(sc, sc, 1f);
+                int desiredTick = Mathf.FloorToInt(u * 10f);
+                if (desiredTick > trailTick)
+                {
+                    trailTick = desiredTick;
+                    StartCoroutine(SpawnSparkleBurst(rt.position, 2, "blue"));
+                }
+                yield return null;
+            }
+            Destroy(go);
+
+            _audio.PlaySfx("heal2", 0.95f);
+            _audio.PlaySfx("chaching", 0.85f);
+            StartCoroutine(SpawnSparkleBurst(lexWorld, 12, "blue"));
+            StartCoroutine(PlayFloatingDamage(lexWorld + new Vector3(0f, 44f, 0f), $"LEVEL {_lex.Level}!", new Color(1f, 0.95f, 0.30f)));
         }
 
         private IEnumerator AnimateLexEndChapterWalkCoroutine()
@@ -2972,8 +3838,8 @@ namespace BookwormAdventures.Unity
                     le.preferredWidth = tileSize;
                     le.preferredHeight = tileSize;
                     tGo.GetComponent<Image>().raycastTarget = false;
-                    var chTxt = CreateText("C", tGo.transform, maxLetters >= 8 ? 13 : 15, TextAnchor.MiddleCenter, new Color(0.14f, 0.06f, 0.02f));
-                    chTxt.fontStyle = FontStyle.Bold;
+                    var chTxt = CreateText("C", tGo.transform, maxLetters >= 8 ? 13 : 15, TextAnchor.MiddleCenter, Color.white);
+                    ApplyPopCapFont(chTxt, _miniTileFont, tileSize / 32f);
                     chTxt.text = word[i].ToString();
                     chTxt.raycastTarget = false;
                     StretchFull(chTxt.rectTransform);
@@ -3082,6 +3948,7 @@ namespace BookwormAdventures.Unity
         private void OnPotionClicked(PotionType type)
         {
             if (_isBusyAnimating || _pauseDialogOverlay.activeSelf) return;
+            float hpBefore = _lex.CurrentHealth;
             var outcome = _battle.UsePotion(type);
             if (!outcome.PlayerActionSucceeded)
             {
@@ -3092,39 +3959,91 @@ namespace BookwormAdventures.Unity
 
             SetCombatLog(outcome.Message);
             RefreshBattleUI();
-            StartCoroutine(PlayPotionPowerUpVfx(type));
+            if (type == PotionType.Health)
+                UpdateHeartRow(_lexHearts, hpBefore, _lex.MaxHealth);
+            StartCoroutine(PlayPotionPowerUpVfx(type, hpBefore));
         }
 
-        private IEnumerator PlayPotionPowerUpVfx(PotionType type)
+        private IEnumerator PlayPotionPowerUpVfx(PotionType type, float hpBefore = -1f)
         {
             if (type == PotionType.Health)
             {
                 _audio.PlaySfx("HealPotionUsed_02", 1.0f);
                 _audio.PlaySfx("heal2", 0.8f);
                 if (_lexAnim != null) _lexAnim.PlayOnce(_lexAnim.HasClip("eat") ? "eat" : "victory", fps: 14f, returnToIdle: true);
+                StartCoroutine(PlayOverlayPamSheetCoroutine(_lexPotionFxImage, "fx_potion_heal", 16, 18f));
                 StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 10, "blue"));
                 StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, "+2 HP!", new Color(0.35f, 1f, 0.45f)));
-                _lexSpriteImage.color = new Color(0.65f, 1f, 0.65f, 1f);
-                yield return new WaitForSeconds(0.45f);
-                _lexSpriteImage.color = Color.white;
+
+                // Authentic PopCap HealthBar.luc gradual +0.25 heart fill + official heart_blink flash!
+                if (hpBefore >= 0f && _lex.CurrentHealth > hpBefore)
+                {
+                    _isAnimatingHealHearts = true;
+                    float cur = hpBefore;
+                    while (cur < _lex.CurrentHealth - 0.001f)
+                    {
+                        cur = Mathf.Min(_lex.CurrentHealth, cur + 0.25f);
+                        UpdateHeartRow(_lexHearts, cur, _lex.MaxHealth);
+                        yield return new WaitForSeconds(0.065f);
+                    }
+                    _isAnimatingHealHearts = false;
+                    _lexHeartBlinkTimer = 0.45f;
+                    UpdateHeartRow(_lexHearts, _lex.CurrentHealth, _lex.MaxHealth);
+                }
+                else
+                {
+                    yield return new WaitForSeconds(0.55f);
+                }
             }
             else if (type == PotionType.Attack)
             {
                 _audio.PlaySfx("PowerUpPotion_02", 1.0f);
                 _audio.PlaySfx("powerup3", 0.85f);
                 ShowStatusBanner(AilmentType.PowerUp);
+                StartCoroutine(PlayOverlayPamSheetCoroutine(_lexPotionFxImage, "fx_potion_powerup", 16, 18f));
                 StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 10, "red"));
-                StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, "POWER UP x2!", new Color(1f, 0.85f, 0.20f)));
-                if (_lexAnim != null) _lexAnim.PlayOnce("attack", fps: 14f, returnToIdle: true);
-                yield return new WaitForSeconds(0.40f);
+                StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, "POWER UP x2!", new Color(0.45f, 1f, 0.45f)));
+                if (_lexAnim != null) _lexAnim.PlayOnce("victory", fps: 14f, returnToIdle: true);
+                yield return new WaitForSeconds(0.65f);
             }
             else if (type == PotionType.Purify)
             {
                 _audio.PlaySfx("purify2", 1.0f);
+                StartCoroutine(PlayOverlayPamSheetCoroutine(_lexPotionFxImage, "fx_potion_purify", 16, 18f));
+                StartCoroutine(PlayOverlayPamSheetCoroutine(_boardPurifyFxImage, "fx_purify", 14, 16f));
                 StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 12, "blue"));
                 StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, "PURIFIED!", new Color(0.45f, 0.92f, 1f)));
-                yield return StartCoroutine(PlayElementalFlash(new Color(0.35f, 0.88f, 1f, 0.48f)));
+                yield return StartCoroutine(PlayElementalFlash(new Color(0.35f, 0.88f, 1f, 0.36f)));
             }
+        }
+
+        private IEnumerator PlayOverlayPamSheetCoroutine(Image targetImg, string sheetName, int frameCount, float fps)
+        {
+            if (targetImg == null) yield break;
+            var frames = _db.GetSlicedSheetFrames(sheetName, frameCount);
+            if (frames == null || frames.Length == 0) yield break;
+            targetImg.enabled = true;
+            targetImg.color = Color.white;
+            targetImg.transform.SetAsLastSibling();
+            float step = 1f / Mathf.Max(1f, fps);
+            for (int i = 0; i < frames.Length; i++)
+            {
+                targetImg.sprite = frames[i];
+                yield return new WaitForSeconds(step);
+            }
+            targetImg.enabled = false;
+        }
+
+        private void ApplyPopCapFont(Text txt, Font popcapFont, float scale = 1f)
+        {
+            if (txt == null || popcapFont == null) return;
+            txt.font = popcapFont;
+            // Unity Custom Bitmap Fonts do not support FontStyle.Bold/Italic (avoids warnings & preserves exact PopCap glyphs!)
+            txt.fontStyle = FontStyle.Normal;
+            txt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
+            if (Mathf.Abs(scale - 1f) > 0.01f)
+                txt.rectTransform.localScale = new Vector3(scale, scale, 1f);
         }
 
         private void OnHintClicked()
@@ -4183,13 +5102,13 @@ namespace BookwormAdventures.Unity
             _arenaBgImage2.raycastTarget = false;
             SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
 
-            // Golden Power-Up x2 Aura behind Lex!
-            var auraGo = CreatePanel("LexPowerAura", arenaContainer.transform, new Color(1f, 0.88f, 0.22f, 0.85f), _db.GetSprite("Sliced/lex_power_aura") ?? _db.GetSprite("Tiles/glow_topaz_"));
+            // Official PopCap fx_powerup.pam effectloop ("Powered Up!" radiant green up-arrow + rising green energy orbs behind Lex!)
+            var auraGo = CreatePanel("LexPowerAura", arenaContainer.transform, Color.white);
             _lexPowerAuraImage = auraGo.GetComponent<Image>();
             _lexPowerAuraImage.preserveAspect = true;
             _lexPowerAuraImage.raycastTarget = false;
             _lexPowerAuraImage.enabled = false;
-            SetRect(_lexPowerAuraImage.rectTransform, new Vector2(0.08f, 0.04f), new Vector2(0.32f, 0.74f));
+            SetRect(_lexPowerAuraImage.rectTransform, new Vector2(0.05f, 0.04f), new Vector2(0.35f, 0.82f));
 
             // Full-Body Animated Lex standing on left arena ground
             var lexGo = CreatePanel("LexSprite", arenaContainer.transform, Color.white, _db.GetLexPose("idle"));
@@ -4204,6 +5123,14 @@ namespace BookwormAdventures.Unity
             _lexAnim = lexGo.AddComponent<PopCapSpriteAnimator>();
             _lexAnim.Initialize(_lexSpriteImage);
             _lexAnim.LoadCharacter("Lex", _db, _db.GetLexPose("idle"));
+
+            // Official PopCap Potion Drink PAM Overlay right over Lex (potion_heal, potion_powerup, potion_purify!)
+            var lexPotFxGo = CreatePanel("LexPotionFx", arenaContainer.transform, Color.white);
+            _lexPotionFxImage = lexPotFxGo.GetComponent<Image>();
+            _lexPotionFxImage.preserveAspect = true;
+            _lexPotionFxImage.raycastTarget = false;
+            _lexPotionFxImage.enabled = false;
+            SetRect(_lexPotionFxImage.rectTransform, new Vector2(0.04f, 0.06f), new Vector2(0.36f, 0.86f));
 
             // Full-Body Animated Enemy standing on right arena ground
             var enemyGo = CreatePanel("EnemySprite", arenaContainer.transform, Color.white);
@@ -4240,6 +5167,14 @@ namespace BookwormAdventures.Unity
             _gravestoneSmokeImage.enabled = false;
             SetRect(_gravestoneSmokeImage.rectTransform, new Vector2(0.73f, 0.05f), new Vector2(0.89f, 0.34f));
 
+            // Authentic PopCap Gravestone.luc "+<N> xp" floating counter directly above the gravestone!
+            _gravestoneXpText = CreateText("GravestoneXpText", arenaContainer.transform, 22, TextAnchor.MiddleCenter, new Color(0.58f, 0.97f, 1f));
+            _gravestoneXpText.fontStyle = FontStyle.Bold;
+            _gravestoneXpText.raycastTarget = false;
+            AddOutline(_gravestoneXpText.gameObject, Color.black);
+            _gravestoneXpText.enabled = false;
+            SetRect(_gravestoneXpText.rectTransform, new Vector2(0.68f, 0.52f), new Vector2(0.94f, 0.72f));
+
             // Authentic PopCap Pure-White Comic Enemy Speech Bubble (matches Image 6 "BY THE FIST OF ARES! A MONSTER!")
             _enemySpeechBubble = CreatePanel("EnemySpeechBubble", arenaContainer.transform, Color.white);
             SetRect(_enemySpeechBubble.GetComponent<RectTransform>(), new Vector2(0.35f, 0.56f), new Vector2(0.65f, 0.80f));
@@ -4251,9 +5186,9 @@ namespace BookwormAdventures.Unity
             SetRect(sbRt, new Vector2(0.96f, 0.34f), new Vector2(1.08f, 0.54f));
             sbRt.localEulerAngles = new Vector3(0f, 0f, 90f);
             _enemySpeechText = CreateText("BubbleText", _enemySpeechBubble.transform, 14, TextAnchor.MiddleCenter, Color.black);
-            _enemySpeechText.fontStyle = FontStyle.Bold;
+            ApplyPopCapFont(_enemySpeechText, _comicFont, 0.92f);
             _enemySpeechText.raycastTarget = false;
-            SetRect(_enemySpeechText.rectTransform, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f));
+            SetRect(_enemySpeechText.rectTransform, new Vector2(0.05f, 0.06f), new Vector2(0.95f, 0.94f));
             _enemySpeechBubble.SetActive(false);
 
             // Real PopCap Status Icon Badges beneath Lex's & Enemy's hearts!
@@ -4262,16 +5197,16 @@ namespace BookwormAdventures.Unity
 
             // Authentic PopCap Pure-White Lex Comic Speech Bubble directly above Lex's glasses (cleanly BELOW Lex's red hearts!)
             _lexSpeechBubble = CreatePanel("LexSpeechBubble", arenaContainer.transform, Color.white);
-            SetRect(_lexSpeechBubble.GetComponent<RectTransform>(), new Vector2(0.06f, 0.59f), new Vector2(0.32f, 0.73f));
+            SetRect(_lexSpeechBubble.GetComponent<RectTransform>(), new Vector2(0.08f, 0.60f), new Vector2(0.30f, 0.74f));
             _lexSpeechBubble.GetComponent<Image>().raycastTarget = false;
             AddOutline(_lexSpeechBubble, Color.black);
             var lbArrow = CreatePanel("LexBubbleArrow", _lexSpeechBubble.transform, Color.white, _db.GetSprite("Characters/wordbubble_downarrow"));
             lbArrow.GetComponent<Image>().raycastTarget = false;
             SetRect(lbArrow.GetComponent<RectTransform>(), new Vector2(0.45f, -0.24f), new Vector2(0.55f, 0.03f));
             _lexSpeechText = CreateText("LexBubbleText", _lexSpeechBubble.transform, 13, TextAnchor.MiddleCenter, Color.black);
-            _lexSpeechText.fontStyle = FontStyle.Bold;
+            ApplyPopCapFont(_lexSpeechText, _comicFont, 0.92f);
             _lexSpeechText.raycastTarget = false;
-            SetRect(_lexSpeechText.rectTransform, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f));
+            SetRect(_lexSpeechText.rectTransform, new Vector2(0.05f, 0.06f), new Vector2(0.95f, 0.94f));
             _lexSpeechBubble.SetActive(false);
 
             // Real PopCap Lex Stats Inspection Box (`Board/statsbox.png`)
@@ -4384,10 +5319,11 @@ namespace BookwormAdventures.Unity
             _topHeaderBgImage = topHeader.GetComponent<Image>();
             SetRect(topHeader.GetComponent<RectTransform>(), new Vector2(0f, 0.913f), new Vector2(1f, 1.000f));
 
-            // Cyan XP Progress Bar nested INSIDE ui_top's dark left bevel slot right next to the "Lex" logo!
+            // Cyan XP Progress Bar nested PIXEL-EXACTLY inside ui_top's dark left bevel slot (Lex.luc: mXPBarX=79, mXPBarY=1, 112x22 on 800x52)!
             var xpEmptyGo = CreatePanel("XPBarEmpty", topHeader.transform, Color.white, _db.GetSprite("Root/XPBar_empty"));
             xpEmptyGo.GetComponent<Image>().raycastTarget = false;
-            SetRect(xpEmptyGo.GetComponent<RectTransform>(), new Vector2(0.125f, 0.46f), new Vector2(0.275f, 0.88f));
+            _xpBarEmptyRect = xpEmptyGo.GetComponent<RectTransform>();
+            SetRect(_xpBarEmptyRect, new Vector2(0.0988f, 0.558f), new Vector2(0.2388f, 0.981f));
 
             var xpFillGo = CreatePanel("XPBarFill", xpEmptyGo.transform, Color.white, _db.GetSprite("Root/XPBar_filled"));
             _xpBarFillImage = xpFillGo.GetComponent<Image>();
@@ -4396,6 +5332,13 @@ namespace BookwormAdventures.Unity
             _xpBarFillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
             _xpBarFillImage.raycastTarget = false;
             SetRect(_xpBarFillImage.rectTransform, Vector2.zero, Vector2.one);
+
+            // Authentic PopCap Gravestone.luc:DrawXPBarPulsing (`Board/xpbar_glow` luminance-keyed alpha!)
+            var xpGlowGo = CreatePanel("XPBarGlow", xpEmptyGo.transform, new Color(0.75f, 1f, 1f, 0f), _db.GetSprite("Sliced/xpbar_glow_alpha"));
+            _xpBarGlowImage = xpGlowGo.GetComponent<Image>();
+            _xpBarGlowImage.raycastTarget = false;
+            _xpBarGlowImage.enabled = false;
+            SetRect(_xpBarGlowImage.rectTransform, new Vector2(0.015f, 0.04f), new Vector2(0.985f, 0.96f));
 
             var xpFlashGo = CreatePanel("XPBarFlash", xpEmptyGo.transform, new Color(0.6f, 1f, 1f, 0f), _db.GetSprite("Root/xpbar_effect"));
             _xpBarFlashImage = xpFlashGo.GetComponent<Image>();
@@ -4428,7 +5371,7 @@ namespace BookwormAdventures.Unity
 
             // Chapter Title inside top center golden ribbon of ui_top.png
             _battleHeaderText = CreateText("BattleHeader", topHeader.transform, 14, TextAnchor.MiddleCenter, new Color(0.14f, 0.06f, 0.01f));
-            _battleHeaderText.fontStyle = FontStyle.Bold;
+            ApplyPopCapFont(_battleHeaderText, _uiBoldFont, 0.90f);
             _battleHeaderText.raycastTarget = false;
             SetRect(_battleHeaderText.rectTransform, new Vector2(0.31f, 0.48f), new Vector2(0.69f, 0.96f));
 
@@ -4495,7 +5438,7 @@ namespace BookwormAdventures.Unity
 
             // Enemy Name centered inside ui_top's right dark bevel box!
             _enemyNameLabelText = CreateText("EnemyName", topHeader.transform, 14, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.80f));
-            _enemyNameLabelText.fontStyle = FontStyle.Bold;
+            ApplyPopCapFont(_enemyNameLabelText, _uiBoldFont, 0.90f);
             _enemyNameLabelText.raycastTarget = false;
             AddOutline(_enemyNameLabelText.gameObject, Color.black);
             SetRect(_enemyNameLabelText.rectTransform, new Vector2(0.775f, 0.46f), new Vector2(0.985f, 0.92f));
@@ -4541,9 +5484,9 @@ namespace BookwormAdventures.Unity
             var altarRow = new GameObject("AltarTilesRow");
             altarRow.transform.SetParent(_battleStage.transform, false);
             _altarTilesRowRect = altarRow.AddComponent<RectTransform>();
-            SetRect(_altarTilesRowRect, new Vector2(0.20f, 0.695f), new Vector2(0.80f, 0.815f));
+            SetRect(_altarTilesRowRect, new Vector2(0.18f, 0.680f), new Vector2(0.82f, 0.825f));
             var ahl = altarRow.AddComponent<HorizontalLayoutGroup>();
-            ahl.spacing = 2;
+            ahl.spacing = 0; // Authentic PopCap flush spelled tiles (0px gap!)
             ahl.childForceExpandWidth = false;
             ahl.childForceExpandHeight = false;
             ahl.childAlignment = TextAnchor.MiddleCenter;
@@ -4553,8 +5496,8 @@ namespace BookwormAdventures.Unity
                 int slotIdx = i;
                 var st = CreatePanel($"AltarTile_{i}", altarRow.transform, Color.white, _db.GetSprite("Sliced/tile_basic_selected"));
                 var le = st.AddComponent<LayoutElement>();
-                le.preferredWidth = 48;
-                le.preferredHeight = 48;
+                le.preferredWidth = 68;
+                le.preferredHeight = 68;
                 _altarSlotLayouts[i] = le;
                 var btn = st.AddComponent<Button>();
                 btn.onClick.AddListener(() => OnAltarTileClicked(slotIdx));
@@ -4563,12 +5506,14 @@ namespace BookwormAdventures.Unity
                 var wpGlowImg = wpGlowGo.GetComponent<Image>();
                 wpGlowImg.raycastTarget = false;
                 wpGlowImg.enabled = false;
-                SetRect(wpGlowGo.GetComponent<RectTransform>(), new Vector2(-0.34f, -0.34f), new Vector2(1.34f, 1.34f));
+                SetRect(wpGlowGo.GetComponent<RectTransform>(), new Vector2(-0.38f, -0.38f), new Vector2(1.38f, 1.38f));
 
-                var txt = CreateText("Char", st.transform, 24, TextAnchor.MiddleCenter, new Color(0.14f, 0.06f, 0.01f));
-                txt.fontStyle = FontStyle.Bold;
+                var txt = CreateText("Char", st.transform, 24, TextAnchor.MiddleCenter, Color.white);
+                ApplyPopCapFont(txt, _tileFont, 0.82f);
+                txt.horizontalOverflow = HorizontalWrapMode.Overflow;
                 txt.raycastTarget = false;
-                StretchFull(txt.rectTransform);
+                // Offset +10% upward to compensate for CooperBlack24 descender space so capital letters sit dead-center!
+                SetRect(txt.rectTransform, new Vector2(0f, 0.10f), new Vector2(1f, 1.10f));
 
                 _altarSlotBtns[i] = btn;
                 _altarSlotImgs[i] = st.GetComponent<Image>();
@@ -4592,13 +5537,21 @@ namespace BookwormAdventures.Unity
             var boardBg = CreatePanel("BoardBottom", _battleStage.transform, Color.white, _db.GetSprite("Board/ui_bottom2"));
             SetRect(boardBg.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0.485f));
 
-            // TOP-LEFT SHELF: THE 3 POTION BOTTLES ON THE 3 SILVER PEDESTALS (measured centers x=0.085, 0.178, 0.274!)
-            _hpPotionCountText = CreatePotionPedestalButton(boardBg.transform, 0, PotionType.Health, "Sliced/potion_health",
-                new Vector2(0.038f, 0.775f), new Vector2(0.132f, 1.020f), new Color(0.78f, 0.10f, 0.10f), out _healthPotionRect);
-            _atkPotionCountText = CreatePotionPedestalButton(boardBg.transform, 1, PotionType.Attack, "Sliced/potion_attack",
-                new Vector2(0.131f, 0.775f), new Vector2(0.225f, 1.020f), new Color(0.14f, 0.56f, 0.16f), out _);
-            _purPotionCountText = CreatePotionPedestalButton(boardBg.transform, 2, PotionType.Purify, "Sliced/potion_purify",
-                new Vector2(0.227f, 0.775f), new Vector2(0.321f, 1.020f), new Color(0.14f, 0.36f, 0.76f), out _);
+            // TOP-LEFT SHELF: OFFICIAL POPCAP SILHOUETTE POTION BOTTLES WITH BUILT-IN ROUND COLORED COUNT BUBBLES!
+            _hpPotionCountText = CreatePotionPedestalButton(boardBg.transform, 0, PotionType.Health, "Sliced/item_health_1",
+                new Vector2(0.044f, 0.772f), new Vector2(0.140f, 1.022f), new Color(0.78f, 0.10f, 0.10f), out _healthPotionRect);
+            _atkPotionCountText = CreatePotionPedestalButton(boardBg.transform, 1, PotionType.Attack, "Sliced/item_attack_1",
+                new Vector2(0.140f, 0.772f), new Vector2(0.242f, 1.024f), new Color(0.14f, 0.56f, 0.16f), out _);
+            _purPotionCountText = CreatePotionPedestalButton(boardBg.transform, 2, PotionType.Purify, "Sliced/item_purify_1",
+                new Vector2(0.238f, 0.772f), new Vector2(0.326f, 1.020f), new Color(0.14f, 0.36f, 0.76f), out _);
+
+            // Official PopCap bouncing golden low-health arrow pointing straight onto the Health Potion bottle!
+            var lowArrGo = CreatePanel("LowHealthPotionArrow", _healthPotionRect, Color.white, _db.GetSprite("Root/hintarrow_down"));
+            lowArrGo.GetComponent<Image>().preserveAspect = true;
+            lowArrGo.GetComponent<Image>().raycastTarget = false;
+            _lowHealthArrowRt = lowArrGo.GetComponent<RectTransform>();
+            SetRect(_lowHealthArrowRt, new Vector2(0.14f, 0.88f), new Vector2(0.80f, 1.56f));
+            lowArrGo.SetActive(false);
 
             // LOWER-LEFT BAY: THE 3 ORNATE GLASS-DOME TREASURE ALCOVES (`Treasures/TreasureBox` + `Treasures/TreasureBulb`!)
             var trBoxSp = _db.GetSprite("Treasures/TreasureBox");
@@ -4635,15 +5588,16 @@ namespace BookwormAdventures.Unity
                 _equippedTreasureIcons[i].enabled = false;
                 SetRect(_equippedTreasureIcons[i].rectTransform, new Vector2(0.20f, 0.56f), new Vector2(0.80f, 0.88f));
 
-                // Golden Treasure Name + subtle "(more info)" underneath
+                // Golden Treasure Name + subtle "(more info)" underneath (official PopCap Humanst521BT11!)
                 var tName = CreateText("TrName", alcoveGo.transform, 10, TextAnchor.MiddleCenter, new Color(1f, 0.90f, 0.62f));
-                tName.fontStyle = FontStyle.Bold;
+                ApplyPopCapFont(tName, _uiBodyFont, 0.88f);
                 tName.raycastTarget = false;
                 AddOutline(tName.gameObject, Color.black);
-                SetRect(tName.rectTransform, new Vector2(0.05f, 0.16f), new Vector2(0.95f, 0.42f));
+                SetRect(tName.rectTransform, new Vector2(0.04f, 0.16f), new Vector2(0.96f, 0.42f));
                 _treasureAlcoveNames[i] = tName;
 
                 var tMore = CreateText("TrMore", alcoveGo.transform, 8, TextAnchor.MiddleCenter, new Color(0.75f, 0.25f, 0.22f));
+                ApplyPopCapFont(tMore, _uiBodyFont, 0.74f);
                 tMore.text = "(more info)";
                 tMore.raycastTarget = false;
                 SetRect(tMore.rectTransform, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.17f));
@@ -4651,26 +5605,37 @@ namespace BookwormAdventures.Unity
                 _treasureAlcoveMore[i] = tMore;
             }
 
-            // CENTER 4x4 WOODEN BOOKCASE TILE GRID (square 54x54 tiles flush inside bookcase!)
+            // CENTER 4x4 WOODEN BOOKCASE TILE GRID — EXACT MEASURED CAVITY OF ui_bottom2.jpg (x=300..500/800, y=2..203/291)!
+            // Each tile anchors flush edge-to-edge (0.25 x 0.25, 0px gap!) so tiles fit the wooden container pixel-perfect at every resolution!
             var gridContainer = new GameObject("TileGrid");
             gridContainer.transform.SetParent(boardBg.transform, false);
-            SetRect(gridContainer.AddComponent<RectTransform>(), new Vector2(0.362f, 0.215f), new Vector2(0.638f, 0.978f));
-            var glg = gridContainer.AddComponent<GridLayoutGroup>();
-            glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            glg.constraintCount = TileGrid.Cols;
-            glg.cellSize = new Vector2(54, 54);
-            glg.spacing = new Vector2(4, 4);
-            glg.childAlignment = TextAnchor.MiddleCenter;
+            SetRect(gridContainer.AddComponent<RectTransform>(), new Vector2(0.375f, 0.302f), new Vector2(0.625f, 0.993f));
 
             for (int r = 0; r < TileGrid.Rows; r++)
+            {
                 for (int c = 0; c < TileGrid.Cols; c++)
-                    _tileViews[r, c] = CreateTileView(gridContainer.transform, r, c);
+                {
+                    var tv = CreateTileView(gridContainer.transform, r, c);
+                    SetRect(tv.GetComponent<RectTransform>(),
+                        new Vector2(c * 0.25f, 1f - (r + 1) * 0.25f),
+                        new Vector2((c + 1) * 0.25f, 1f - r * 0.25f));
+                    _tileViews[r, c] = tv;
+                }
+            }
+
+            // Official PopCap fx_purify.pam board cleanse overlay!
+            var boardPurGo = CreatePanel("BoardPurifyFx", boardBg.transform, Color.white);
+            _boardPurifyFxImage = boardPurGo.GetComponent<Image>();
+            _boardPurifyFxImage.preserveAspect = true;
+            _boardPurifyFxImage.raycastTarget = false;
+            _boardPurifyFxImage.enabled = false;
+            SetRect(_boardPurifyFxImage.rectTransform, new Vector2(0.34f, 0.26f), new Vector2(0.66f, 1.04f));
 
             var lowHpGo = CreatePanel("GridLowHealth", boardBg.transform, Color.white, _db.GetSprite("Board/grid_lowhealth"));
             _gridLowHealthImage = lowHpGo.GetComponent<Image>();
             _gridLowHealthImage.raycastTarget = false;
             _gridLowHealthImage.enabled = false;
-            SetRect(_gridLowHealthImage.rectTransform, new Vector2(0.352f, 0.205f), new Vector2(0.648f, 0.992f));
+            SetRect(_gridLowHealthImage.rectTransform, new Vector2(0.356f, 0.284f), new Vector2(0.644f, 1.006f));
 
             // RIGHT VELVET BAY: Mode A — Full-Height Authentic PopCap "Best words" Parchment Scroll (matches Image 6!)
             _bestWordsScrollRoot = new GameObject("BestWordsScrollRoot");
@@ -4703,7 +5668,7 @@ namespace BookwormAdventures.Unity
                 float yTop = 0.74f - r * 0.135f;
                 SetRect(rowGo.AddComponent<RectTransform>(), new Vector2(0.05f, yTop - 0.125f), new Vector2(0.95f, yTop));
                 var rhl = rowGo.AddComponent<HorizontalLayoutGroup>();
-                rhl.spacing = 2f;
+                rhl.spacing = 0f; // Flush PopCap Best Words mini tiles!
                 rhl.childForceExpandWidth = false;
                 rhl.childForceExpandHeight = false;
                 rhl.childAlignment = TextAnchor.MiddleCenter;
@@ -4731,7 +5696,7 @@ namespace BookwormAdventures.Unity
                 _rightLoreAtkIcons[i] = icGo.GetComponent<Image>();
 
                 var nmTxt = CreateText("AtkNm", rowGo.transform, 12, TextAnchor.MiddleCenter, new Color(0.88f, 0.24f, 0.18f));
-                nmTxt.fontStyle = FontStyle.Bold;
+                ApplyPopCapFont(nmTxt, _uiBoldFont, 0.85f);
                 nmTxt.raycastTarget = false;
                 AddOutline(nmTxt.gameObject, Color.black);
                 SetRect(nmTxt.rectTransform, new Vector2(0.24f, 0.05f), new Vector2(0.96f, 0.95f));
@@ -4740,10 +5705,10 @@ namespace BookwormAdventures.Unity
             }
 
             _rightLoreDescText = CreateText("EnemyLoreDesc", _rightEnemyLorePanel.transform, 11, TextAnchor.UpperLeft, new Color(0.92f, 0.68f, 0.42f));
-            _rightLoreDescText.fontStyle = FontStyle.Bold;
+            ApplyPopCapFont(_rightLoreDescText, _uiBodyFont, 0.80f);
             _rightLoreDescText.raycastTarget = false;
             AddOutline(_rightLoreDescText.gameObject, new Color(0.08f, 0.02f, 0.01f));
-            SetRect(_rightLoreDescText.rectTransform, new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.50f));
+            SetRect(_rightLoreDescText.rectTransform, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.56f));
             _rightEnemyLorePanel.SetActive(false);
 
             // Authentic PopCap Side Velvet Curtains (`treasurecurtain` hangs BELOW the 3 silver potion pedestals; `lorecurtain` covers right bay!)
@@ -4946,23 +5911,35 @@ namespace BookwormAdventures.Unity
             btn.transition = Selectable.Transition.None;
             btn.onClick.AddListener(() => OnPotionClicked(type));
 
+            // Official PopCap potion bottle sprite WITH built-in colored silhouette glow & round count bubble!
             var bottleGo = CreatePanel("Bottle", go.transform, Color.white, _db.GetSprite(spritePath));
             var bottleImg = bottleGo.GetComponent<Image>();
             bottleImg.preserveAspect = true;
             bottleImg.raycastTarget = false;
-            SetRect(bottleImg.rectTransform, new Vector2(0.06f, 0.04f), new Vector2(0.94f, 0.96f));
+            SetRect(bottleImg.rectTransform, new Vector2(0.02f, 0.02f), new Vector2(0.98f, 0.98f));
             _potionBottleImages[index] = bottleImg;
 
-            var badgeGo = CreatePanel("CountBadge", go.transform, badgeColor);
+            // Official PopCap fx_potionhint_*.pam sparkling silhouette ring overlay!
+            var hintFxGo = CreatePanel("PotionHintFx", go.transform, Color.white);
+            var hintFxImg = hintFxGo.GetComponent<Image>();
+            hintFxImg.preserveAspect = true;
+            hintFxImg.raycastTarget = false;
+            hintFxImg.enabled = false;
+            SetRect(hintFxImg.rectTransform, new Vector2(-0.18f, -0.14f), new Vector2(1.12f, 1.18f));
+            _potionHintFxImages[index] = hintFxImg;
+
+            // Transparent count text holder positioned BULLSEYE over PopCap's built-in round colored bubble (no ugly square box!)
+            var badgeGo = CreatePanel("CountBadge", go.transform, new Color(0f, 0f, 0f, 0f));
             badgeGo.GetComponent<Image>().raycastTarget = false;
-            AddOutline(badgeGo, new Color(0.98f, 0.88f, 0.45f, 0.95f));
-            SetRect(badgeGo.GetComponent<RectTransform>(), new Vector2(0.62f, 0.02f), new Vector2(0.98f, 0.36f));
+            float bx0 = index == 2 ? 0.55f : 0.62f;
+            float bx1 = index == 2 ? 0.89f : 0.94f;
+            SetRect(badgeGo.GetComponent<RectTransform>(), new Vector2(bx0, 0.08f), new Vector2(bx1, 0.39f));
             _potionBadgeGos[index] = badgeGo;
 
-            var txt = CreateText("CountTxt", badgeGo.transform, 12, TextAnchor.MiddleCenter, Color.white);
-            txt.fontStyle = FontStyle.Bold;
+            var txt = CreateText("CountTxt", badgeGo.transform, 14, TextAnchor.MiddleCenter, Color.white);
+            ApplyPopCapFont(txt, _uiBoldFont, 0.95f);
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
             txt.raycastTarget = false;
-            AddOutline(txt.gameObject, Color.black);
             StretchFull(txt.rectTransform);
             txt.text = "0";
             return txt;
@@ -5094,42 +6071,133 @@ namespace BookwormAdventures.Unity
 
         private void BuildLevelUpOverlay(Transform root)
         {
-            _levelUpOverlay = CreatePanel("LevelUpOverlay", root, new Color(0f, 0f, 0f, 0.55f));
+            _levelUpOverlay = CreatePanel("LevelUpOverlay", root, new Color(0f, 0f, 0f, 0.75f));
+            _levelUpBgDimImage = _levelUpOverlay.GetComponent<Image>();
             StretchFull(_levelUpOverlay.GetComponent<RectTransform>());
+            var bgBtn = _levelUpOverlay.AddComponent<Button>();
+            bgBtn.transition = Selectable.Transition.None;
+            bgBtn.onClick.AddListener(() => { if (_levelUpCanDismiss) _levelUpDismissed = true; });
 
-            var glow = CreatePanel("TrophyGlow", _levelUpOverlay.transform, Color.white, _db.GetSprite("LevelUp/levelup_trophy_glow"));
-            glow.GetComponent<Image>().preserveAspect = true;
+            // Centered 4:3 (800x600) PopCap LevelupEffect.luc stage so every coordinate matches main.pak pixel-for-pixel!
+            var frame = CreateCentered43Frame(_levelUpOverlay.transform, "LevelUpFrame43");
+            _levelUpFrame43Rect = frame.GetComponent<RectTransform>();
+
+            // Dynamic particle layer (24 radial stars, radial fireworks, falling confetti)
+            var pRoot = new GameObject("LUParticles");
+            pRoot.transform.SetParent(frame.transform, false);
+            _levelUpParticlesRoot = pRoot.AddComponent<RectTransform>();
+            StretchFull(_levelUpParticlesRoot);
+
+            // Trophy showcase CanvasGroup (Watermark -> Rim Glow -> Rising Sparkles -> Trophy -> "Level Up!" -> Golden Banner!)
+            var trophyGroupGo = new GameObject("LUTrophyGroup");
+            trophyGroupGo.transform.SetParent(frame.transform, false);
+            StretchFull(trophyGroupGo.AddComponent<RectTransform>());
+            _levelUpTrophyGroup = trophyGroupGo.AddComponent<CanvasGroup>();
+            _levelUpTrophyGroup.blocksRaycasts = false;
+
+            // 1. Dark embossed Trophy Watermark (`levelup_watermark` 633x358 at x=83..716, y=146..504 -> ay: 0.160..0.757)
+            var wmGo = CreatePanel("LUWatermark", trophyGroupGo.transform, new Color(1f, 1f, 1f, 0.45f), _db.GetSprite("LevelUp/levelup_watermark"));
+            _levelUpWatermarkImage = wmGo.GetComponent<Image>();
+            _levelUpWatermarkImage.preserveAspect = true;
+            _levelUpWatermarkImage.raycastTarget = false;
+            SetRect(_levelUpWatermarkImage.rectTransform, new Vector2(0.104f, 0.160f), new Vector2(0.896f, 0.757f));
+
+            // 2. Radiant horizontal Rim Glow (`levelup_trophy_glow` 331x73 at mTrophyY-45 = y=175..248 -> ay: 0.587..0.708)
+            var glow = CreatePanel("TrophyGlow", trophyGroupGo.transform, Color.white, _db.GetSprite("LevelUp/levelup_trophy_glow"));
+            _levelUpTrophyGlowImage = glow.GetComponent<Image>();
+            _levelUpTrophyGlowImage.preserveAspect = true;
+            _levelUpTrophyGlowImage.raycastTarget = false;
             _levelUpTrophyGlowRect = glow.GetComponent<RectTransform>();
-            SetRect(_levelUpTrophyGlowRect, new Vector2(0.28f, 0.18f), new Vector2(0.72f, 0.88f));
+            SetRect(_levelUpTrophyGlowRect, new Vector2(0.285f, 0.585f), new Vector2(0.715f, 0.715f));
 
-            var spkSp = _db.GetSprite("LevelUp/LevelUp_SparkleSmall");
+            // 3. Rising Trophy Cup Particles (`Sliced/levelup_trophy_particle_0..2` floating gently out of trophy rim!)
             for (int i = 0; i < _levelUpSparkles.Length; i++)
             {
-                var spGo = CreatePanel($"LUSparkle_{i}", _levelUpOverlay.transform, new Color(1f, 0.96f, 0.55f, 1f), spkSp);
+                var tpSp = _db.GetSprite($"Sliced/levelup_trophy_particle_{i % 3}") ?? _db.GetSprite("LevelUp/LevelUp_SparkleSmall");
+                var spGo = CreatePanel($"LUSparkle_{i}", trophyGroupGo.transform, new Color(1f, 0.96f, 0.65f, 0.95f), tpSp);
                 spGo.GetComponent<Image>().preserveAspect = true;
                 spGo.GetComponent<Image>().raycastTarget = false;
                 var rt = spGo.GetComponent<RectTransform>();
-                rt.sizeDelta = new Vector2(28, 28);
+                rt.sizeDelta = new Vector2(22, 22);
                 _levelUpSparkles[i] = rt;
             }
 
-            var trophy = CreatePanel("Trophy", _levelUpOverlay.transform, Color.white, _db.GetSprite("LevelUp/levelup_trophy"));
-            trophy.GetComponent<Image>().preserveAspect = true;
-            SetRect(trophy.GetComponent<RectTransform>(), new Vector2(0.36f, 0.26f), new Vector2(0.64f, 0.78f));
+            // 4. Giant Golden Trophy (`levelup_trophy` 440x262 at x=180..620, y=220..482 -> ay: 0.197..0.633)
+            var trophy = CreatePanel("Trophy", trophyGroupGo.transform, Color.white, _db.GetSprite("LevelUp/levelup_trophy"));
+            _levelUpTrophyImage = trophy.GetComponent<Image>();
+            _levelUpTrophyImage.preserveAspect = true;
+            _levelUpTrophyImage.raycastTarget = false;
+            SetRect(_levelUpTrophyImage.rectTransform, new Vector2(0.225f, 0.197f), new Vector2(0.775f, 0.633f));
 
-            var statIconGo = CreatePanel("LUStatIcon", _levelUpOverlay.transform, Color.white, _db.GetSprite("Sliced/levelup_icon_hp"));
+            // 5. Iconic Curved Comic "Level Up!" Title (`levelup_text` 559x113 at x=120..680, y=250..363 -> ay: 0.415..0.610)
+            var titleGo = CreatePanel("LUTitleText", trophyGroupGo.transform, Color.white, _db.GetSprite("LevelUp/levelup_text"));
+            _levelUpTitleTextImage = titleGo.GetComponent<Image>();
+            _levelUpTitleTextImage.preserveAspect = true;
+            _levelUpTitleTextImage.raycastTarget = false;
+            SetRect(_levelUpTitleTextImage.rectTransform, new Vector2(0.151f, 0.425f), new Vector2(0.849f, 0.615f));
+
+            // 6. Golden Scroll Ribbon Banner (`levelup_banner` 426x123 at x=187..613, y=345..468 -> ay: 0.185..0.415)
+            var banner = CreatePanel("LUBanner", trophyGroupGo.transform, Color.white, _db.GetSprite("LevelUp/levelup_banner"));
+            banner.GetComponent<Image>().preserveAspect = false;
+            banner.GetComponent<Image>().raycastTarget = false;
+            SetRect(banner.GetComponent<RectTransform>(), new Vector2(0.215f, 0.175f), new Vector2(0.785f, 0.415f));
+
+            // Inside Banner Line 1: "Level N: <RankName>" (PopCap mRankText)
+            _levelUpRankText = CreateText("LURank", banner.transform, 19, TextAnchor.MiddleCenter, new Color(0.24f, 0.10f, 0.02f));
+            _levelUpRankText.fontStyle = FontStyle.Bold;
+            _levelUpRankText.raycastTarget = false;
+            SetRect(_levelUpRankText.rectTransform, new Vector2(0.15f, 0.66f), new Vector2(0.85f, 0.88f));
+
+            // Inside Banner Line 2: Stat Award Icon (`levelup_icon_hp/atk/def`) + Stat Bonus Text!
+            var statIconGo = CreatePanel("LUStatIcon", banner.transform, Color.white, _db.GetSprite("Sliced/levelup_icon_hp"));
             _levelUpStatIconImage = statIconGo.GetComponent<Image>();
             _levelUpStatIconImage.preserveAspect = true;
-            SetRect(_levelUpStatIconImage.rectTransform, new Vector2(0.45f, 0.34f), new Vector2(0.55f, 0.49f));
+            _levelUpStatIconImage.raycastTarget = false;
+            SetRect(_levelUpStatIconImage.rectTransform, new Vector2(0.17f, 0.39f), new Vector2(0.28f, 0.66f));
 
-            var banner = CreatePanel("LUBanner", _levelUpOverlay.transform, Color.white, _db.GetSprite("LevelUp/levelup_banner"));
-            banner.GetComponent<Image>().preserveAspect = true;
-            SetRect(banner.GetComponent<RectTransform>(), new Vector2(0.22f, 0.68f), new Vector2(0.78f, 0.90f));
-
-            _levelUpDetailText = CreateText("LUDetail", _levelUpOverlay.transform, 28, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.30f));
+            _levelUpDetailText = CreateText("LUDetail", banner.transform, 17, TextAnchor.MiddleLeft, new Color(0.56f, 0.06f, 0.02f));
             _levelUpDetailText.fontStyle = FontStyle.Bold;
-            AddOutline(_levelUpDetailText.gameObject, Color.black);
-            SetRect(_levelUpDetailText.rectTransform, new Vector2(0.15f, 0.10f), new Vector2(0.85f, 0.26f));
+            _levelUpDetailText.raycastTarget = false;
+            SetRect(_levelUpDetailText.rectTransform, new Vector2(0.29f, 0.39f), new Vector2(0.86f, 0.66f));
+
+            // Inside Banner Line 3: "Next Level: <XP> XP" (PopCap mNextLevelText)
+            _levelUpNextXpText = CreateText("LUNextXP", banner.transform, 15, TextAnchor.MiddleCenter, new Color(0.26f, 0.14f, 0.04f));
+            _levelUpNextXpText.fontStyle = FontStyle.Bold;
+            _levelUpNextXpText.raycastTarget = false;
+            SetRect(_levelUpNextXpText.rectTransform, new Vector2(0.16f, 0.18f), new Vector2(0.84f, 0.39f));
+
+            // Subtle Tap Prompt below trophy
+            _levelUpTapPromptText = CreateText("LUTapPrompt", trophyGroupGo.transform, 16, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.58f, 0.92f));
+            _levelUpTapPromptText.fontStyle = FontStyle.Bold;
+            _levelUpTapPromptText.text = "(Tap anywhere to continue)";
+            _levelUpTapPromptText.raycastTarget = false;
+            AddOutline(_levelUpTapPromptText.gameObject, Color.black);
+            SetRect(_levelUpTapPromptText.rectTransform, new Vector2(0.22f, 0.07f), new Vector2(0.78f, 0.14f));
+
+            // 7. Phase A Zooming "LEVEL UP BAR FULL!" (`Root/xpbar_effect` 419x136 + `xpbar_effect_white` flash overlay!)
+            var zoomGo = CreatePanel("LUXpZoom", frame.transform, Color.white, _db.GetSprite("Root/xpbar_effect"));
+            _levelUpXpZoomImage = zoomGo.GetComponent<Image>();
+            _levelUpXpZoomImage.preserveAspect = true;
+            _levelUpXpZoomImage.raycastTarget = false;
+            var zRt = _levelUpXpZoomImage.rectTransform;
+            zRt.anchorMin = new Vector2(0.5f, 0.5f);
+            zRt.anchorMax = new Vector2(0.5f, 0.5f);
+            zRt.sizeDelta = new Vector2(440f, 144f);
+            _levelUpXpZoomImage.enabled = false;
+
+            var zoomWGo = CreatePanel("LUXpZoomWhite", zoomGo.transform, new Color(1f, 1f, 1f, 0f), _db.GetSprite("Root/xpbar_effect_white"));
+            _levelUpXpZoomWhiteImage = zoomWGo.GetComponent<Image>();
+            _levelUpXpZoomWhiteImage.preserveAspect = true;
+            _levelUpXpZoomWhiteImage.raycastTarget = false;
+            StretchFull(_levelUpXpZoomWhiteImage.rectTransform);
+            _levelUpXpZoomWhiteImage.enabled = false;
+
+            // 8. PopCap mWhiteAmt bright screen flash transition between Bar Full Zoom & Trophy Reveal!
+            var wfGo = CreatePanel("LUWhiteFlash", _levelUpOverlay.transform, new Color(1f, 1f, 1f, 0f));
+            _levelUpWhiteFlashImage = wfGo.GetComponent<Image>();
+            _levelUpWhiteFlashImage.raycastTarget = false;
+            StretchFull(_levelUpWhiteFlashImage.rectTransform);
+            _levelUpWhiteFlashImage.enabled = false;
 
             _levelUpOverlay.SetActive(false);
         }
@@ -5279,7 +6347,8 @@ namespace BookwormAdventures.Unity
             var glowImg = glowGo.GetComponent<Image>();
             glowImg.raycastTarget = false;
             glowImg.enabled = false;
-            SetRect(glowGo.GetComponent<RectTransform>(), new Vector2(-0.18f, -0.22f), new Vector2(1.18f, 1.22f));
+            // PopCap glow_*.gif is 100x100 (2.0x tile size) radiating jewel light softly onto neighboring tiles!
+            SetRect(glowGo.GetComponent<RectTransform>(), new Vector2(-0.46f, -0.46f), new Vector2(1.46f, 1.46f));
 
             var bgGo = CreatePanel("Bg", visGo.transform, Color.white);
             var bg = bgGo.GetComponent<Image>();
@@ -5309,16 +6378,19 @@ namespace BookwormAdventures.Unity
             selGlowImg.enabled = false;
             SetRect(selGlowGo.GetComponent<RectTransform>(), new Vector2(-0.18f, -0.22f), new Vector2(1.18f, 1.22f));
 
-            var letterText = CreateText("Letter", visGo.transform, 30, TextAnchor.MiddleCenter, Color.black);
-            letterText.fontStyle = FontStyle.Bold;
+            var letterText = CreateText("Letter", visGo.transform, 30, TextAnchor.MiddleCenter, Color.white);
+            ApplyPopCapFont(letterText, _tileFont, 1.0f);
+            letterText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            letterText.verticalOverflow = VerticalWrapMode.Overflow;
             letterText.raycastTarget = false;
-            StretchFull(letterText.rectTransform);
+            // Offset +10% upward to compensate for CooperBlack24 descender space so capital letters & Qu sit dead-center!
+            SetRect(letterText.rectTransform, new Vector2(0f, 0.10f), new Vector2(1f, 1.10f));
 
             var pipGo = CreatePanel("Pip", visGo.transform, Color.white);
             var pipImg = pipGo.GetComponent<Image>();
             pipImg.preserveAspect = true;
             pipImg.raycastTarget = false;
-            SetRect(pipGo.GetComponent<RectTransform>(), new Vector2(0.68f, 0.06f), new Vector2(0.93f, 0.30f));
+            SetRect(pipGo.GetComponent<RectTransform>(), new Vector2(0.74f, 0.04f), new Vector2(0.95f, 0.25f));
 
             var tv = go.AddComponent<TileView>();
             tv.VisualRoot = visRt;
@@ -5391,12 +6463,8 @@ namespace BookwormAdventures.Unity
 
         private void RefreshXpBar()
         {
-            if (_xpBarFillImage == null || _db.Constants.xpLevels == null || _db.Constants.xpLevels.Length == 0) return;
-            int lvIdx = Mathf.Clamp(_lex.Level - 1, 0, _db.Constants.xpLevels.Length - 1);
-            int prevReq = lvIdx > 0 ? _db.Constants.xpLevels[lvIdx - 1] : 0;
-            int nextReq = _db.Constants.xpLevels[lvIdx];
-            float frac = Mathf.Clamp01((_lex.XP - prevReq) / (float)Mathf.Max(1, nextReq - prevReq));
-            _xpBarFillImage.fillAmount = Mathf.Max(0.06f, frac);
+            if (_isAnimatingXpBar || _xpBarFillImage == null || _db.Constants.xpLevels == null || _db.Constants.xpLevels.Length == 0) return;
+            _xpBarFillImage.fillAmount = ComputeXpBarFraction(_lex.XP, _lex.Level);
         }
 
         // ==================== UI REFRESH ====================
@@ -5660,9 +6728,7 @@ namespace BookwormAdventures.Unity
             _lexHpLabelText.text = $"Lv.{_lex.Level}  HP: {_lex.CurrentHealth:0.##}/{_lex.MaxHealth:0.##}  XP: {_lex.XP}";
             RefreshXpBar();
             RefreshStatusIcons(_lex.StatusEffects, false, _lexStatusIcons, _lexStatusCounts);
-            _lexStatusText.text = _lex.StatusEffects.Count > 0
-                ? string.Join(" ", _lex.StatusEffects.ConvertAll(s => $"[{s.Type} {s.TurnsRemaining}t]"))
-                : "";
+            _lexStatusText.text = "";
 
             if (_battle.CurrentEnemy != null)
             {
@@ -5675,18 +6741,17 @@ namespace BookwormAdventures.Unity
                     _enemySpriteImage.sprite = _db.GetEnemySprite(e.Data);
                 _bossBannerImage.gameObject.SetActive(e.Data.isBoss);
                 RefreshStatusIcons(e.StatusEffects, e.IsArmored, _enemyStatusIcons, _enemyStatusCounts);
-                _enemyStatusText.text = e.StatusEffects.Count > 0
-                    ? string.Join(" ", e.StatusEffects.ConvertAll(s => $"[{s.Type} {s.TurnsRemaining}t]"))
-                    : (e.IsArmored ? "[ARMORED]" : "");
+                _enemyStatusText.text = "";
                 if (_showEnemyLoreInRightBay) RefreshRightBayEnemyLore();
             }
 
-            // Refresh Floating Arena Word Tiles (auto-scales smoothly for 4-letter PLAY up to 11-letter DETESTATION!)
+            // Refresh Floating Arena Word Tiles (official PopCap CooperBlack24 + flush 0px spacing, auto-scaling smoothly up to 11 letters!)
             var sel = _battle.Grid.SelectedTiles;
             if (sel.Count > 0 && _enemySpeechBubble != null && _enemySpeechBubble.activeSelf)
                 _enemySpeechBubble.SetActive(false);
-            float floatingTileSize = sel.Count >= 10 ? 38f : (sel.Count >= 8 ? 43f : 48f);
-            int floatingFontSize = sel.Count >= 10 ? 20 : (sel.Count >= 8 ? 22 : 25);
+            float floatingTileSize = sel.Count >= 10 ? 52f : (sel.Count >= 8 ? 60f : 68f);
+            float tileTextScale = floatingTileSize / 88f;
+            bool usesPopCapAltarFont = _tileFont != null && _tileFont.name.StartsWith("CooperBlack");
             for (int i = 0; i < MaxAltarTiles; i++)
             {
                 if (i < sel.Count)
@@ -5699,9 +6764,9 @@ namespace BookwormAdventures.Unity
                     }
                     _altarSlotImgs[i].sprite = _db.GetSprite(TileView.GetTileSpritePath(sel[i].Gem, true));
                     _altarSlotImgs[i].color = Color.white;
-                    _altarSlotTexts[i].text = sel[i].DisplayText;
-                    _altarSlotTexts[i].fontSize = floatingFontSize;
-                    _altarSlotTexts[i].color = sel[i].Gem != GemType.None ? Color.white : new Color(0.14f, 0.06f, 0.01f);
+                    _altarSlotTexts[i].text = usesPopCapAltarFont ? sel[i].Letter.ToString() : sel[i].DisplayText;
+                    _altarSlotTexts[i].rectTransform.localScale = new Vector3(tileTextScale, tileTextScale, 1f);
+                    _altarSlotTexts[i].color = usesPopCapAltarFont ? Color.white : Color.black;
                 }
                 else
                 {
@@ -5753,13 +6818,13 @@ namespace BookwormAdventures.Unity
                 _wordPowerSubText.text = $"{preview.WordPowerLabel}  •  {preview.FinalDamage:0.##} DMG";
                 _wordPowerSubText.color = new Color(0.75f, 1f, 0.72f);
                 _attackBtnImage.sprite = _db.GetSprite("Sliced/btn_attack_normal");
-                // Pop Lex's authentic white Word-Power speech bubble ("ASTONISHING!", "AWESOME!", etc.!) above Lex's head!
-                if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && preview.Word.Length >= 5 && _tutorialStage == 0)
+                // Pop Lex's authentic white comic Word-Power speech bubble ("GOOD!", "WOW!", "ASTONISHING!", etc.) above Lex's head!
+                if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && preview.Word.Length >= 3 && _tutorialStage == 0)
                 {
                     _lexSpeechText.text = preview.WordPowerLabel;
                     _lexSpeechBubble.SetActive(true);
                 }
-                else if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && (preview.Word.Length < 5 || _tutorialStage != 0))
+                else if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && (preview.Word.Length < 3 || _tutorialStage != 0))
                 {
                     _lexSpeechBubble.SetActive(false);
                 }

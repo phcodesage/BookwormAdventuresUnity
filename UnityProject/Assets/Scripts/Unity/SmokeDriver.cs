@@ -154,7 +154,189 @@ public class SmokeDriver : MonoBehaviour
         if (mode == "map_lock") return Flat(MapLockScript());
         if (mode == "missing6") return Flat(Missing6Script());
         if (mode == "attacks") return Flat(AttacksScript());
+        if (mode == "xp_levelup") return Flat(XpLevelUpScript());
+        if (mode == "style_fx") return Flat(StyleFxScript());
         return Flat(Script());
+    }
+
+    private IEnumerator StyleFxScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var completed = (HashSet<string>)Get("_completedChapters");
+        completed.Add("0-0");
+
+        var lex = (LexState)Get("_lex");
+        var db = (GameDatabase)Get("_db");
+        var battle = (BattleEngine)Get("_battle");
+        var enemyAnim = (PopCapSpriteAnimator)Get("_enemyAnim");
+
+        lex.Level = 6;
+        lex.XP = 310;
+        lex.MaxHealth = 5f;
+        lex.CurrentHealth = 5f;
+        lex.HealthPotions = 8;
+        lex.AttackPotions = 3;
+        lex.PurifyPotions = 1;
+        lex.EquippedTreasures.Clear();
+        string[] trIds = { "treasure_1-3", "treasure_1-4", "treasure_1-5" };
+        foreach (var tid in trIds)
+        {
+            var tr = Array.Find(db.Treasures.treasures, t => t.id == tid);
+            if (tr != null) lex.EquippedTreasures.Add(tr);
+        }
+
+        Call("StartChapterBattle", 0, 5); // Book 1 Chapter 6: Labyrinth of Crete!
+        yield return Sleep(0.45f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("style setup", 8f);
+
+        var harpy = Array.Find(db.Creatures.creatures, c => c.id == "Harpy");
+        if (harpy != null)
+        {
+            battle.StartEncounter(harpy);
+            enemyAnim.LoadCharacter(harpy.id, db, db.GetEnemySprite(harpy), forceResetIdle: true);
+        }
+
+        // Exact tiles showcasing Emerald, Amethyst, Sapphire, Ruby gems + Qu ligature + spelled word with GOOD! comic bubble!
+        battle.Grid.SetExactLetters("FEEEJLAOSIAWRAJQ");
+        battle.Grid.GetTile(1, 0).Gem = GemType.Emerald;
+        battle.Grid.GetTile(3, 0).Gem = GemType.Amethyst;
+        battle.Grid.GetTile(3, 2).Gem = GemType.Sapphire;
+        battle.Grid.GetTile(0, 2).Gem = GemType.Ruby;
+        Call("RefreshBattleUI");
+
+        // Spell J-E-W (using Emerald J) to pop Lex's GOOD! BlambotPro10 speech bubble + glowing flush tiles!
+        Call("OnTileInteracted", 1, 0, false);
+        Call("OnTileInteracted", 0, 1, false);
+        Call("OnTileInteracted", 2, 3, false);
+        yield return Sleep(0.22f);
+        yield return Shot("s01_tiles_gems_fonts_potions");
+
+        // Switch right bay to Enemy Lore to verify Humanst521BT11/13Bold Lore + Attacks!
+        Call("SetRightBayMode", true);
+        yield return Sleep(0.10f);
+        // Clear word and trigger Power-Up Potion official PAM animation (potion_powerup + fx_powerup_loop)!
+        Call("OnClearWordClicked");
+        yield return Sleep(0.15f);
+        Call("OnPotionClicked", PotionType.Attack);
+        yield return Sleep(0.32f);
+        yield return Shot("s02_powerup_potion_fx");
+        yield return Sleep(0.75f);
+        yield return Shot("s02b_powerup_loop_active");
+
+        // Set Lex to Low Health (1.0 / 5.0) + Burning + Plagued tile to capture official heart blink, low-health arrow & potion hint PAMs!
+        lex.CurrentHealth = 1.0f;
+        lex.StatusEffects.Add(new StatusEffectInstance { Type = AilmentType.Burn, Magnitude = 0.5f, TurnsRemaining = 2 });
+        battle.Grid.GetTile(0, 0).Hazard = TileHazard.Fire;
+        Call("RefreshBattleUI");
+        yield return Sleep(0.35f);
+        yield return Shot("s03_low_health_heart_fx");
+
+        // Drink Health Potion -> capture official potion_heal.pam giant sparkling ruby heart!
+        Call("OnPotionClicked", PotionType.Health);
+        yield return Sleep(0.36f);
+        yield return Shot("s04_health_potion_heal_fx");
+        yield return Sleep(0.80f);
+
+        // Drink Purify Potion -> capture official potion_purify.pam blue amphora + blue Purify Cross + fx_purify board cleanse!
+        Call("OnPotionClicked", PotionType.Purify);
+        yield return Sleep(0.36f);
+        yield return Shot("s05_purify_potion_fx");
+        yield return Sleep(0.80f);
+    }
+
+    private IEnumerator XpLevelUpScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var completed = (HashSet<string>)Get("_completedChapters");
+        completed.Add("0-0");
+
+        var lex = (LexState)Get("_lex");
+        var db = (GameDatabase)Get("_db");
+        var battle = (BattleEngine)Get("_battle");
+        var enemyAnim = (PopCapSpriteAnimator)Get("_enemyAnim");
+        var xpFill = (Image)Get("_xpBarFillImage");
+        var xpZoom = (Image)Get("_levelUpXpZoomImage");
+        var trophyGroup = (CanvasGroup)Get("_levelUpTrophyGroup");
+
+        // Start Book 1 Chapter 6 (Labyrinth of Crete) — Harpy awards 12 XP!
+        // Set Lex Level 1 at 18 / 25 XP so defeating Harpy (+12 XP -> 30 XP) smoothly fills 72% -> 100%,
+        // triggers LEVEL UP BAR FULL! zoom, full PopCap Level 2 Trophy showcase, flying Attack Award Icon -> Lex,
+        // and overflow XP bar fill (5 / 35 = 14.3% into Level 2)!
+        lex.Level = 1;
+        lex.XP = 18;
+        lex.MaxHealth = 5f;
+        lex.CurrentHealth = 5f;
+        Call("StartChapterBattle", 0, 5);
+        yield return Sleep(0.45f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("xp setup", 8f);
+
+        var harpy = Array.Find(db.Creatures.creatures, c => c.id == "Harpy");
+        if (harpy == null) throw new Exception("Harpy not found");
+        battle.StartEncounter(harpy);
+        battle.CurrentEnemy.CurrentHealth = 0.5f; // 1-hit vanquish!
+        enemyAnim.LoadCharacter(harpy.id, db, db.GetEnemySprite(harpy), forceResetIdle: true);
+        battle.Grid.SetExactLetters("PLAYSFUNRJDYTLIS");
+        Call("RefreshBattleUI");
+        float fillBefore = xpFill != null ? xpFill.fillAmount : -1f;
+        Note($"XP_TEST_START level={lex.Level} xp={lex.XP} fillBefore={fillBefore:0.000} harpyXp={harpy.xp}");
+
+        // Spell PLAY to defeat Harpy and kick off full Enemy Defeat -> Gravestone -> XP Stream -> Level Up sequence!
+        int[,] playCoords = { {0,0}, {0,1}, {0,2}, {0,3} };
+        for (int i = 0; i < 4; i++) Call("OnTileInteracted", playCoords[i, 0], playCoords[i, 1], false);
+        Call("OnAttackClicked");
+
+        bool shotStream = false, shotZoom = false, shotTrophy = false;
+        var graveXpTxt = (Text)Get("_gravestoneXpText");
+        float t = 0f;
+        while (Busy && t < 18f)
+        {
+            t += Time.deltaTime;
+            // 1. Capture live Gravestone + "+N xp" + XP particle stream + pulsing XP bar!
+            if (!shotStream && graveXpTxt != null && graveXpTxt.enabled)
+            {
+                yield return Sleep(0.38f);
+                yield return Shot("xp01_gravestone_xp_stream");
+                Note($"SHOT xp01_gravestone_xp_stream xpTxt='{graveXpTxt.text}' fill={xpFill.fillAmount:0.000}");
+                shotStream = true;
+            }
+            // 2. Capture Phase A: "LEVEL UP BAR FULL!" zooming at center screen!
+            if (!shotZoom && xpZoom != null && xpZoom.enabled)
+            {
+                yield return Sleep(0.58f);
+                yield return Shot("xp02_bar_full_zoom");
+                Note($"SHOT xp02_bar_full_zoom scale={xpZoom.rectTransform.localScale.x:0.00}");
+                shotZoom = true;
+            }
+            // 3. Capture Phase B: Full PopCap 4:3 Trophy + Watermark + Rim Glow + "Level Up!" + Scroll Banner + Stars/Fireworks/Confetti!
+            if (!shotTrophy && trophyGroup != null && trophyGroup.alpha >= 0.95f && Shown("_levelUpOverlay"))
+            {
+                yield return Sleep(0.68f);
+                yield return Shot("xp03_levelup_trophy");
+                var rankT = (Text)Get("_levelUpRankText");
+                var detT = (Text)Get("_levelUpDetailText");
+                var nxtT = (Text)Get("_levelUpNextXpText");
+                Note($"SHOT xp03_levelup_trophy rank='{rankT?.text}' detail='{detT?.text}' next='{nxtT?.text}'");
+                shotTrophy = true;
+            }
+            yield return null;
+        }
+
+        if (!shotStream || !shotZoom || !shotTrophy)
+            throw new Exception($"Missing XP/LevelUp shots: stream={shotStream} zoom={shotZoom} trophy={shotTrophy}");
+
+        // 4. Capture Post-Level-Up state showing overflow XP bar filled smoothly for Level 2 + Lex walked to next wave!
+        yield return Sleep(0.25f);
+        yield return Shot("xp04_after_levelup_overflow");
+        Note($"XP_TEST_END level={lex.Level} xp={lex.XP} fillAfter={xpFill.fillAmount:0.000}");
+        if (lex.Level != 2) throw new Exception($"Expected Lex Level 2, got {lex.Level}");
+        if (xpFill.fillAmount <= 0.05f || xpFill.fillAmount >= 0.95f)
+            throw new Exception($"Expected overflow XP bar ~0.143, got {xpFill.fillAmount:0.000}");
     }
 
     private IEnumerator AttacksScript()

@@ -47,6 +47,7 @@ namespace BookwormAdventures.Unity
 
         private readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
         private readonly Dictionary<string, AudioClip> _audioCache = new Dictionary<string, AudioClip>();
+        private readonly Dictionary<string, Font> _fontCache = new Dictionary<string, Font>();
         private readonly Dictionary<string, CharacterAnimData> _animMetaById = new Dictionary<string, CharacterAnimData>();
         private readonly Dictionary<string, Sprite[]> _animFramesCache = new Dictionary<string, Sprite[]>();
         private readonly Dictionary<string, StoryDialogSequence> _storyDialogsById = new Dictionary<string, StoryDialogSequence>();
@@ -285,6 +286,16 @@ namespace BookwormAdventures.Unity
             var clip = Resources.Load<AudioClip>("Audio/" + clipName);
             _audioCache[clipName] = clip;
             return clip;
+        }
+
+        public Font GetFont(string fontName)
+        {
+            if (string.IsNullOrEmpty(fontName)) return null;
+            if (_fontCache.TryGetValue(fontName, out var cached))
+                return cached;
+            var f = Resources.Load<Font>("Fonts/" + fontName);
+            _fontCache[fontName] = f;
+            return f;
         }
     }
 }

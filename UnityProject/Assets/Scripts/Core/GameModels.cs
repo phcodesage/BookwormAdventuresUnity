@@ -101,7 +101,9 @@ namespace BookwormAdventures.Core
                     "Archivist", "Grand Archivist", "Poet", "Poet Laureate", "Novelist",
                     "Best Seller", "Literary Craftsman", "Literary Savant", "Litterateur", "Editor",
                     "Editor in Chief", "Publisher", "Publisher Emeritus", "Glossographer", "Wordsmith",
-                    "Overlord Bookworm!"
+                    "Wordstalker", "Wordhoarder", "Wordmaster", "Vocabulist", "Thesaurian",
+                    "Thesaurus Rex", "Lexographer", "Lexographer 1st Class", "Dictionarian", "Super Dictionarian",
+                    "Mega Bookworm", "Ultra Bookworm", "Bookworm Supreme", "Overlord Bookworm!"
                 }
             };
 

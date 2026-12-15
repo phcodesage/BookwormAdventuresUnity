@@ -56,7 +56,7 @@ namespace BookwormAdventures.Unity
         {
             if (_hasGem && GemGlowImage != null && GemGlowImage.enabled)
             {
-                float a = 0.45f + 0.35f * Mathf.Sin(Time.time * 4.5f + Row * 0.7f + Col * 0.9f);
+                float a = 0.68f + 0.32f * Mathf.Sin(Time.time * 4.5f + Row * 0.7f + Col * 0.9f);
                 var c = GemGlowImage.color;
                 c.a = a;
                 GemGlowImage.color = c;
@@ -266,7 +266,9 @@ namespace BookwormAdventures.Unity
         public void Refresh(TileState state, GameDatabase db)
         {
             _dbRef = db;
-            LetterText.text = state.DisplayText;
+            // Official PopCap CooperBlack24 bitmap font embeds the iconic 'Qu' ligature directly at ASCII 'Q'!
+            bool usesPopCapTileFont = LetterText.font != null && LetterText.font.name.StartsWith("CooperBlack");
+            LetterText.text = usesPopCapTileFont ? state.Letter.ToString() : state.DisplayText;
             _hasGem = state.Gem != GemType.None && !state.IsSelected;
             _isFire = state.Hazard == TileHazard.Fire && !state.IsSelected;
             _isSelected = state.IsSelected;
@@ -288,9 +290,19 @@ namespace BookwormAdventures.Unity
             else
             {
                 BackgroundImage.color = Color.white;
-                LetterText.color = state.Hazard == TileHazard.Smashed
-                    ? new Color(0.3f, 0.3f, 0.3f, 0.45f)
-                    : (state.Gem != GemType.None ? Color.white : new Color(0.20f, 0.10f, 0.02f));
+                if (usesPopCapTileFont)
+                {
+                    // CooperBlack24 preserves PopCap's literal jet-black core + radiant white outer halo on BOTH cream & gem tiles!
+                    LetterText.color = state.Hazard == TileHazard.Smashed
+                        ? new Color(1f, 1f, 1f, 0.40f)
+                        : Color.white;
+                }
+                else
+                {
+                    LetterText.color = state.Hazard == TileHazard.Smashed
+                        ? new Color(0.3f, 0.3f, 0.3f, 0.45f)
+                        : Color.black;
+                }
                 if (SelectGlowImage != null && _flashCo == null)
                     SelectGlowImage.enabled = false;
             }
@@ -348,16 +360,17 @@ namespace BookwormAdventures.Unity
         public void SetTutorialVisual(bool dim, bool brightTarget)
         {
             if (_isSelected) return;
+            bool usesPopCapTileFont = LetterText.font != null && LetterText.font.name.StartsWith("CooperBlack");
             if (dim)
             {
                 BackgroundImage.color = new Color(0.50f, 0.48f, 0.44f, 1f);
-                LetterText.color = new Color(0.10f, 0.06f, 0.03f, 0.80f);
+                LetterText.color = usesPopCapTileFont ? new Color(0.60f, 0.58f, 0.54f, 0.85f) : new Color(0.10f, 0.06f, 0.03f, 0.80f);
                 if (SelectGlowImage != null && _flashCo == null) SelectGlowImage.enabled = false;
             }
             else if (brightTarget)
             {
                 BackgroundImage.color = new Color(1.0f, 0.99f, 0.88f, 1f);
-                LetterText.color = Color.black;
+                LetterText.color = usesPopCapTileFont ? Color.white : Color.black;
                 if (SelectGlowImage != null && _flashCo == null)
                 {
                     SelectGlowImage.enabled = true;
