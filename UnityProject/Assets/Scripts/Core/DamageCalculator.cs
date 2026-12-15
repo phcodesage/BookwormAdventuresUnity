@@ -192,7 +192,32 @@ namespace BookwormAdventures.Core
             // Gem spawning based on word length (+ EndlessGemPouch / JeweledKey)
             result.SpawnedGem = DetermineSpawnedGem(word.Length, lex);
 
+            // Exact PopCap LexDefaultAttack.luc:SetupPreAttack tiered attack1..attack7 selection!
+            result.LexAttackClip = SelectLexAttackClip(effLen, rng);
+
             return result;
+        }
+
+        /// <summary>
+        /// Exact PopCap LexDefaultAttack.luc:SetupPreAttack word-value -> attack1..attack7 selector:
+        ///  effLen <= 3:  50% attack1 (Headbutt) / 50% attack2 (Tail-Kick)
+        ///  effLen == 4:  50% attack2 / 50% attack3 (Leap Chomp)
+        ///  effLen == 5:  50% attack3 / 50% attack4 (Somersault Slam)
+        ///  effLen == 6:  50% attack4 / 50% attack5 (TORPEDO SPECIAL!)
+        ///  effLen 7..8:  50% attack5 (TORPEDO!) / 50% attack6 (BIG BITE FRENZY SPECIAL!)
+        ///  effLen 9..10: 50% attack6 (BIG BITE!) / 50% attack7 (ORBITAL METEOR SLAM!)
+        ///  effLen >= 11: 100% attack7 (ORBITAL METEOR SLAM ULTIMATE SPECIAL!)
+        /// </summary>
+        public static string SelectLexAttackClip(int effectiveLength, Random rng)
+        {
+            bool high = rng != null ? (rng.Next(100) >= 50) : true;
+            if (effectiveLength <= 3) return high ? "attack2" : "attack1";
+            if (effectiveLength == 4) return high ? "attack3" : "attack2";
+            if (effectiveLength == 5) return high ? "attack4" : "attack3";
+            if (effectiveLength == 6) return high ? "attack5" : "attack4";
+            if (effectiveLength <= 8) return high ? "attack6" : "attack5";
+            if (effectiveLength <= 10) return high ? "attack7" : "attack6";
+            return "attack7";
         }
 
         public static GemType DetermineSpawnedGem(int wordLength, LexState lex)

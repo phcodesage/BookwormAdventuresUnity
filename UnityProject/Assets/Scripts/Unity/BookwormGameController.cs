@@ -535,18 +535,42 @@ namespace BookwormAdventures.Unity
 
         private void AnimateBattleLoop()
         {
-            // Keep characters planted firmly on the arena ground so their real .pam idle/attack/flinch animations shine!
+            // Authentic PopCap per-frame PAM positioning inside 800x292 ArenaStage!
+            // Idle Lex stands grounded at foot=(0.20, 0.08), idleH=0.47; Enemy stands at foot=(0.80, 0.08), idleH=0.56.
+            // During attack1..attack7 (Torpedo, Big Bite, Orbital Meteor) and Enemy attack1..attack5 (arrows, beams, melee),
+            // each frame's exact unclipped PAM rect (rx0, ry0, rx1, ry1) keeps 1:1 pixel scale with 0px seam and 0 clipping!
+            const float arenaAspect = 800f / 292f;
             if (_lexSpriteImage != null)
             {
                 var rt = _lexSpriteImage.rectTransform;
-                rt.anchorMin = new Vector2(_lexBaseMin.x + _lexAnimX, _lexBaseMin.y + _lexAnimY);
-                rt.anchorMax = new Vector2(_lexBaseMax.x + _lexAnimX, _lexBaseMax.y + _lexAnimY);
+                if (_lexAnim != null && _lexAnim.HasCurrentFrameRect)
+                {
+                    var fr = _lexAnim.CurrentFrameRect;
+                    const float footX = 0.20f, footY = 0.08f, idleH = 0.47f;
+                    rt.anchorMin = new Vector2(footX + _lexAnimX + (fr.rx0 * idleH) / arenaAspect, footY + _lexAnimY + fr.ry0 * idleH);
+                    rt.anchorMax = new Vector2(footX + _lexAnimX + (fr.rx1 * idleH) / arenaAspect, footY + _lexAnimY + fr.ry1 * idleH);
+                }
+                else
+                {
+                    rt.anchorMin = new Vector2(_lexBaseMin.x + _lexAnimX, _lexBaseMin.y + _lexAnimY);
+                    rt.anchorMax = new Vector2(_lexBaseMax.x + _lexAnimX, _lexBaseMax.y + _lexAnimY);
+                }
             }
             if (_enemySpriteImage != null)
             {
                 var rt = _enemySpriteImage.rectTransform;
-                rt.anchorMin = new Vector2(_enemyBaseMin.x + _enemyAnimX, _enemyBaseMin.y + _enemyAnimY);
-                rt.anchorMax = new Vector2(_enemyBaseMax.x + _enemyAnimX, _enemyBaseMax.y + _enemyAnimY);
+                if (_enemyAnim != null && _enemyAnim.HasCurrentFrameRect)
+                {
+                    var fr = _enemyAnim.CurrentFrameRect;
+                    const float footX = 0.80f, footY = 0.08f, idleH = 0.56f;
+                    rt.anchorMin = new Vector2(footX + _enemyAnimX + (fr.rx0 * idleH) / arenaAspect, footY + _enemyAnimY + fr.ry0 * idleH);
+                    rt.anchorMax = new Vector2(footX + _enemyAnimX + (fr.rx1 * idleH) / arenaAspect, footY + _enemyAnimY + fr.ry1 * idleH);
+                }
+                else
+                {
+                    rt.anchorMin = new Vector2(_enemyBaseMin.x + _enemyAnimX, _enemyBaseMin.y + _enemyAnimY);
+                    rt.anchorMax = new Vector2(_enemyBaseMax.x + _enemyAnimX, _enemyBaseMax.y + _enemyAnimY);
+                }
             }
 
             // Persistent golden Power-Up x2 aura pulsing behind Lex!
@@ -565,9 +589,18 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // Subtle visual ailment tint on Lex when afflicted (Poison green, Burn flicker, Freeze blue, Petrify gray)!
+            // Authentic PopCap Lex ailment animations (stunned / frozen / petrify PAM clips + subtle Poison/Burn tint)!
             if (_lexSpriteImage != null && !_isBusyAnimating)
             {
+                if (_lexAnim != null && !_lexAnim.IsPlayingOneShot)
+                {
+                    string desiredIdle = _lex.HasEffect(AilmentType.Freeze) ? "frozen"
+                        : (_lex.HasEffect(AilmentType.Petrify) ? "petrify"
+                        : (_lex.HasEffect(AilmentType.Stun) ? "stunned" : "idle"));
+                    if (_lexAnim.HasClip(desiredIdle) && !string.Equals(_lexAnim.CurrentClipName, desiredIdle, System.StringComparison.OrdinalIgnoreCase))
+                        _lexAnim.PlayLoop(desiredIdle, 8f);
+                }
+
                 if (_lex.HasEffect(AilmentType.Poison))
                 {
                     float g = 0.85f + 0.15f * Mathf.Sin(Time.time * 5f);
@@ -577,14 +610,6 @@ namespace BookwormAdventures.Unity
                 {
                     float f = 0.72f + 0.28f * Mathf.Sin(Time.time * 12f);
                     _lexSpriteImage.color = new Color(1f, f, 0.45f, 1f);
-                }
-                else if (_lex.HasEffect(AilmentType.Freeze))
-                {
-                    _lexSpriteImage.color = new Color(0.60f, 0.88f, 1f, 1f);
-                }
-                else if (_lex.HasEffect(AilmentType.Petrify))
-                {
-                    _lexSpriteImage.color = new Color(0.68f, 0.68f, 0.68f, 1f);
                 }
                 else
                 {
@@ -1481,56 +1506,83 @@ namespace BookwormAdventures.Unity
             }
             yield return new WaitForSeconds(0.10f);
 
-            // PHASE 2: Real Multi-Frame PopCap Lex Attack Animation (normal attack1 OR epic backflip attack_big!) + Spinning Star Projectile!
-            bool bigAttack = outcome.WordResult.Word.Length >= 5 || outcome.DamageDealtToEnemy >= 1.5f;
-            string lexClip = bigAttack ? "attack_big" : "attack";
-            if (_lexAnim != null)
-                _lexAnim.PlayOnce(lexClip, fps: 14f, returnToIdle: true);
+            // PHASE 2: AUTHENTIC POPCAP PAMAttackWrapper 3-PHASE LEX ATTACK (attack1..attack7: Headbutt, Tail-Kick,
+            // Leap Chomp, Somersault, TORPEDO SPECIAL, BIG BITE FRENZY SPECIAL, ORBITAL METEOR SLAM ULTIMATE!)
+            string lexClip = outcome.WordResult != null && !string.IsNullOrEmpty(outcome.WordResult.LexAttackClip)
+                ? outcome.WordResult.LexAttackClip
+                : DamageCalculator.SelectLexAttackClip(outcome.WordResult != null ? outcome.WordResult.EffectiveLength : 3, null);
+            if (wasWave1Tutorial) lexClip = "attack3";
+            bool isSpecialAttack = lexClip == "attack5" || lexClip == "attack6" || lexClip == "attack7";
+            bool bigAttack = isSpecialAttack || lexClip == "attack4" || outcome.DamageDealtToEnemy >= 1.5f;
 
-            _audio.PlaySfx(bigAttack ? "lexbeam" : "lex_chomp", 0.9f);
-            Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
-            Vector2 localLex = stageTr.InverseTransformPoint(_lexSpriteImage.rectTransform.position);
-            Vector2 localEnemy = stageTr.InverseTransformPoint(_enemySpriteImage.rectTransform.position);
-            Vector2 arcStart = localLex + new Vector2(95f, 16f);
-            Vector2 arcEnd = localEnemy + new Vector2(-12f, 10f);
-            // Iconic PopCap Double Curved Cyan + Golden Star-Arc Spray from Lex into Enemy (matching Image 4!)
-            StartCoroutine(SpawnStarArcCoroutine(arcStart, arcEnd, bigAttack || wasWave1Tutorial));
+            var lexClipInfo = _lexAnim != null ? _lexAnim.GetClipInfo(lexClip) : null;
+            float slideX = lexClipInfo != null ? lexClipInfo.slideX : 0.425f;
+            float hitNorm = lexClipInfo != null ? Mathf.Clamp(lexClipInfo.hitNorm, 0.2f, 0.98f) : 0.55f;
+            float clipFps = lexClipInfo != null && lexClipInfo.fps > 1f ? lexClipInfo.fps : 16f;
+            bool doWhiteScreen = lexClipInfo != null && lexClipInfo.whiteScreen;
+            float pamRumble = lexClipInfo != null ? lexClipInfo.rumble : 0f;
+            int biteCount = lexClipInfo != null ? lexClipInfo.biteCount : 0;
 
-            _projectileVfxImage.enabled = true;
-            _projectileVfxImage.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-            _projectileVfxImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            _projectileVfxImage.rectTransform.anchoredPosition = arcStart;
-            _projectileVfxImage.color = bigAttack ? new Color(1f, 0.88f, 0.25f, 1f) : new Color(0.55f, 0.94f, 1f, 1f);
-            float projScale = bigAttack ? 1.35f : 1.05f;
-            _projectileVfxImage.rectTransform.localScale = new Vector3(projScale, projScale, 1f);
+            // Keep attacking Lex rendered cleanly in front of the enemy!
+            if (_lexSpriteImage != null) _lexSpriteImage.transform.SetAsLastSibling();
 
-            float t = 0f;
-            float lungeDur = bigAttack ? 0.44f : 0.36f;
-            int spinIdx = 0;
-            while (t < lungeDur)
+            // 2A. PRE-ATTACK SLIDE (melee attacks attack1..4 & attack6 slide +340px right up to enemy's face!)
+            if (Mathf.Abs(slideX) > 0.01f)
             {
-                t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / lungeDur);
-                _lexAnimX = Mathf.Sin(u * Mathf.PI) * 0.28f;
-                _lexAnimY = Mathf.Sin(u * Mathf.PI) * 0.05f;
-                Vector2 p = Vector2.Lerp(arcStart, arcEnd, u);
-                p.y += Mathf.Sin(u * Mathf.PI) * 95f;
-                _projectileVfxImage.rectTransform.anchoredPosition = p;
-                _projectileVfxImage.rectTransform.Rotate(0f, 0f, 540f * Time.deltaTime);
-                int nf = Mathf.FloorToInt(t * 24f) % 6;
-                if (nf != spinIdx)
+                if (_lexAnim != null && _lexAnim.HasClip("walk")) _lexAnim.PlayLoop("walk", 14f);
+                float st = 0f, sDur = 0.22f;
+                while (st < sDur)
                 {
-                    spinIdx = nf;
-                    var ssp = _db.GetSprite($"Sliced/star_spin_{spinIdx}");
-                    if (ssp != null) _projectileVfxImage.sprite = ssp;
+                    st += Time.deltaTime;
+                    float su = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(st / sDur));
+                    _lexAnimX = Mathf.Lerp(0f, slideX, su);
+                    yield return null;
+                }
+                _lexAnimX = slideX;
+            }
+
+            // 2B. PLAY REAL UNCLIPPED POPCAP LEX PAM ATTACK + AUTHENTIC SOUND_LEX_ATTACK1..7!
+            if (_lexAnim != null)
+                _lexAnim.PlayOnce(lexClip, fps: clipFps, returnToIdle: true);
+
+            // Launch attack start SFX matching PopCap resources.xml SOUND_LEX_ATTACK1..7!
+            if (lexClip == "attack5") _audio.PlaySfx("fire3", 0.95f);       // Torpedo rocket whoosh!
+            else if (lexClip == "attack7") _audio.PlaySfx("fire6", 1.0f);   // Orbital Meteor ignition!
+            else if (lexClip == "attack6") _audio.PlaySfx("lex_chomp", 0.9f);
+            else if (lexClip == "attack4" || lexClip == "attack3") _audio.PlaySfx("BluntImpact_WithWoosh", 0.9f);
+            else _audio.PlaySfx("BluntImpact_Dry", 0.9f);
+
+            // Iconic PopCap Double Curved Cyan + Golden Star-Arc Spray on Tutorial Wave 1 & Special Attacks!
+            if (wasWave1Tutorial || isSpecialAttack)
+            {
+                Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
+                Vector2 localLex = stageTr.InverseTransformPoint(_lexSpriteImage.rectTransform.position);
+                Vector2 localEnemy = stageTr.InverseTransformPoint(_enemySpriteImage.rectTransform.position);
+                StartCoroutine(SpawnStarArcCoroutine(localLex + new Vector2(40f, 16f), localEnemy + new Vector2(-12f, 10f), isSpecialAttack || wasWave1Tutorial));
+            }
+
+            // Wait frame-by-frame until exact PAM `causeDamage` impact frame (firing timed multi-bites during attack6!)
+            int bitesFired = 0;
+            float maxWait = (_lexAnim != null ? _lexAnim.GetClipDuration(lexClip, clipFps) : 0.7f) + 0.15f;
+            float wt = 0f;
+            while (_lexAnim != null && _lexAnim.IsPlayingOneShot && _lexAnim.NormalizedProgress < hitNorm && wt < maxWait)
+            {
+                wt += Time.deltaTime;
+                if (biteCount > 0 && bitesFired < biteCount)
+                {
+                    float nextBiteProg = 0.25f + (bitesFired / (float)Mathf.Max(1, biteCount)) * (hitNorm - 0.25f);
+                    if (_lexAnim.NormalizedProgress >= nextBiteProg)
+                    {
+                        bitesFired++;
+                        _audio.PlaySfx("lex_chomp", 0.88f);
+                        StartCoroutine(PlayArenaShake(5f, 0.10f));
+                    }
                 }
                 yield return null;
             }
-            _projectileVfxImage.enabled = false;
-            _lexAnimX = 0f;
-            _lexAnimY = 0f;
+            if (_projectileVfxImage != null) _projectileVfxImage.enabled = false;
 
-            // PHASE 3: Enemy Real PopCap Flinch/Death + Impact Burst + Sparkle Explosion + Heart Shards + Screen Shake!
+            // PHASE 3: EXACT `causeDamage` IMPACT FRAME — Enemy Flinch/Death + White Flash + Rumble + Impact Burst + Heart Shards!
             if (outcome.EnemyBlockedShortWord)
             {
                 _audio.PlaySfx("buzzer", 1.0f);
@@ -1539,17 +1591,22 @@ namespace BookwormAdventures.Unity
             }
             else
             {
-                bool heavyHit = outcome.DamageDealtToEnemy >= 1.5f;
-                _audio.PlaySfx(outcome.DamageDealtToEnemy >= 2.0f ? "LargeImpact_01" : "SwordSpearImpact_WithWoosh", 1.0f);
-                StartCoroutine(PlayImpactBurst(_enemySpriteImage.rectTransform.position, heavyHit ? 1.85f : 1.35f));
-                StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position, bigAttack ? 10 : 6, bigAttack ? "red" : "blue"));
+                bool heavyHit = isSpecialAttack || outcome.DamageDealtToEnemy >= 1.5f;
+                if (doWhiteScreen)
+                    StartCoroutine(PlayElementalFlash(new Color(1f, 1f, 1f, 0.92f))); // Authentic attack7 Orbital Meteor whitescreen!
+                string hitSfx = (lexClip == "attack7" || lexClip == "attack5" || outcome.DamageDealtToEnemy >= 2.0f)
+                    ? "LargeImpact_01"
+                    : (lexClip == "attack6" ? "SwordSpearImpact_WithWoosh" : "SmallImpact_01");
+                _audio.PlaySfx(hitSfx, 1.0f);
+                StartCoroutine(PlayImpactBurst(_enemySpriteImage.rectTransform.position, doWhiteScreen ? 2.35f : (heavyHit ? 1.85f : 1.35f)));
+                StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position, isSpecialAttack ? 14 : (bigAttack ? 10 : 6), bigAttack ? "red" : "blue"));
                 if (_enemyHearts[0] != null)
-                    StartCoroutine(SpawnHeartShardsBurst(_enemyHearts[0].rectTransform.position, Mathf.Clamp(Mathf.CeilToInt(outcome.DamageDealtToEnemy * 2f), 2, 7)));
-                if (heavyHit)
-                    StartCoroutine(PlayArenaShake(outcome.DamageDealtToEnemy >= 2.5f ? 14f : 8f, 0.28f));
+                    StartCoroutine(SpawnHeartShardsBurst(_enemyHearts[0].rectTransform.position, Mathf.Clamp(Mathf.CeilToInt(outcome.DamageDealtToEnemy * 2f), 2, 8)));
+                if (pamRumble > 0f || heavyHit)
+                    StartCoroutine(PlayArenaShake(pamRumble >= 3.5f ? 18f : (pamRumble > 0f ? 12f : (outcome.DamageDealtToEnemy >= 2.5f ? 14f : 8f)), pamRumble >= 3.5f ? 0.45f : 0.28f));
 
                 StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position,
-                    $"-{outcome.DamageDealtToEnemy:0.##}", new Color(1f, 0.92f, 0.25f)));
+                    $"-{outcome.DamageDealtToEnemy:0.##}", isSpecialAttack ? new Color(1f, 0.96f, 0.35f) : new Color(1f, 0.92f, 0.25f)));
             }
 
             // Trigger Unique Per-Gem Side Effect VFX/SFX!
@@ -1593,9 +1650,36 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // Update Enemy hearts visually now
+            // Update Enemy hearts visually right on impact!
             UpdateHeartRow(_enemyHearts, _battle.CurrentEnemy.CurrentHealth, _battle.CurrentEnemy.MaxHealth);
             _enemyNameLabelText.text = $"{_battle.CurrentEnemy.Data.name} ({_battle.CurrentEnemy.CurrentHealth:0.##}/{_battle.CurrentEnemy.MaxHealth:0.##})";
+
+            // Let Lex finish the follow-through of his attack clip while Enemy flinches, then slide Lex cleanly back!
+            if (!outcome.EnemyDefeated && _enemyAnim != null)
+                _enemyAnim.PlayOnce("flinch", fps: 12f, returnToIdle: true);
+
+            float remWait = 0f;
+            while (_lexAnim != null && _lexAnim.IsPlayingOneShot && remWait < 0.9f)
+            {
+                remWait += Time.deltaTime;
+                yield return null;
+            }
+            if (Mathf.Abs(slideX) > 0.01f)
+            {
+                if (_lexAnim != null && _lexAnim.HasClip("walk")) _lexAnim.PlayLoop("walk", 14f);
+                float bt = 0f, bDur = 0.20f;
+                while (bt < bDur)
+                {
+                    bt += Time.deltaTime;
+                    float bu = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(bt / bDur));
+                    _lexAnimX = Mathf.Lerp(slideX, 0f, bu);
+                    yield return null;
+                }
+                _lexAnimX = 0f;
+                if (_lexAnim != null) _lexAnim.PlayLoop("idle", 8f);
+            }
+            _lexAnimX = 0f;
+            _lexAnimY = 0f;
 
             if (!outcome.EnemyDefeated)
             {
@@ -1938,8 +2022,10 @@ namespace BookwormAdventures.Unity
                 _audio.StopBgm();
                 _audio.PlaySfx("bgm_death", 0.95f);
                 _audio.PlaySfx("buzzer", 0.75f);
+                if (_lexAnim != null && _lexAnim.HasClip("death"))
+                    _lexAnim.PlayOnce("death", fps: 10f, returnToIdle: false);
                 SetCombatLog("Lex fell! Returning to Chapter Map (XP preserved).");
-                yield return new WaitForSeconds(0.8f);
+                yield return new WaitForSeconds(1.1f);
                 if (_storyDialog != null)
                     yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine("LEX_DEFEATED"));
                 _isBusyAnimating = false;
@@ -1976,29 +2062,64 @@ namespace BookwormAdventures.Unity
                 if (!string.IsNullOrEmpty(cSfx)) _audio.PlaySfx(cSfx, 0.9f);
             }
 
-            // Play the enemy's REAL multi-frame PopCap attack animation (spear thrust, snake beam, bite, smash!)
-            if (_enemyAnim != null)
-                _enemyAnim.PlayOnce("attack", fps: 13f, returnToIdle: true);
+            // AUTHENTIC POPCAP PAMAttackWrapper 3-PHASE ENEMY ATTACK (attack1..attack5, exact SLIDE & causeDamage timing!)
+            string enemyClip = string.IsNullOrEmpty(outcome.EnemyAttackAnim) ? "attack1" : outcome.EnemyAttackAnim;
+            var eClipInfo = _enemyAnim != null ? _enemyAnim.GetClipInfo(enemyClip) : null;
+            float eSlideX = eClipInfo != null ? eClipInfo.slideX : 0f;
+            float eHitNorm = eClipInfo != null ? Mathf.Clamp(eClipInfo.hitNorm, 0.2f, 0.95f) : 0.50f;
+            float eFps = eClipInfo != null && eClipInfo.fps > 1f ? eClipInfo.fps : 14f;
+            float eRumble = eClipInfo != null ? eClipInfo.rumble : 0f;
 
-            float t = 0f;
-            float dur = 0.36f;
-            while (t < dur)
+            // Keep attacking enemy rendered cleanly in front of Lex!
+            if (_enemySpriteImage != null) _enemySpriteImage.transform.SetAsLastSibling();
+
+            // 1. PRE-ATTACK SLIDE (melee enemies slide -320..-370px right across the arena to Lex's face!)
+            if (Mathf.Abs(eSlideX) > 0.01f)
             {
-                t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / dur);
-                _enemyAnimX = -Mathf.Sin(u * Mathf.PI) * 0.14f;
-                _enemyAnimY = Mathf.Sin(u * Mathf.PI) * 0.03f;
+                float st = 0f, sDur = 0.26f;
+                while (st < sDur)
+                {
+                    st += Time.deltaTime;
+                    float su = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(st / sDur));
+                    _enemyAnimX = Mathf.Lerp(0f, eSlideX, su);
+                    yield return null;
+                }
+                _enemyAnimX = eSlideX;
+            }
+
+            // 2. PLAY REAL MULTI-FRAME POPCAP ENEMY ATTACK (attack1..attack5 with full additive VFX!)
+            if (_enemyAnim != null)
+                _enemyAnim.PlayOnce(enemyClip, fps: eFps, returnToIdle: true);
+
+            // Wait frame-by-frame until exact PAM `causeDamage` impact frame!
+            float eMaxWait = (_enemyAnim != null ? _enemyAnim.GetClipDuration(enemyClip, eFps) : 0.65f) + 0.15f;
+            float eWt = 0f;
+            while (_enemyAnim != null && _enemyAnim.IsPlayingOneShot && _enemyAnim.NormalizedProgress < eHitNorm && eWt < eMaxWait)
+            {
+                eWt += Time.deltaTime;
                 yield return null;
             }
-            _enemyAnimX = 0f;
-            _enemyAnimY = 0f;
+            if (eRumble > 0f)
+                StartCoroutine(PlayArenaShake(eRumble >= 3f ? 14f : 9f, 0.28f));
 
             // Handle Dodged Attack!
             if (outcome.EnemyDodged)
             {
                 _audio.PlaySfx("warpout", 0.9f);
                 StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, "DODGED!", new Color(0.55f, 0.95f, 1f)));
-                yield return new WaitForSeconds(0.45f);
+                yield return new WaitForSeconds(0.30f);
+                if (Mathf.Abs(eSlideX) > 0.01f)
+                {
+                    float bt = 0f, bDur = 0.20f;
+                    while (bt < bDur)
+                    {
+                        bt += Time.deltaTime;
+                        _enemyAnimX = Mathf.Lerp(eSlideX, 0f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(bt / bDur)));
+                        yield return null;
+                    }
+                }
+                _enemyAnimX = 0f;
+                _enemyAnimY = 0f;
                 if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
                 yield break;
             }
@@ -2107,7 +2228,28 @@ namespace BookwormAdventures.Unity
                 ShowStatusBanner(latest.Type);
             }
 
-            yield return new WaitForSeconds(0.28f);
+            // Wait for enemy attack follow-through frames to complete, then slide cleanly back to enemy home spot!
+            float eRem = 0f;
+            while (_enemyAnim != null && _enemyAnim.IsPlayingOneShot && eRem < 0.85f)
+            {
+                eRem += Time.deltaTime;
+                yield return null;
+            }
+            if (Mathf.Abs(eSlideX) > 0.01f)
+            {
+                float bt = 0f, bDur = 0.24f;
+                while (bt < bDur)
+                {
+                    bt += Time.deltaTime;
+                    float bu = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(bt / bDur));
+                    _enemyAnimX = Mathf.Lerp(eSlideX, 0f, bu);
+                    yield return null;
+                }
+            }
+            _enemyAnimX = 0f;
+            _enemyAnimY = 0f;
+
+            yield return new WaitForSeconds(0.18f);
             if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
         }
 
@@ -2925,7 +3067,7 @@ namespace BookwormAdventures.Unity
             {
                 _audio.PlaySfx("HealPotionUsed_02", 1.0f);
                 _audio.PlaySfx("heal2", 0.8f);
-                if (_lexAnim != null) _lexAnim.PlayOnce("victory", fps: 12f, returnToIdle: true);
+                if (_lexAnim != null) _lexAnim.PlayOnce(_lexAnim.HasClip("eat") ? "eat" : "victory", fps: 14f, returnToIdle: true);
                 StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 10, "blue"));
                 StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, "+2 HP!", new Color(0.35f, 1f, 0.45f)));
                 _lexSpriteImage.color = new Color(0.65f, 1f, 0.65f, 1f);

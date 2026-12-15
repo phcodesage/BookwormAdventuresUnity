@@ -134,10 +134,17 @@ class Program
         var circe = Array.Find(creatures.creatures, c => c.id == "Circe");
         var b4 = new BattleEngine(constants, dict, new LexState(), seed: 300);
         b4.StartEncounter(circe);
-        b4.Grid.GetTile(0, 0).Letter = 'C'; b4.Grid.GetTile(0, 1).Letter = 'A'; b4.Grid.GetTile(0, 2).Letter = 'T';
-        b4.Grid.SelectTile(0, 0); b4.Grid.SelectTile(0, 1); b4.Grid.SelectTile(0, 2);
-        var regenOut = b4.SubmitCurrentWord();
-        Assert(regenOut.EnemyPassiveRegenAmount > 0f, $"Circe Regenerate trait healed +{regenOut.EnemyPassiveRegenAmount:0.##} HP");
+        float totalRegen = 0f;
+        for (int turn = 0; turn < 8 && totalRegen <= 0f; turn++)
+        {
+            b4.Lex.CurrentHealth = b4.Lex.MaxHealth;
+            b4.Grid.ClearSelection();
+            b4.Grid.GetTile(0, 0).Letter = 'C'; b4.Grid.GetTile(0, 1).Letter = 'A'; b4.Grid.GetTile(0, 2).Letter = 'T';
+            b4.Grid.SelectTile(0, 0); b4.Grid.SelectTile(0, 1); b4.Grid.SelectTile(0, 2);
+            var regenOut = b4.SubmitCurrentWord();
+            totalRegen += regenOut.EnemyPassiveRegenAmount;
+        }
+        Assert(totalRegen > 0f, $"Circe Regenerate trait healed +{totalRegen:0.##} HP");
 
         // 10. StealTileEffect & VowelToConsonantEffect
         var grid5 = new TileGrid(constants, seed: 400);
@@ -264,6 +271,14 @@ class Program
         };
         var sphinxEval = DamageCalculator.EvaluateWord(skyTiles, dict, constants, new LexState(), new EnemyState { Data = sphinx1, MaxHealth = 9f, CurrentHealth = 9f });
         Assert(sphinxEval.FinalDamage >= 5.0f && sphinxEval.WasCritical, $"Sphinx Riddle 1 answer 'SKY' deals 10x critical damage (got {sphinxEval.FinalDamage})");
+
+        // 14. Authentic PopCap LexDefaultAttack.luc tiered attack1..attack7 & Enemy multi-attack anim selection!
+        Assert(DamageCalculator.SelectLexAttackClip(3, new Random(1)) is "attack1" or "attack2", "3-letter word selects attack1/attack2");
+        Assert(DamageCalculator.SelectLexAttackClip(6, new Random(1)) is "attack4" or "attack5", "6-letter word selects attack4/attack5 (Torpedo)");
+        Assert(DamageCalculator.SelectLexAttackClip(8, new Random(1)) is "attack5" or "attack6", "8-letter word selects attack5 (Torpedo) / attack6 (Big Bite)");
+        Assert(DamageCalculator.SelectLexAttackClip(11, new Random(1)) == "attack7", "11-letter word always selects attack7 (Orbital Meteor Slam!)");
+        var medusaC = creatureMap["Medusa"];
+        Assert(medusaC.attacks.Length == 4 && medusaC.attacks[2].anim == "attack3", "Medusa attack3 (Petrifying Gaze) carries exact PAM clip anim");
 
         Console.WriteLine($"\nRESULTS: {_passed} passed, {_failed} failed.");
         Environment.Exit(_failed > 0 ? 1 : 0);

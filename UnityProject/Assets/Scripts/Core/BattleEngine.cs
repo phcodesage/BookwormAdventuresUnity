@@ -307,6 +307,7 @@ namespace BookwormAdventures.Core
 
             var atk = attacks[_rng.Next(attacks.Length)];
             outcome.EnemyAttackName = atk.name;
+            outcome.EnemyAttackAnim = string.IsNullOrEmpty(atk.anim) ? "attack1" : atk.anim;
 
             // Cloak of Shades / Robe of the Shifting Eye dodge
             if (Lex.HasTreasure("dodge_chance", out var cloak) && _rng.NextDouble() < cloak.value)

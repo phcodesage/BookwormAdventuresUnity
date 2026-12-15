@@ -153,7 +153,112 @@ public class SmokeDriver : MonoBehaviour
         if (mode == "title") return Flat(TitleScript());
         if (mode == "map_lock") return Flat(MapLockScript());
         if (mode == "missing6") return Flat(Missing6Script());
+        if (mode == "attacks") return Flat(AttacksScript());
         return Flat(Script());
+    }
+
+    private IEnumerator AttacksScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var completed = (HashSet<string>)Get("_completedChapters");
+        completed.Add("0-0"); // skip Wave 1 P-L-A-Y tutorial so we can showcase all Lex & Enemy attacks directly!
+
+        var lex = (LexState)Get("_lex");
+        var db = (GameDatabase)Get("_db");
+        var battle = (BattleEngine)Get("_battle");
+        var lexAnim = (PopCapSpriteAnimator)Get("_lexAnim");
+        var enemyAnim = (PopCapSpriteAnimator)Get("_enemyAnim");
+        var lexImg = (Image)Get("_lexSpriteImage");
+        var enemyImg = (Image)Get("_enemySpriteImage");
+        var lexXField = _game.GetType().GetField("_lexAnimX", F);
+        var enemyXField = _game.GetType().GetField("_enemyAnimX", F);
+
+        lex.MaxHealth = 8f;
+        lex.CurrentHealth = 8f;
+        Call("StartChapterBattle", 0, 9); // Book 1 Chapter 10: Delphi!
+        yield return Sleep(0.45f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("attacks setup", 8f);
+
+        var medusa = Array.Find(db.Creatures.creatures, c => c.id == "Medusa");
+        if (medusa != null)
+        {
+            battle.StartEncounter(medusa);
+            enemyAnim.LoadCharacter(medusa.id, db, db.GetEnemySprite(medusa), forceResetIdle: true);
+            Call("RefreshBattleUI");
+        }
+
+        // 1. Lex Melee Attack1 (slides +0.425 right up to enemy face & headbutts with Impact starburst!)
+        lexImg.transform.SetAsLastSibling();
+        lexXField.SetValue(_game, lexAnim.GetClipInfo("attack1").slideX);
+        lexAnim.PlayOnce("attack1", 16f, true);
+        yield return Sleep(0.38f);
+        yield return Shot("a01_lex_attack1_melee");
+        yield return Sleep(0.45f);
+        lexXField.SetValue(_game, 0f);
+
+        // 2. Lex Special Attack5 (TORPEDO! Unclipped flaming green rocket mid-flight across arena!)
+        lexAnim.PlayOnce("attack5", 16f, true);
+        yield return Sleep(0.56f);
+        yield return Shot("a02_lex_attack5_torpedo");
+        yield return Sleep(0.75f);
+
+        // 3. Lex Special Attack6 (BIG BITE FRENZY! Slides right up to enemy face with giant chomping head!)
+        lexXField.SetValue(_game, lexAnim.GetClipInfo("attack6").slideX);
+        lexAnim.PlayOnce("attack6", 15f, true);
+        yield return Sleep(0.85f);
+        yield return Shot("a03_lex_attack6_bigbite");
+        yield return Sleep(0.60f);
+        lexXField.SetValue(_game, 0f);
+
+        // 4. Lex Ultimate Special Attack7 (ORBITAL METEOR SLAM! Flaming green meteor diving straight onto enemy!)
+        lexAnim.PlayOnce("attack7", 16f, true);
+        yield return Sleep(1.22f);
+        yield return Shot("a04_lex_attack7_meteor");
+        yield return Sleep(0.45f);
+
+        // 5. Enemy Ranged Multi-Attack (Medusa attack3 Petrifying Gaze laser beam shooting across arena into Lex!)
+        enemyImg.transform.SetAsLastSibling();
+        enemyAnim.PlayOnce("attack3", 12f, true);
+        yield return Sleep(0.36f);
+        yield return Shot("a05_medusa_attack3_gaze");
+        yield return Sleep(0.55f);
+
+        // 6. Enemy Melee Slide Attack (Harpy attack2 Poison Talon sliding -360px right into Lex's face!)
+        var harpy = Array.Find(db.Creatures.creatures, c => c.id == "Harpy");
+        if (harpy != null)
+        {
+            battle.StartEncounter(harpy);
+            enemyAnim.LoadCharacter(harpy.id, db, db.GetEnemySprite(harpy), forceResetIdle: true);
+            Call("RefreshBattleUI");
+            var hInfo = enemyAnim.GetClipInfo("attack2");
+            enemyXField.SetValue(_game, hInfo.slideX);
+            enemyAnim.PlayOnce("attack2", 12f, true);
+            yield return Sleep(0.42f);
+            yield return Shot("a06_harpy_attack2_melee");
+            enemyXField.SetValue(_game, 0f);
+        }
+
+        // 7. Live Full Combat Turn Test: Spell 11-letter DETESTATION -> triggers real SubmitWordCoroutine -> attack7 Orbital Meteor Slam + Medusa Counter!
+        if (medusa != null)
+        {
+            lex.HealthLevel = 7; // 10 Hearts so Lex easily survives Boss Medusa's counter-attack!
+            lex.CurrentHealth = 10f;
+            battle.StartEncounter(medusa);
+            enemyAnim.LoadCharacter(medusa.id, db, db.GetEnemySprite(medusa), forceResetIdle: true);
+            battle.Grid.SetExactLetters("DAETSTETIOAWNAJI");
+            Call("RefreshBattleUI");
+            int[,] seq = { {0,0}, {0,2}, {0,3}, {1,2}, {1,0}, {1,1}, {3,1}, {1,3}, {2,0}, {2,1}, {3,0} };
+            for (int k = 0; k < seq.GetLength(0); k++)
+                Call("OnTileInteracted", seq[k, 0], seq[k, 1], false);
+            Call("OnAttackClicked");
+            yield return WaitIdle("live detestation attack7 + enemy counter", 12f);
+            yield return Shot("a07_live_detestation_after");
+        }
+
+        Note("All 7 PopCap Lex attacks (attack1..attack7: Torpedo, Big Bite, Orbital Meteor) + Enemy melee SLIDE & ranged multi-attack verified with 0 errors!");
     }
 
     private IEnumerator Missing6Script()

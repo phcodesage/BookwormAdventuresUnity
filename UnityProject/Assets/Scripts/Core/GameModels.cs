@@ -293,6 +293,7 @@ namespace BookwormAdventures.Core
         public GemType SpawnedGem;
         public bool WasCritical;
         public bool UsedQu;
+        public string LexAttackClip;
     }
 
     public class TurnOutcome
@@ -303,6 +304,7 @@ namespace BookwormAdventures.Core
         public float DamageDealtToEnemy;
         public float DamageDealtToLex;
         public string EnemyAttackName;
+        public string EnemyAttackAnim;
         public bool EnemyDefeated;
         public bool LexDefeated;
         public bool LeveledUp;

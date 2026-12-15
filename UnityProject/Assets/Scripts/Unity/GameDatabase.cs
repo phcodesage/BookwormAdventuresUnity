@@ -146,29 +146,42 @@ namespace BookwormAdventures.Unity
             return _creatureLoreById.TryGetValue(creatureId, out var lore) ? lore : null;
         }
 
+        public CharacterAnimData GetAnimMeta(string charId)
+        {
+            if (string.IsNullOrEmpty(charId)) return null;
+            return _animMetaById.TryGetValue(charId, out var meta) ? meta : null;
+        }
+
+        public Sprite[] GetSlicedSheetFrames(string sheetName, int totalFrames)
+        {
+            if (string.IsNullOrEmpty(sheetName) || totalFrames <= 0)
+                return null;
+
+            if (_animFramesCache.TryGetValue(sheetName, out var cached))
+                return cached;
+
+            var tex = Resources.Load<Texture2D>($"Sprites/AnimSheets/{sheetName}_sheet");
+            if (tex == null)
+                return null;
+
+            float fw = tex.width / (float)totalFrames;
+            float fh = tex.height;
+            var arr = new Sprite[totalFrames];
+            for (int i = 0; i < totalFrames; i++)
+            {
+                var rect = new Rect(i * fw, 0f, fw, fh);
+                arr[i] = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), 100f);
+            }
+            _animFramesCache[sheetName] = arr;
+            return arr;
+        }
+
         public Sprite[] GetSlicedAnimFrames(string charId, out CharacterAnimData meta)
         {
             meta = null;
             if (string.IsNullOrEmpty(charId) || !_animMetaById.TryGetValue(charId, out meta))
                 return null;
-
-            if (_animFramesCache.TryGetValue(charId, out var cached))
-                return cached;
-
-            var tex = Resources.Load<Texture2D>($"Sprites/AnimSheets/{charId}_sheet");
-            if (tex == null || meta.totalFrames <= 0)
-                return null;
-
-            float fw = tex.width / (float)meta.totalFrames;
-            float fh = tex.height;
-            var arr = new Sprite[meta.totalFrames];
-            for (int i = 0; i < meta.totalFrames; i++)
-            {
-                var rect = new Rect(i * fw, 0f, fw, fh);
-                arr[i] = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), 100f);
-            }
-            _animFramesCache[charId] = arr;
-            return arr;
+            return GetSlicedSheetFrames(charId, meta.totalFrames);
         }
 
         public Sprite GetSprite(string resourcePath)
