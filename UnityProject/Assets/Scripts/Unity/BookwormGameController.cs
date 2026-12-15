@@ -280,7 +280,10 @@ namespace BookwormAdventures.Unity
         private readonly Text[] _rightLoreAtkNames = new Text[3];
         private readonly GameObject[] _rightLoreAtkRows = new GameObject[3];
         private Text _rightLoreDescText;
-        private readonly LayoutElement[] _altarSlotLayouts = new LayoutElement[MaxAltarTiles];
+        private readonly RectTransform[] _altarSlotRects = new RectTransform[MaxAltarTiles];
+        private readonly float[] _altarSlotTargetX = new float[MaxAltarTiles];
+        private readonly bool[] _altarSlotWasActive = new bool[MaxAltarTiles];
+        private readonly int[] _altarSlotFlyToken = new int[MaxAltarTiles];
         private readonly Image[] _altarSlotInnerGlows = new Image[MaxAltarTiles];
         private readonly Image[] _altarSlotGemGlows = new Image[MaxAltarTiles];
         private readonly Image[] _altarSlotPips = new Image[MaxAltarTiles];
@@ -336,18 +339,6 @@ namespace BookwormAdventures.Unity
             ("vo_whomped", "Characters/overkill_whomped")
         };
 
-        private static readonly (string sfx, string quip)[] LexPokeLines =
-        {
-            ("v_giggle1", "Hehe! That tickles!"),
-            ("lex_burp", "*BURP!* Excuse me!"),
-            ("v_giggle2", "Haha! Let's spell a big word!"),
-            ("v_sneeze", "Achoo! Must be dusty books!"),
-            ("v_iloveyou", "Aw, I love you too!"),
-            ("v_clipsandgiggles", "Let's read 'em the riot act!"),
-            ("lex_wow", "Whoa! Ready for action!"),
-            ("lex_nice", "Watch out, bad guys!")
-        };
-
         private static readonly string[] EnemyTauntLines =
         {
             "Grrr! Don't poke me!",
@@ -366,7 +357,19 @@ namespace BookwormAdventures.Unity
             { "AWESOME!", "lex_awesome" },
             { "EXCELLENT!", "lex_excellent" },
             { "FANTASTIC!", "lex_fantastic" },
-            { "ASTONISHING!", "lex_astonishing" }
+            { "ASTONISHING!", "lex_astonishing" },
+            { "INCREDIBLE!", "lex_incredible" },
+            { "UNBELIEVABLE!", "lex_unbelievable" }
+        };
+
+        private static readonly Dictionary<string, (string text, string sfx)> PopCapSecretWords = new Dictionary<string, (string, string)>
+        {
+            { "TYSEN",   ("Baaaa!", "SheepBleat") },
+            { "JEFF",    ("Cash Money!", "v_cashmoney") },
+            { "STEVE",   ("Cash Money!", "v_cashmoney") },
+            { "JULIE",   ("I love you!", "v_iloveyou") },
+            { "JASON",   ("I love you!", "v_iloveyou") },
+            { "SUKHBIR", ("BUUUUUUUUUUUURP!", "lex_burp") }
         };
 
         private void Awake()
@@ -798,6 +801,21 @@ namespace BookwormAdventures.Unity
                 {
                     if (_enemyInfoPopup != null) _enemyInfoPopup.SetActive(false);
                     if (!_isBusyAnimating && _enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
+                }
+            }
+
+            // Smoothly slide existing spelled word tiles horizontally whenever a new tile is added at the end or removed!
+            float slideFactor = 1f - Mathf.Exp(-24f * Time.deltaTime);
+            for (int i = 0; i < MaxAltarTiles; i++)
+            {
+                if (_altarSlotWasActive[i] && _altarSlotRects[i] != null && _altarSlotBtns[i] != null && _altarSlotBtns[i].gameObject.activeSelf)
+                {
+                    Vector2 ap = _altarSlotRects[i].anchoredPosition;
+                    float dx = _altarSlotTargetX[i] - ap.x;
+                    if (Mathf.Abs(dx) > 0.25f)
+                        _altarSlotRects[i].anchoredPosition = new Vector2(ap.x + dx * slideFactor, 0f);
+                    else if (Mathf.Abs(dx) > 0.001f || Mathf.Abs(ap.y) > 0.001f)
+                        _altarSlotRects[i].anchoredPosition = new Vector2(_altarSlotTargetX[i], 0f);
                 }
             }
 
@@ -1427,12 +1445,6 @@ namespace BookwormAdventures.Unity
                 _tileViews[row, col].PlayPop(1.18f, 0.13f);
                 _tileViews[row, col].PlaySelectLightUp(new Color(1f, 0.94f, 0.35f, 1f));
 
-                // Animate tile gliding smoothly from 4x4 grid up to the spelled word bar at exact PopCap 1:1 size (no scale bounce!)
-                StartCoroutine(FlyTileEffect(
-                    _tileViews[row, col].transform.position,
-                    _altarSlotBtns[targetSlot].transform.position,
-                    tile.DisplayText, tile.Gem, tile.Pips, true, targetSlot));
-
                 if (_tutorialStage == 1)
                 {
                     if (_howToPlayPanel != null) _howToPlayPanel.SetActive(false);
@@ -1447,7 +1459,15 @@ namespace BookwormAdventures.Unity
                     }
                 }
 
+                // Refresh UI FIRST so existing tiles begin sliding left to re-center and the new rightmost end slot
+                // (`targetSlot`) is placed at its exact final centered-row X before the tile glides into it!
                 RefreshBattleUI();
+
+                Vector3 endWorldPos = GetAltarSlotTargetWorldPos(targetSlot);
+                StartCoroutine(FlyTileEffect(
+                    _tileViews[row, col].transform.position,
+                    endWorldPos,
+                    tile.DisplayText, tile.Gem, tile.Pips, true, targetSlot));
             }
         }
 
@@ -1521,16 +1541,19 @@ namespace BookwormAdventures.Unity
                 SetRect(pGo.GetComponent<RectTransform>(), new Vector2(0.74f, 0.04f), new Vector2(0.95f, 0.25f));
             }
 
-            // Hide destination slot invisibly (without scaling!) until the gliding tile arrives
+            // Hide destination slot invisibly (without scaling!) until the gliding tile arrives at the rightmost end!
             CanvasGroup destCg = null;
+            int myToken = 0;
             if (selecting && altarIdx >= 0 && altarIdx < MaxAltarTiles && _altarSlotBtns[altarIdx] != null)
             {
+                myToken = ++_altarSlotFlyToken[altarIdx];
                 destCg = _altarSlotBtns[altarIdx].GetComponent<CanvasGroup>();
                 if (destCg == null) destCg = _altarSlotBtns[altarIdx].gameObject.AddComponent<CanvasGroup>();
                 destCg.alpha = 0f;
             }
 
             // Authentic PopCap TileEngine smooth straight glide at constant 1.0 scale (NO bouncy scaling!)
+            // Dynamically tracks the live end-slot position so rapid multi-taps always land seamlessly at the exact end!
             float dur = 0.12f;
             float t = 0f;
             while (t < dur)
@@ -1538,12 +1561,37 @@ namespace BookwormAdventures.Unity
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
                 float ease = 1f - Mathf.Pow(1f - u, 2.5f);
+                if (selecting && altarIdx >= 0 && altarIdx < MaxAltarTiles)
+                {
+                    if (_altarSlotFlyToken[altarIdx] != myToken || !_altarSlotWasActive[altarIdx])
+                    {
+                        Destroy(ghostGo);
+                        yield break;
+                    }
+                    Vector3 liveEndWorld = GetAltarSlotTargetWorldPos(altarIdx);
+                    localEnd = stageTr.InverseTransformPoint(liveEndWorld);
+                }
                 ghostRt.anchoredPosition = Vector2.Lerp(localStart, localEnd, ease);
                 yield return null;
             }
 
             Destroy(ghostGo);
-            if (destCg != null) destCg.alpha = 1f;
+            if (destCg != null && altarIdx >= 0 && altarIdx < MaxAltarTiles && _altarSlotFlyToken[altarIdx] == myToken)
+                destCg.alpha = 1f;
+        }
+
+        private static float ComputeAltarSlotLocalX(int slotIdx, int wordLen, float tileSize)
+        {
+            return (slotIdx - (wordLen - 1) * 0.5f) * tileSize;
+        }
+
+        private Vector3 GetAltarSlotTargetWorldPos(int slotIdx)
+        {
+            if (_altarTilesRowRect == null) return Vector3.zero;
+            int count = _battle != null ? Mathf.Max(1, _battle.Grid.SelectedTiles.Count) : 1;
+            float size = GetPopCapAltarTileSize(count);
+            float localX = ComputeAltarSlotLocalX(Mathf.Clamp(slotIdx, 0, MaxAltarTiles - 1), count, size);
+            return _altarTilesRowRect.TransformPoint(new Vector3(localX, 0f, 0f));
         }
 
         // Authentic PopCap TileEngine: selected tiles stay EXACT 1:1 with the 4x4 grid tiles (60x60 in our 960x720 stage
@@ -1670,7 +1718,8 @@ namespace BookwormAdventures.Unity
 
             // PHASE 1: Quick PopCap Tile Light-Up Flash -> IMMEDIATELY REMOVE floating spelled word tiles so Attack animation is 100% unobstructed!
             _audio.PlaySfx("word_power", 0.9f);
-            if (WordPowerVoices.TryGetValue(outcome.WordResult.WordPowerLabel, out string wpVoice))
+            if (outcome.WordResult != null && outcome.WordResult.Word != _lastSpokenWord
+                && WordPowerVoices.TryGetValue(outcome.WordResult.WordPowerLabel, out string wpVoice))
                 _audio.PlaySfx(wpVoice, 1.0f);
 
             int nLit = Mathf.Min(usedTileCount, MaxAltarTiles);
@@ -2668,7 +2717,15 @@ namespace BookwormAdventures.Unity
 
         // Authentic PopCap Lex.luc:GetIdleFrameName / GetWalkFrameName (Book 3 Ch 6-7 Lex is sad!)
         private bool IsLexSadChapter() => !_isArenaMode && _campaign != null && _campaign.CurrentBookIndex == 2 && (_campaign.CurrentChapterIndex == 5 || _campaign.CurrentChapterIndex == 6);
-        private string GetLexIdleClip() => (IsLexSadChapter() && _lexAnim != null && _lexAnim.HasClip("idlesad")) ? "idlesad" : "idle";
+        private string GetLexIdleClip()
+        {
+            if (IsLexSadChapter() && _lexAnim != null && _lexAnim.HasClip("idlesad"))
+                return "idlesad";
+            if (_lex != null && _lex.MaxHealth > 0f && (_lex.CurrentHealth / _lex.MaxHealth) <= 0.25f
+                && _lexAnim != null && _lexAnim.HasClip("idlefear"))
+                return "idlefear";
+            return "idle";
+        }
         private string GetLexWalkClip() => (IsLexSadChapter() && _lexAnim != null && _lexAnim.HasClip("walksad")) ? "walksad" : "walk";
 
         private void HideAndResetGravestone()
@@ -3930,6 +3987,8 @@ namespace BookwormAdventures.Unity
         {
             for (int i = 0; i < MaxAltarTiles; i++)
             {
+                _altarSlotWasActive[i] = false;
+                _altarSlotFlyToken[i]++;
                 if (_altarSlotBtns[i] != null)
                 {
                     _altarSlotBtns[i].transform.localScale = Vector3.one;
@@ -4270,18 +4329,48 @@ namespace BookwormAdventures.Unity
             if (_enemyInfoPopup != null) _enemyInfoPopup.SetActive(false);
             if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
 
-            // Play rotating PopCap Lex voice easter egg (giggle, burp, sneeze, I love you!) + happy jump & sparkles!
-            var poke = LexPokeLines[_lexPokeIndex % LexPokeLines.Length];
+            // EXACT PopCap Lex.luc:ClickedLex (L1595-L1634) + PAMAnimator.luc (L370-L377) secret click sequence:
+            //  Clicks 1, 2, 3, 5, 6 -> clickgiggle (v_giggle1 / v_giggle2)
+            //  Clicks 4 & 7         -> clicksneeze ("ACCHUU!!" full 20-frame sneeze + puff + bowtie spin + v_sneeze!)
+            //  Click 8              -> clickburp   ("BUUUUUURP!" full 20-frame burp + lex_burp at t=0.60s!) -> resets to 0
             _lexPokeIndex++;
-            _audio.PlaySfx(poke.sfx, 1.0f);
-            if (_lexAnim != null) _lexAnim.PlayOnce("victory", fps: 13f, returnToIdle: true);
-            StartCoroutine(PlayLexPokeHopCoroutine());
-            StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 6, "blue"));
+            string quip;
+            if (_lexPokeIndex == 4 || _lexPokeIndex == 7)
+            {
+                quip = "Ah... ah... ACHOO!";
+                _audio.PlaySfx("v_sneeze", 1.0f);
+                if (_lexAnim != null && _lexAnim.HasClip("clicksneeze"))
+                    _lexAnim.PlayOnce("clicksneeze", fps: 11.2f, returnToIdle: true);
+                else if (_lexAnim != null)
+                    _lexAnim.PlayOnce("victory", fps: 13f, returnToIdle: true);
+                StartCoroutine(PlayDelayedLexSneezePuffCoroutine(1.18f));
+            }
+            else if (_lexPokeIndex >= 8)
+            {
+                _lexPokeIndex = 0;
+                quip = "BUUUUUURP!";
+                if (_lexAnim != null && _lexAnim.HasClip("clickburp"))
+                    _lexAnim.PlayOnce("clickburp", fps: 7.6f, returnToIdle: true);
+                else if (_lexAnim != null)
+                    _lexAnim.PlayOnce("victory", fps: 13f, returnToIdle: true);
+                StartCoroutine(PlayDelayedSfxCoroutine("lex_burp", 0.60f, 1.0f));
+            }
+            else
+            {
+                bool g2 = (_lexPokeIndex % 2 == 0);
+                quip = g2 ? "Teehee!" : "Hehehe!";
+                StartCoroutine(PlayDelayedSfxCoroutine(g2 ? "v_giggle2" : "v_giggle1", 0.03f, 1.0f));
+                if (_lexAnim != null && _lexAnim.HasClip("clickgiggle"))
+                    _lexAnim.PlayOnce("clickgiggle", fps: 16.5f, returnToIdle: true);
+                else if (_lexAnim != null)
+                    _lexAnim.PlayOnce("victory", fps: 13f, returnToIdle: true);
+                StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 5, "blue"));
+            }
 
             // Pop cute Lex comic speech bubble above Lex's head!
             if (_lexSpeechBubble != null)
             {
-                _lexSpeechText.text = poke.quip;
+                _lexSpeechText.text = quip;
                 _lexSpeechBubble.SetActive(true);
                 StartCoroutine(PopBannerSlam(_lexSpeechBubble.GetComponent<RectTransform>()));
             }
@@ -4386,18 +4475,19 @@ namespace BookwormAdventures.Unity
             _enemyPopupTimer = 5.0f;
         }
 
-        private IEnumerator PlayLexPokeHopCoroutine()
+        private IEnumerator PlayDelayedSfxCoroutine(string sfx, float delay, float volume)
         {
-            float t = 0f;
-            float dur = 0.30f;
-            while (t < dur)
-            {
-                t += Time.deltaTime;
-                float u = Mathf.Clamp01(t / dur);
-                _lexAnimY = Mathf.Sin(u * Mathf.PI) * 0.09f;
-                yield return null;
-            }
-            _lexAnimY = 0f;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _audio?.PlaySfx(sfx, volume);
+        }
+
+        private IEnumerator PlayDelayedLexSneezePuffCoroutine(float delay)
+        {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            if (_lexSpeechBubble != null && _lexSpeechBubble.activeSelf && _lexSpeechText != null)
+                _lexSpeechText.text = "ACHOO!!";
+            if (_lexSpriteImage != null)
+                StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position + new Vector3(44f, 4f, 0f), 6, "blue"));
         }
 
         private IEnumerator PlayEnemyPokeShakeCoroutine()
@@ -5644,20 +5734,18 @@ namespace BookwormAdventures.Unity
             altarRow.transform.SetParent(_battleStage.transform, false);
             _altarTilesRowRect = altarRow.AddComponent<RectTransform>();
             SetRect(_altarTilesRowRect, new Vector2(0.14f, 0.675f), new Vector2(0.86f, 0.835f));
-            var ahl = altarRow.AddComponent<HorizontalLayoutGroup>();
-            ahl.spacing = 0; // Authentic PopCap flush spelled tiles (0px gap!)
-            ahl.childForceExpandWidth = false;
-            ahl.childForceExpandHeight = false;
-            ahl.childAlignment = TextAnchor.MiddleCenter;
 
             for (int i = 0; i < MaxAltarTiles; i++)
             {
                 int slotIdx = i;
                 var st = CreatePanel($"AltarTile_{i}", altarRow.transform, Color.white, _db.GetSprite("Sliced/tile_basic_selected"));
-                var le = st.AddComponent<LayoutElement>();
-                le.preferredWidth = 60;
-                le.preferredHeight = 60;
-                _altarSlotLayouts[i] = le;
+                var stRt = st.GetComponent<RectTransform>();
+                stRt.anchorMin = new Vector2(0.5f, 0.5f);
+                stRt.anchorMax = new Vector2(0.5f, 0.5f);
+                stRt.pivot = new Vector2(0.5f, 0.5f);
+                stRt.sizeDelta = new Vector2(60, 60);
+                stRt.anchoredPosition = Vector2.zero;
+                _altarSlotRects[i] = stRt;
                 var btn = st.AddComponent<Button>();
                 btn.onClick.AddListener(() => OnAltarTileClicked(slotIdx));
 
@@ -6961,10 +7049,17 @@ namespace BookwormAdventures.Unity
                 {
                     _altarSlotBtns[i].gameObject.SetActive(true);
                     _altarSlotBtns[i].transform.localScale = Vector3.one;
-                    if (_altarSlotLayouts[i] != null)
+                    float targetX = ComputeAltarSlotLocalX(i, sel.Count, floatingTileSize);
+                    _altarSlotTargetX[i] = targetX;
+                    if (_altarSlotRects[i] != null)
                     {
-                        _altarSlotLayouts[i].preferredWidth = floatingTileSize;
-                        _altarSlotLayouts[i].preferredHeight = floatingTileSize;
+                        _altarSlotRects[i].sizeDelta = new Vector2(floatingTileSize, floatingTileSize);
+                        if (!_altarSlotWasActive[i])
+                        {
+                            // Newly added tile at the rightmost end snaps straight to its exact final slot so FlyTileEffect lands dead-on!
+                            _altarSlotRects[i].anchoredPosition = new Vector2(targetX, 0f);
+                            _altarSlotWasActive[i] = true;
+                        }
                     }
                     _altarSlotImgs[i].sprite = _db.GetSprite(TileView.GetTileSpritePath(sel[i].Gem, true));
                     _altarSlotImgs[i].color = Color.white;
@@ -6990,6 +7085,9 @@ namespace BookwormAdventures.Unity
                 }
                 else
                 {
+                    _altarSlotWasActive[i] = false;
+                    var cg = _altarSlotBtns[i].GetComponent<CanvasGroup>();
+                    if (cg != null) cg.alpha = 1f;
                     _altarSlotBtns[i].gameObject.SetActive(false);
                 }
             }
@@ -7043,29 +7141,53 @@ namespace BookwormAdventures.Unity
             }
             else if (preview.IsValid)
             {
-                // PopCap keeps arena clean beneath spelled tiles — Word Power label shows ONLY in Lex's comic speech bubble!
+                // PopCap TileEngine.luc (L791-L818): keep arena clean beneath spelled tiles, show Lex's white comic Word-Power
+                // bubble ("GOOD!", "WOW!", "NICE!", ..., or PopCap secret words!) AND immediately play pitch-shifted
+                // SOUND_WORD_POWER + Lex's official voice clip (lex_good, lex_wow, lex_nice, etc.)!
                 _wordPowerSubText.text = "";
                 _attackBtnImage.sprite = _db.GetSprite("Sliced/btn_attack_normal");
-                // Pop Lex's authentic white comic Word-Power speech bubble ("GOOD!", "WOW!", "ASTONISHING!", etc.) above Lex's head!
-                if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && preview.Word.Length >= 3 && _tutorialStage == 0)
+
+                bool isSecret = PopCapSecretWords.TryGetValue(preview.Word, out var secretEgg);
+                string bubbleLabel = isSecret ? secretEgg.text : preview.WordPowerLabel;
+                bool showLexBubble = preview.Word.Length >= 3 && (_tutorialStage == 0 || isSecret);
+
+                if (_lexPopupTimer <= 0f && _lexSpeechBubble != null)
                 {
-                    _lexSpeechText.text = preview.WordPowerLabel;
-                    _lexSpeechBubble.SetActive(true);
+                    if (showLexBubble && !string.IsNullOrEmpty(bubbleLabel))
+                    {
+                        _lexSpeechText.text = bubbleLabel;
+                        _lexSpeechBubble.SetActive(true);
+                    }
+                    else
+                    {
+                        _lexSpeechBubble.SetActive(false);
+                    }
                 }
-                else if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && (preview.Word.Length < 3 || _tutorialStage != 0))
-                {
-                    _lexSpeechBubble.SetActive(false);
-                }
-                if (preview.Word != _lastSpokenWord && preview.Word.Length >= 5)
+
+                if (preview.Word != _lastSpokenWord && showLexBubble)
                 {
                     _lastSpokenWord = preview.Word;
-                    _audio.PlaySfx("word_power", 0.55f);
+                    float wpPitch = 0.88f + Mathf.Clamp(preview.EffectiveLength - 3, 0, 10) * 0.055f;
+                    _audio.PlaySfxPitched("word_power", wpPitch, 0.68f);
+
+                    if (isSecret)
+                    {
+                        _audio.PlaySfx(secretEgg.sfx, 1.0f);
+                        if (preview.Word == "SUKHBIR" && _lexAnim != null && _lexAnim.HasClip("clickburp"))
+                            _lexAnim.PlayOnce("clickburp", fps: 7.6f, returnToIdle: true);
+                    }
+                    else if (!string.IsNullOrEmpty(preview.WordPowerLabel)
+                        && WordPowerVoices.TryGetValue(preview.WordPowerLabel, out string liveVoice))
+                    {
+                        _audio.PlaySfx(liveVoice, 1.0f);
+                    }
                 }
             }
             else
             {
                 _wordPowerSubText.text = "";
                 _attackBtnImage.sprite = _db.GetSprite("Sliced/btn_attack_disabled");
+                _lastSpokenWord = "";
                 if (_lexPopupTimer <= 0f && _lexSpeechBubble != null)
                     _lexSpeechBubble.SetActive(false);
             }

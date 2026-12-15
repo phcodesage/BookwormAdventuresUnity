@@ -206,12 +206,25 @@ public class SmokeDriver : MonoBehaviour
         battle.Grid.GetTile(2, 2).Gem = GemType.Emerald; // 'D'
         Call("RefreshBattleUI");
 
-        // Spell B-E-D-S -> verify ONLY tight wordpower_glow + pips + gem glow + Attack button fx_attackbutton.pam glow!
+        // Spell B-E-D-S one tile at a time -> verify each new tile glides to the rightmost end, exact 60px spacing,
+        // Lex immediately speaks the valid word voice (_lastSpokenWord == "BEDS"), tight wordpower_glow & Attack glow!
         Call("OnTileInteracted", 0, 0, false); // B
+        yield return Sleep(0.05f);
         Call("OnTileInteracted", 1, 2, false); // E (Garnet)
+        yield return Sleep(0.05f);
         Call("OnTileInteracted", 2, 2, false); // D (Emerald)
+        yield return Sleep(0.05f);
         Call("OnTileInteracted", 2, 3, false); // S
         yield return Sleep(0.28f);
+        var altarRects = (RectTransform[])Get("_altarSlotRects");
+        string spokenWord = (string)Get("_lastSpokenWord");
+        Note($"ALTAR_X x0={altarRects[0].anchoredPosition.x:0.0} x1={altarRects[1].anchoredPosition.x:0.0} x2={altarRects[2].anchoredPosition.x:0.0} x3={altarRects[3].anchoredPosition.x:0.0} spoken='{spokenWord}'");
+        if (!(altarRects[0].anchoredPosition.x < altarRects[1].anchoredPosition.x &&
+              altarRects[1].anchoredPosition.x < altarRects[2].anchoredPosition.x &&
+              altarRects[2].anchoredPosition.x < altarRects[3].anchoredPosition.x))
+            throw new Exception("Altar tiles were not monotonically ordered left-to-right at the end!");
+        if (spokenWord != "BEDS")
+            throw new Exception($"Expected Lex to immediately speak valid word 'BEDS', got '{spokenWord}'");
         yield return Shot("wg01_beds_word_and_attack_glow");
 
         // Hit Attack -> verify floating word tiles are IMMEDIATELY REMOVED while Lex attacks!
@@ -229,6 +242,19 @@ public class SmokeDriver : MonoBehaviour
         yield return WaitIdle("beds attack finish", 12f);
         yield return Sleep(0.15f);
         yield return Shot("wg03_best_words_with_gems");
+
+        // Tap Lex 4 times -> verify authentic PopCap Lex.luc ClickedLex clicksneeze ("ACHOO!!") animation plays!
+        var lexAnim = (PopCapSpriteAnimator)Get("_lexAnim");
+        for (int k = 0; k < 4; k++) Call("OnLexTouched");
+        // Close stats box so Lex's full sneeze puff & spinning bowtie are 100% unobstructed in screenshot!
+        var statsPop = (GameObject)Get("_lexStatsPopup");
+        if (statsPop != null) statsPop.SetActive(false);
+        string sneezeClip = lexAnim != null ? lexAnim.CurrentClipName : "";
+        yield return Sleep(1.22f); // right on the white sneeze puff & spinning bowtie impact frame!
+        yield return Shot("wg04_lex_achoo_sneeze");
+        Note($"LEX_ACHOO clip='{sneezeClip}' bubble='{((Text)Get("_lexSpeechText"))?.text}'");
+        if (sneezeClip != "clicksneeze")
+            throw new Exception($"Expected Lex 4th tap to play 'clicksneeze', got '{sneezeClip}'");
     }
 
     private IEnumerator StyleFxScript()
