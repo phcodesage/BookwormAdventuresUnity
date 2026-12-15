@@ -43,6 +43,7 @@ namespace BookwormAdventures.Unity
         private GameObject _pauseDialogOverlay;
         private GameObject _levelUpOverlay;
         private GameObject _chapterCompleteOverlay;
+        private MiniGames _mini;
 
         // Pause Menu & Victory Summary UI
         private Text _pauseAudioBtnText;
@@ -332,7 +333,11 @@ namespace BookwormAdventures.Unity
             // Android Back button toggles Pause Menu in Battle or navigates back
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (_battleScreen != null && _battleScreen.activeSelf)
+                if (_mini != null && _mini.IsOpen)
+                {
+                    _mini.SendMessage("Close");
+                }
+                else if (_battleScreen != null && _battleScreen.activeSelf)
                 {
                     TogglePauseMenu();
                 }
@@ -570,6 +575,7 @@ namespace BookwormAdventures.Unity
             _levelUpOverlay.SetActive(false);
             if (_chapterCompleteOverlay != null) _chapterCompleteOverlay.SetActive(false);
             if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
+            if (_mini != null && screen != GameScreen.MainMenu) _mini.gameObject.SendMessage("HideAll", SendMessageOptions.DontRequireReceiver);
             _menuScreen.SetActive(screen == GameScreen.MainMenu);
             _mapScreen.SetActive(screen == GameScreen.BookMap);
             _battleScreen.SetActive(screen == GameScreen.Battle);
@@ -2090,6 +2096,8 @@ namespace BookwormAdventures.Unity
             BuildPauseMenuDialog(_safeAreaRoot);
             BuildLevelUpOverlay(_safeAreaRoot);
             BuildChapterCompleteOverlay(_safeAreaRoot);
+            _mini = gameObject.AddComponent<MiniGames>();
+            _mini.Build(_safeAreaRoot, _db, _audio, _font, () => ShowScreen(GameScreen.MainMenu));
         }
 
         private void BuildMainMenuScreen(Transform root)
@@ -2143,10 +2151,17 @@ namespace BookwormAdventures.Unity
             }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.18f, 0.55f, 0.26f), 24);
             SetRect(quickBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.29f), new Vector2(0.68f, 0.41f));
 
+            var miniBtn = CreateStyledButton("MiniGamesBtn", _menuScreen.transform, "MINI-GAMES", () =>
+            {
+                _audio.PlaySfx("click1", 0.9f);
+                _mini.Open();
+            }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.20f, 0.35f, 0.62f), 24);
+            SetRect(miniBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.14f), new Vector2(0.68f, 0.26f));
+
             var touchNote = CreateText("TouchHint", _menuScreen.transform, 17, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.78f));
             touchNote.text = "Tap OR Drag your finger across tiles to spell!  (167,624 Words | 3 Books | 155 Enemies)";
             AddOutline(touchNote.gameObject, Color.black);
-            SetRect(touchNote.rectTransform, new Vector2(0.08f, 0.03f), new Vector2(0.92f, 0.11f));
+            SetRect(touchNote.rectTransform, new Vector2(0.08f, 0.01f), new Vector2(0.92f, 0.09f));
         }
 
         private void BuildBookMapScreen(Transform root)

@@ -26,6 +26,13 @@ namespace BookwormAdventures.Core
             }
         }
 
+        /// <summary>Random valid word of an exact length (used by Word Master).</summary>
+        public string PickRandom(int length, System.Random rng)
+        {
+            var pool = _words.Where(w => w.Length == length && w.All(ch => ch >= 'A' && ch <= 'Z')).ToList();
+            return pool.Count == 0 ? null : pool[rng.Next(pool.Count)];
+        }
+
         public void AddWord(string word)
         {
             if (!string.IsNullOrWhiteSpace(word))

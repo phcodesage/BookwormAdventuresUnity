@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BookwormCoreTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2d6a195612c2fa3d2fb90bb2f8ee53e249ec17cc")]
 [assembly: System.Reflection.AssemblyProductAttribute("BookwormCoreTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BookwormCoreTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
