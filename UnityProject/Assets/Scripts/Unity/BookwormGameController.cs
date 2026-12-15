@@ -45,11 +45,31 @@ namespace BookwormAdventures.Unity
         private GameObject _chapterCompleteOverlay;
         private MiniGames _mini;
         private StoryDialogOverlay _storyDialog;
+        private ComicCutsceneOverlay _comicCutscene;
         private TomeOfKnowledgeOverlay _tome;
         private HallOfFameOverlay _hofOverlay;
         private OptionsAndHelpOverlay _optionsOverlay;
         private HallOfFameStats _hofStats;
         private readonly HashSet<string> _seenMapDialogs = new HashSet<string>();
+        private bool _seenIntroCutscene = false;
+
+        // Interactive First-Battle "How to Play" Tutorial, Side Velvet Curtains & "Best words" Scroll
+        private static readonly (int r, int c)[] TutorialPlayOrder = { (1, 0), (3, 1), (0, 2), (2, 3) };
+        private int _tutorialStage = 0; // 0 = off, 1 = Wave 1 P-L-A-Y, 2 = Wave 2 Keep Spelling
+        private int _tutorialStep = 0;  // 0..3 = next tile, 4 = ready to Attack
+        private GameObject _howToPlayPanel;
+        private GameObject _hintArrowBox;
+        private RectTransform _hintArrowBoxRt;
+        private Text _hintArrowBoxText;
+        private RectTransform _hintArrowBoxPtrRt;
+        private RectTransform _tutorialTileArrowRt;
+        private GameObject _combatLogBarGo;
+        private Image _leftTrayCurtain;
+        private Image _rightTrayCurtain;
+        private bool _leftCurtainOpen = true;
+        private bool _rightCurtainOpen = true;
+        private readonly List<(string word, float dmg)> _battleBestWords = new List<(string, float)>();
+        private readonly Transform[] _bestWordRowContainers = new Transform[3];
 
         // Arena Mode (Timed Survival Gauntlet) state & UI
         private bool _isArenaMode = false;
@@ -348,11 +368,13 @@ namespace BookwormAdventures.Unity
             PlayerPrefs.SetInt("BWA_PotPUR", _lex.PurifyPotions);
             PlayerPrefs.SetString("BWA_Completed", string.Join(",", _completedChapters));
             PlayerPrefs.SetString("BWA_Treasures", string.Join(",", _lex.UnlockedTreasures));
+            PlayerPrefs.SetInt("BWA_SeenIntro", _seenIntroCutscene ? 1 : 0);
             PlayerPrefs.Save();
         }
 
         private void LoadProgress()
         {
+            _seenIntroCutscene = PlayerPrefs.GetInt("BWA_SeenIntro", 0) == 1;
             if (!PlayerPrefs.HasKey("BWA_Level")) return;
             _lex.Level = Mathf.Max(1, PlayerPrefs.GetInt("BWA_Level", 1));
             _lex.XP = Mathf.Max(0, PlayerPrefs.GetInt("BWA_XP", 0));
@@ -413,7 +435,11 @@ namespace BookwormAdventures.Unity
             // Android Back button toggles Pause Menu in Battle or navigates back
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (_mini != null && _mini.IsOpen)
+                if (_comicCutscene != null && _comicCutscene.IsOpen)
+                {
+                    _comicCutscene.RequestSkip();
+                }
+                else if (_mini != null && _mini.IsOpen)
                 {
                     _mini.SendMessage("Close");
                 }
@@ -465,6 +491,7 @@ namespace BookwormAdventures.Unity
                 AnimateBattleLoop();
                 bool modalOpen = _pauseDialogOverlay.activeSelf
                     || (_storyDialog != null && _storyDialog.IsOpen)
+                    || (_comicCutscene != null && _comicCutscene.IsOpen)
                     || (_optionsOverlay != null && _optionsOverlay.IsOpen)
                     || (_bossSplashOverlay != null && _bossSplashOverlay.activeSelf)
                     || (_treasureUnlockOverlay != null && _treasureUnlockOverlay.activeSelf);
@@ -617,6 +644,32 @@ namespace BookwormAdventures.Unity
                 _attackBtnRect.localScale = new Vector3(s, s, 1f);
             }
 
+            // Animate bouncing PopCap golden tutorial arrow over next guided tile (`P -> L -> A -> Y`)!
+            if (_tutorialTileArrowRt != null)
+            {
+                bool showTileArr = _tutorialStage == 1 && _tutorialStep < TutorialPlayOrder.Length
+                    && !_isBusyAnimating && (_storyDialog == null || !_storyDialog.IsOpen);
+                _tutorialTileArrowRt.gameObject.SetActive(showTileArr);
+                if (showTileArr)
+                {
+                    var (tr, tc) = TutorialPlayOrder[_tutorialStep];
+                    var tv = _tileViews[tr, tc];
+                    if (tv != null)
+                    {
+                        float bounce = Mathf.Abs(Mathf.Sin(Time.time * 5.2f)) * 12f;
+                        Vector3 localTile = _battleScreen.transform.InverseTransformPoint(tv.transform.position);
+                        _tutorialTileArrowRt.anchoredPosition = new Vector2(localTile.x, localTile.y + 34f + bounce);
+                    }
+                }
+            }
+
+            // Gently bob the attached pointer arrow beneath the `★ Hint! ★` box!
+            if (_hintArrowBoxPtrRt != null && _hintArrowBox != null && _hintArrowBox.activeSelf)
+            {
+                float bob = Mathf.Sin(Time.time * 6.0f) * 4.5f;
+                _hintArrowBoxPtrRt.anchoredPosition = new Vector2(0f, bob);
+            }
+
             // While the PopCap Loading / Title Animation is open, let it handle taps/Space/Enter exclusively
             if (_loadingScreen != null && _loadingScreen.IsOpen)
                 return;
@@ -715,6 +768,7 @@ namespace BookwormAdventures.Unity
             if (_chapterCompleteOverlay != null) _chapterCompleteOverlay.SetActive(false);
             if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
             if (_storyDialog != null) _storyDialog.ForceClose();
+            if (_comicCutscene != null) _comicCutscene.ForceClose();
             if (_tome != null) _tome.HideAll();
             if (_hofOverlay != null) _hofOverlay.HideAll();
             if (_optionsOverlay != null) _optionsOverlay.HideAll();
@@ -803,14 +857,32 @@ namespace BookwormAdventures.Unity
             _selectedBookIdx = bookIdx;
             _selectedChapterIdx = chapterIdx;
             _campaign.SelectChapter(bookIdx, chapterIdx);
+
+            // Reset Best Words scroll & tutorial overlays for the new chapter
+            _battleBestWords.Clear();
+            RefreshBestWordsScroll();
+            if (_howToPlayPanel != null) _howToPlayPanel.SetActive(false);
+            if (_hintArrowBox != null) _hintArrowBox.SetActive(false);
+            if (_tutorialTileArrowRt != null) _tutorialTileArrowRt.gameObject.SetActive(false);
+
+            bool runIntroTutorial = (bookIdx == 0 && chapterIdx == 0 && !_completedChapters.Contains("0-0"));
+            _tutorialStage = runIntroTutorial ? 1 : 0;
+            _tutorialStep = 0;
+            SetSideCurtainsImmediate(leftOpen: !runIntroTutorial, rightOpen: !runIntroTutorial);
+
             var enemy = _campaign.GetCurrentWaveEnemy();
             if (enemy != null)
             {
                 _battle.StartEncounter(enemy);
-                _battle.Grid.FillFreshBoard();
+                if (runIntroTutorial)
+                    _battle.Grid.SetExactLetters("SFAEPFUNRJDYTLIS");
+                else
+                    _battle.Grid.FillFreshBoard();
                 if (_enemyAnim != null)
                     _enemyAnim.LoadCharacter(enemy.id, _db, _db.GetEnemySprite(enemy), forceResetIdle: true);
-                SetCombatLog($"{_campaign.CurrentChapter.title} - Defeat {enemy.name}!");
+                SetCombatLog(runIntroTutorial
+                    ? "Spell 'P-L-A-Y' to begin!"
+                    : $"{_campaign.CurrentChapter.title} - Defeat {enemy.name}!");
             }
             ShowScreen(GameScreen.Battle);
             PlayBoardDropAnimation();
@@ -821,6 +893,19 @@ namespace BookwormAdventures.Unity
         {
             _isBusyAnimating = true;
             yield return StartCoroutine(SlideEnemyInCoroutine());
+
+            if (_tutorialStage == 1)
+            {
+                if (_howToPlayPanel != null)
+                {
+                    _howToPlayPanel.SetActive(true);
+                    _howToPlayPanel.transform.SetAsLastSibling();
+                }
+                if (_tutorialTileArrowRt != null) _tutorialTileArrowRt.transform.SetAsLastSibling();
+                _isBusyAnimating = false;
+                RefreshBattleUI();
+                yield break;
+            }
 
             if (_storyDialog != null)
             {
@@ -845,6 +930,8 @@ namespace BookwormAdventures.Unity
                     yield return StartCoroutine(_storyDialog.PlayCustomSequenceCoroutine(fallback));
                 }
             }
+            if (_battle.CurrentEnemy != null)
+                ShowEnemyBanterBubble(_battle.CurrentEnemy.Data, 3.2f);
             _isBusyAnimating = false;
         }
 
@@ -908,6 +995,15 @@ namespace BookwormAdventures.Unity
             }
 
             _campaign.SelectChapter(0, 0);
+            _tutorialStage = 0;
+            _tutorialStep = 0;
+            _battleBestWords.Clear();
+            RefreshBestWordsScroll();
+            SetSideCurtainsImmediate(leftOpen: true, rightOpen: true);
+            if (_howToPlayPanel != null) _howToPlayPanel.SetActive(false);
+            if (_hintArrowBox != null) _hintArrowBox.SetActive(false);
+            if (_tutorialTileArrowRt != null) _tutorialTileArrowRt.gameObject.SetActive(false);
+
             var firstFoe = _arenaRoster[0];
             _battle.StartEncounter(firstFoe);
             _battle.Grid.FillFreshBoard();
@@ -1059,6 +1155,33 @@ namespace BookwormAdventures.Unity
             if (_lexStatsPopup != null && _lexStatsPopup.activeSelf) _lexStatsPopup.SetActive(false);
             if (_enemyInfoPopup != null && _enemyInfoPopup.activeSelf) _enemyInfoPopup.SetActive(false);
 
+            // Wave 2 tutorial hint dismisses cleanly on first tile tap
+            if (_tutorialStage == 2)
+            {
+                _tutorialStage = 0;
+                if (_hintArrowBox != null) _hintArrowBox.SetActive(false);
+            }
+
+            // Guided Wave 1 "Spell P-L-A-Y" tutorial enforces tapping P(1,0) -> L(3,1) -> A(0,2) -> Y(2,3)
+            if (_tutorialStage == 1)
+            {
+                if (_tutorialStep >= TutorialPlayOrder.Length)
+                {
+                    _audio.PlaySfx("click2", 0.6f);
+                    return;
+                }
+                var (expR, expC) = TutorialPlayOrder[_tutorialStep];
+                if (row != expR || col != expC)
+                {
+                    if (!isDrag)
+                    {
+                        _audio.PlaySfx("click2", 0.5f);
+                        _tileViews[expR, expC].PlayPop(1.22f, 0.16f);
+                    }
+                    return;
+                }
+            }
+
             var tile = _battle.Grid.GetTile(row, col);
             if (!tile.CanSelect)
             {
@@ -1094,6 +1217,20 @@ namespace BookwormAdventures.Unity
                     _altarSlotBtns[targetSlot].transform.position,
                     tile.DisplayText, tile.Gem, true, targetSlot));
 
+                if (_tutorialStage == 1)
+                {
+                    if (_howToPlayPanel != null) _howToPlayPanel.SetActive(false);
+                    _tutorialStep++;
+                    if (_tutorialStep >= TutorialPlayOrder.Length)
+                    {
+                        if (_tutorialTileArrowRt != null) _tutorialTileArrowRt.gameObject.SetActive(false);
+                        ShowHintArrowBox(
+                            "<color=#FF4A38>Click to attack!</color>\n<size=14><color=#F5ECD8>(tap the glowing Attack button)</color></size>",
+                            new Vector2(0.355f, 0.125f), new Vector2(0.645f, 0.305f));
+                        SetCombatLog("Great! Tap the green Attack button!");
+                    }
+                }
+
                 RefreshBattleUI();
             }
         }
@@ -1101,6 +1238,7 @@ namespace BookwormAdventures.Unity
         private void OnAltarTileClicked(int slotIdx)
         {
             if (_isBusyAnimating || _pauseDialogOverlay.activeSelf) return;
+            if (_tutorialStage == 1) return; // Lock guided P-L-A-Y sequence until player clicks Attack!
             if (slotIdx < 0 || slotIdx >= _battle.Grid.SelectedTiles.Count) return;
 
             Vector3 fromPos = _altarSlotBtns[slotIdx].transform.position;
@@ -1116,7 +1254,7 @@ namespace BookwormAdventures.Unity
 
         private void OnClearWordClicked()
         {
-            if (_isBusyAnimating || _pauseDialogOverlay.activeSelf) return;
+            if (_isBusyAnimating || _pauseDialogOverlay.activeSelf || _tutorialStage == 1) return;
             if (_battle.Grid.SelectedTiles.Count == 0) return;
 
             _audio.PlaySfx("click2", 0.8f);
@@ -1191,6 +1329,13 @@ namespace BookwormAdventures.Unity
         private void OnAttackClicked()
         {
             if (_isBusyAnimating || _pauseDialogOverlay.activeSelf) return;
+            if (_tutorialStage == 1 && _tutorialStep < TutorialPlayOrder.Length)
+            {
+                _audio.PlaySfx("buzzer", 0.7f);
+                var (expR, expC) = TutorialPlayOrder[_tutorialStep];
+                _tileViews[expR, expC].PlayPop(1.22f, 0.16f);
+                return;
+            }
             var preview = _battle.PreviewCurrentWord();
             if (!preview.IsValid)
             {
@@ -1213,6 +1358,9 @@ namespace BookwormAdventures.Unity
             if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
             if (_lexStatsPopup != null) _lexStatsPopup.SetActive(false);
             if (_lexHintBanner != null) _lexHintBanner.SetActive(false);
+            if (_howToPlayPanel != null) _howToPlayPanel.SetActive(false);
+            if (_hintArrowBox != null) _hintArrowBox.SetActive(false);
+            if (_tutorialTileArrowRt != null) _tutorialTileArrowRt.gameObject.SetActive(false);
 
             var preview = _battle.PreviewCurrentWord();
             int usedTileCount = _battle.Grid.SelectedTiles.Count;
@@ -1222,11 +1370,24 @@ namespace BookwormAdventures.Unity
             float lexHpBefore = _lex.CurrentHealth;
 
             // Execute core combat logic (we animate the visual timeline step by step!)
+            bool wasWave1Tutorial = (_tutorialStage == 1);
+            if (wasWave1Tutorial) _tutorialStage = 0; // Restore full-brightness board immediately upon P-L-A-Y refill!
             var outcome = _battle.SubmitCurrentWord();
             if (!outcome.PlayerActionSucceeded)
             {
                 _isBusyAnimating = false;
                 yield break;
+            }
+            // Authentic PopCap IntroTutorial rule: spelling 'P-L-A-Y' ALWAYS vanquishes Wave 1 Trojan Spearman in one strike!
+            if (wasWave1Tutorial && _battle.CurrentEnemy != null && !_battle.CurrentEnemy.IsDead)
+            {
+                _battle.CurrentEnemy.CurrentHealth = 0f;
+                outcome.DamageDealtToEnemy = Mathf.Max(outcome.DamageDealtToEnemy, enemyHpBefore);
+                outcome.EnemyDefeated = true;
+                outcome.DamageDealtToLex = 0f;
+                outcome.EnemyAttackName = "";
+                _lex.CurrentHealth = lexHpBefore;
+                outcome.Message = $"Lex spelled {outcome.WordResult.Word} ({outcome.WordResult.WordPowerLabel}) for {outcome.DamageDealtToEnemy:0.##} Heart! Trojan Spearman vanquished!";
             }
             _chWordsSpelled++;
             if (outcome.WordResult != null && outcome.WordResult.Word != null)
@@ -1234,6 +1395,7 @@ namespace BookwormAdventures.Unity
                 if (outcome.WordResult.Word.Length > _chLongestWord.Length)
                     _chLongestWord = outcome.WordResult.Word;
                 _hofStats.RecordWord(outcome.WordResult.Word, outcome.DamageDealtToEnemy);
+                RecordBattleBestWord(outcome.WordResult.Word, outcome.DamageDealtToEnemy);
 
                 // Sphinx Riddle Bonus Strike (+2.5 Hearts for spelling a 5+ letter riddle answer!)
                 if (_sphinxRiddleActive && outcome.WordResult.Word.Length >= 5 && _battle.CurrentEnemy != null && !_battle.CurrentEnemy.IsDead)
@@ -1278,26 +1440,33 @@ namespace BookwormAdventures.Unity
                 _lexAnim.PlayOnce(lexClip, fps: 14f, returnToIdle: true);
 
             _audio.PlaySfx(bigAttack ? "lexbeam" : "lex_chomp", 0.9f);
-            Vector3 projStart = _altarTilesRowRect.position;
-            Vector3 projEnd = _enemySpriteImage.rectTransform.position;
+            Vector2 localLex = _battleScreen.transform.InverseTransformPoint(_lexSpriteImage.rectTransform.position);
+            Vector2 localEnemy = _battleScreen.transform.InverseTransformPoint(_enemySpriteImage.rectTransform.position);
+            Vector2 arcStart = localLex + new Vector2(150f, 18f);
+            Vector2 arcEnd = localEnemy + new Vector2(-18f, 10f);
+            // Iconic PopCap Double Curved Cyan + Golden Star-Arc Spray from Lex into Enemy (matching Image 4!)
+            StartCoroutine(SpawnStarArcCoroutine(arcStart, arcEnd, bigAttack || wasWave1Tutorial));
+
             _projectileVfxImage.enabled = true;
-            _projectileVfxImage.rectTransform.position = projStart;
-            _projectileVfxImage.color = bigAttack ? new Color(1f, 0.88f, 0.25f, 1f) : Color.white;
-            float projScale = bigAttack ? 1.35f : 0.95f;
+            _projectileVfxImage.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            _projectileVfxImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            _projectileVfxImage.rectTransform.anchoredPosition = arcStart;
+            _projectileVfxImage.color = bigAttack ? new Color(1f, 0.88f, 0.25f, 1f) : new Color(0.55f, 0.94f, 1f, 1f);
+            float projScale = bigAttack ? 1.35f : 1.05f;
             _projectileVfxImage.rectTransform.localScale = new Vector3(projScale, projScale, 1f);
 
             float t = 0f;
-            float lungeDur = bigAttack ? 0.42f : 0.32f;
+            float lungeDur = bigAttack ? 0.44f : 0.36f;
             int spinIdx = 0;
             while (t < lungeDur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / lungeDur);
-                _lexAnimX = Mathf.Sin(u * Mathf.PI) * 0.16f;
-                _lexAnimY = Mathf.Sin(u * Mathf.PI) * 0.04f;
-                Vector3 p = Vector3.Lerp(projStart, projEnd, u);
-                p.y += Mathf.Sin(u * Mathf.PI) * 70f;
-                _projectileVfxImage.rectTransform.position = p;
+                _lexAnimX = Mathf.Sin(u * Mathf.PI) * 0.28f;
+                _lexAnimY = Mathf.Sin(u * Mathf.PI) * 0.05f;
+                Vector2 p = Vector2.Lerp(arcStart, arcEnd, u);
+                p.y += Mathf.Sin(u * Mathf.PI) * 95f;
+                _projectileVfxImage.rectTransform.anchoredPosition = p;
                 _projectileVfxImage.rectTransform.Rotate(0f, 0f, 540f * Time.deltaTime);
                 int nf = Mathf.FloorToInt(t * 24f) % 6;
                 if (nf != spinIdx)
@@ -1558,6 +1727,41 @@ namespace BookwormAdventures.Unity
                     int currWave = _campaign.CurrentWaveIndex;
                     SaveProgress();
 
+                    if (wasWave1Tutorial)
+                    {
+                        // IMAGE 5: Authentic PopCap Maroon Cassandra Dialog right after defeating Trojan Spearman!
+                        yield return StartCoroutine(PlayCassandraTutorialDialogCoroutine());
+
+                        // Smooth scroll to Wave 2 (Trojan Warrior) + IMAGE 6 Right Side Curtain Sweep revealing "Best words"!
+                        SetCombatLog($"Victory! Lex marches forward toward {next.name}...");
+                        yield return StartCoroutine(AnimateTutorialScrollToWave2Coroutine(prevWave, currWave, totalW));
+
+                        _enemySpriteImage.enabled = true;
+                        _enemySpriteImage.color = Color.white;
+                        _battle.StartEncounter(next);
+                        if (_enemyAnim != null)
+                            _enemyAnim.LoadCharacter(next.id, _db, _db.GetEnemySprite(next), forceResetIdle: true);
+                        SetCombatLog($"Wave {currWave + 1}/{totalW} — Defeat {next.name}!");
+                        RefreshBattleUI();
+
+                        // Sweep Right Velvet Side Curtain open (`lorecurtain_0 -> 4`) to unveil "Best words" showing P-L-A-Y!
+                        StartCoroutine(AnimateSideCurtainCoroutine(_rightTrayCurtain, "lorecurtain", open: true));
+                        yield return StartCoroutine(SlideEnemyInCoroutine());
+
+                        // Pop Trojan Warrior's exact white comic banter bubble ("BY THE FIST OF ARES! A MONSTER!") + Wave 2 ★ Hint! ★ box!
+                        ShowEnemyBanterBubble(next, 5.0f);
+                        _tutorialStage = 2;
+                        ShowHintArrowBox(
+                            "<color=#FF4A38>Keep spelling words to defeat your enemies!</color>",
+                            new Vector2(0.315f, 0.485f), new Vector2(0.685f, 0.665f));
+                        _isBusyAnimating = false;
+                        yield break;
+                    }
+
+                    // Reveal Left Potions/Treasures Curtain cleanly once Wave 3 arrives!
+                    if (!_leftCurtainOpen && currWave >= 2)
+                        StartCoroutine(AnimateSideCurtainCoroutine(_leftTrayCurtain, "treasurecurtain", open: true));
+
                     // SMOOTH SCROLLING ARENA + TOP MINI-MAP + ZOOMED CHAPTER PROGRESS STRIP + MILESTONE BANNERS!
                     SetCombatLog($"Victory! Lex marches forward on the map toward {next.name}...");
                     yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(prevWave, currWave, totalW, next));
@@ -1572,12 +1776,13 @@ namespace BookwormAdventures.Unity
                     yield return StartCoroutine(SlideEnemyInCoroutine());
                     yield return StartCoroutine(CheckSpecialBossSplashCoroutine(next));
 
-                    // Play Boss Story Dialog if this wave is the Chapter Boss!
+                    // Play Boss Story Dialog if this wave is the Chapter Boss, else show enemy's authentic PopCap comic banter!
                     if (_storyDialog != null && (currWave == totalW - 1 || next.isBoss))
                     {
                         string bossDlgId = $"B{_campaign.CurrentBookIndex}_C{_campaign.CurrentChapterIndex}_BOSS";
                         yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine(bossDlgId));
                     }
+                    ShowEnemyBanterBubble(next, 3.4f);
                 }
                 else
                 {
@@ -1603,6 +1808,17 @@ namespace BookwormAdventures.Unity
                     if (_storyDialog != null)
                         yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine($"B{completedBk}_C{completedCh}_WIN"));
                     yield return StartCoroutine(ShowTreasureUnlockCoroutine(completedBk, completedCh));
+
+                    // Play Full Comic-Book Cutscene when completing Book 1, Book 2, or Book 3!
+                    if (_comicCutscene != null)
+                    {
+                        if (completedBk == 0 && completedCh == 9)
+                            yield return StartCoroutine(_comicCutscene.PlayCutsceneCoroutine("book2"));
+                        else if (completedBk == 1 && completedCh == 9)
+                            yield return StartCoroutine(_comicCutscene.PlayCutsceneCoroutine("book3"));
+                        else if (completedBk == 2 && completedCh == 9)
+                            yield return StartCoroutine(_comicCutscene.PlayCutsceneCoroutine("end"));
+                    }
 
                     int nextCh = completedCh + 1;
                     int nextBk = completedBk;
@@ -2306,6 +2522,233 @@ namespace BookwormAdventures.Unity
             _impactVfxImage.enabled = false;
         }
 
+        // ==================== IMAGE 4 STAR-ARC VFX, SIDE CURTAINS, TUTORIAL DIALOG & BEST WORDS SCROLL ====================
+
+        private IEnumerator SpawnStarArcCoroutine(Vector2 localStart, Vector2 localEnd, bool bigAttack)
+        {
+            int countPerArc = bigAttack ? 9 : 7;
+            Color cyanTint = new Color(0.85f, 0.98f, 1f, 1f);
+            Color goldTint = new Color(1f, 0.86f, 0.35f, 1f);
+
+            for (int i = 0; i < countPerArc; i++)
+            {
+                float frac = i / (float)Mathf.Max(1, countPerArc - 1);
+                // Upper electric-cyan star arc (`sparkle_blue_0..5`) sweeping gracefully across the arena sky -> enemy!
+                StartCoroutine(FlyArcStarCoroutine(localStart, localEnd, 72f + frac * 18f, 0.40f, i * 0.026f, "Sliced/sparkle_blue_", cyanTint, bigAttack ? 40f : 34f));
+                // Lower warm golden star arc (`star_spin_0..5`) sweeping underneath -> enemy!
+                StartCoroutine(FlyArcStarCoroutine(localStart, localEnd, -48f - frac * 14f, 0.42f, i * 0.028f + 0.012f, "Sliced/star_spin_", goldTint, bigAttack ? 32f : 26f));
+            }
+            yield break;
+        }
+
+        private IEnumerator FlyArcStarCoroutine(Vector2 localStart, Vector2 localEnd, float arcHeight, float dur, float delay, string spritePrefix, Color tint, float size)
+        {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            if (_battleScreen == null) yield break;
+
+            var go = CreatePanel("ArcStar", _battleScreen.transform, tint, _db.GetSprite($"{spritePrefix}0"));
+            var img = go.GetComponent<Image>();
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var rt = img.rectTransform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.anchoredPosition = localStart;
+
+            float t = 0f;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                Vector2 pos = Vector2.Lerp(localStart, localEnd, u);
+                pos.y += Mathf.Sin(u * Mathf.PI) * arcHeight;
+                rt.anchoredPosition = pos;
+                rt.Rotate(0f, 0f, 420f * Time.deltaTime);
+                int f = Mathf.FloorToInt(t * 22f) % 6;
+                var sp = _db.GetSprite($"{spritePrefix}{f}");
+                if (sp != null) img.sprite = sp;
+                float alpha = u < 0.80f ? 1f : Mathf.Lerp(1f, 0f, (u - 0.80f) / 0.20f);
+                float sc = Mathf.Lerp(0.85f, 1.32f, Mathf.Sin(u * Mathf.PI));
+                rt.localScale = new Vector3(sc, sc, 1f);
+                img.color = new Color(tint.r, tint.g, tint.b, alpha);
+                yield return null;
+            }
+            Destroy(go);
+        }
+
+        private IEnumerator PlayCassandraTutorialDialogCoroutine()
+        {
+            if (_storyDialog == null) yield break;
+            var seq = new StoryDialogSequence
+            {
+                id = "TUT_CASSANDRA_WAVE1",
+                title = "CASSANDRA",
+                lines = new[]
+                {
+                    new StoryDialogLine
+                    {
+                        portrait = "portrait_cass_happy",
+                        side = "right",
+                        text = "Wow! Good job! It's me, Cassandra!"
+                    },
+                    new StoryDialogLine
+                    {
+                        portrait = "portrait_cass_worried",
+                        side = "right",
+                        text = "I am being held far away in a locked chamber. Please find me!"
+                    }
+                }
+            };
+            yield return StartCoroutine(_storyDialog.PlayCustomSequenceCoroutine(seq));
+        }
+
+        private IEnumerator AnimateTutorialScrollToWave2Coroutine(int fromWave, int toWave, int totalWaves)
+        {
+            int waves = Mathf.Clamp(totalWaves, 1, _miniMapWaveDots.Length);
+            float xStart = waves <= 1 ? 0.12f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(fromWave / (float)(waves - 1)));
+            float xEnd = waves <= 1 ? 0.91f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(toWave / (float)(waves - 1)));
+            if (fromWave >= 0 && fromWave < _miniMapWaveDots.Length)
+                _miniMapWaveDots[fromWave].color = new Color(0.30f, 1f, 0.42f);
+
+            float dur = 0.72f;
+            float t = 0f;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float smooth = u * u * (3f - 2f * u);
+                float curX = Mathf.Lerp(xStart, xEnd, smooth);
+                float hop = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 3f));
+                if (_arenaBgImage != null && _arenaBgImage2 != null)
+                {
+                    SetRect(_arenaBgImage.rectTransform, new Vector2(-smooth, 0f), new Vector2(1f - smooth, 1f));
+                    SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - smooth, 0f), new Vector2(2f - smooth, 1f));
+                }
+                if (_miniMapLexPin != null)
+                {
+                    _miniMapLexPin.anchorMin = new Vector2(curX, 0.52f);
+                    _miniMapLexPin.anchorMax = new Vector2(curX, 0.52f);
+                    _miniMapLexPin.anchoredPosition = new Vector2(0f, hop * 4f);
+                }
+                SetProgressBarFill(_miniMapProgressFill, curX);
+                _lexAnimX = Mathf.Sin(u * Mathf.PI) * 0.08f;
+                _lexAnimY = hop * 0.035f;
+                yield return null;
+            }
+            _lexAnimX = 0f;
+            _lexAnimY = 0f;
+            if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
+            if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
+            if (_miniMapLexPin != null) _miniMapLexPin.anchoredPosition = Vector2.zero;
+        }
+
+        private void SetSideCurtainsImmediate(bool leftOpen, bool rightOpen)
+        {
+            _leftCurtainOpen = leftOpen;
+            _rightCurtainOpen = rightOpen;
+            if (_leftTrayCurtain != null)
+            {
+                _leftTrayCurtain.gameObject.SetActive(!leftOpen);
+                _leftTrayCurtain.sprite = _db.GetSprite("Sliced/treasurecurtain_0");
+            }
+            if (_rightTrayCurtain != null)
+            {
+                _rightTrayCurtain.gameObject.SetActive(!rightOpen);
+                _rightTrayCurtain.sprite = _db.GetSprite("Sliced/lorecurtain_0");
+            }
+            if (_combatLogBarGo != null)
+                _combatLogBarGo.SetActive(rightOpen);
+        }
+
+        private IEnumerator AnimateSideCurtainCoroutine(Image curtainImg, string prefix, bool open)
+        {
+            if (curtainImg == null) yield break;
+            if (prefix == "treasurecurtain") _leftCurtainOpen = open;
+            else
+            {
+                _rightCurtainOpen = open;
+                if (_combatLogBarGo != null) _combatLogBarGo.SetActive(open);
+            }
+
+            curtainImg.gameObject.SetActive(true);
+            _audio?.PlaySfx("warpin", 0.55f);
+            for (int step = 0; step < 5; step++)
+            {
+                int frame = open ? step : (4 - step);
+                var sp = _db.GetSprite($"Sliced/{prefix}_{frame}");
+                if (sp != null) curtainImg.sprite = sp;
+                yield return new WaitForSeconds(0.068f);
+            }
+            if (open) curtainImg.gameObject.SetActive(false);
+        }
+
+        private void ShowHintArrowBox(string richMessage, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            if (_hintArrowBox == null || _hintArrowBoxRt == null) return;
+            SetRect(_hintArrowBoxRt, anchorMin, anchorMax);
+            if (_hintArrowBoxText != null) _hintArrowBoxText.text = richMessage;
+            _hintArrowBox.SetActive(true);
+            _hintArrowBox.transform.SetAsLastSibling();
+        }
+
+        private void ShowEnemyBanterBubble(CreatureData enemy, float duration = 3.5f)
+        {
+            if (_enemySpeechBubble == null || _enemySpeechText == null || enemy == null) return;
+            string line = _db.GetCreatureBanter(enemy.id, 0);
+            if (string.IsNullOrEmpty(line)) return;
+            _enemySpeechText.text = line.ToUpperInvariant();
+            _enemySpeechBubble.SetActive(true);
+            _enemySpeechBubble.transform.SetAsLastSibling();
+            StartCoroutine(PopBannerSlam(_enemySpeechBubble.GetComponent<RectTransform>()));
+            _enemyPopupTimer = duration;
+        }
+
+        private void RecordBattleBestWord(string word, float damage)
+        {
+            if (string.IsNullOrEmpty(word)) return;
+            string upper = word.ToUpperInvariant();
+            _battleBestWords.Add((upper, damage));
+            _battleBestWords.Sort((a, b) =>
+            {
+                int cmp = b.dmg.CompareTo(a.dmg);
+                return cmp != 0 ? cmp : b.word.Length.CompareTo(a.word.Length);
+            });
+            if (_battleBestWords.Count > 3)
+                _battleBestWords.RemoveRange(3, _battleBestWords.Count - 3);
+            RefreshBestWordsScroll();
+        }
+
+        private void RefreshBestWordsScroll()
+        {
+            var tileSp = _db.GetSprite("Sliced/tile_basic_normal");
+            for (int r = 0; r < _bestWordRowContainers.Length; r++)
+            {
+                var rowTr = _bestWordRowContainers[r];
+                if (rowTr == null) continue;
+                for (int c = rowTr.childCount - 1; c >= 0; c--)
+                    Destroy(rowTr.GetChild(c).gameObject);
+
+                if (r >= _battleBestWords.Count) continue;
+                string word = _battleBestWords[r].word;
+                int maxLetters = Mathf.Min(word.Length, 10);
+                float tileSize = maxLetters >= 8 ? 22f : 26f;
+                for (int i = 0; i < maxLetters; i++)
+                {
+                    var tGo = CreatePanel($"BW_{r}_{i}", rowTr, Color.white, tileSp);
+                    var le = tGo.AddComponent<LayoutElement>();
+                    le.preferredWidth = tileSize;
+                    le.preferredHeight = tileSize;
+                    tGo.GetComponent<Image>().raycastTarget = false;
+                    var chTxt = CreateText("C", tGo.transform, maxLetters >= 8 ? 13 : 15, TextAnchor.MiddleCenter, new Color(0.14f, 0.06f, 0.02f));
+                    chTxt.fontStyle = FontStyle.Bold;
+                    chTxt.text = word[i].ToString();
+                    chTxt.raycastTarget = false;
+                    StretchFull(chTxt.rectTransform);
+                }
+            }
+        }
+
         private IEnumerator PlayFloatingDamage(Vector3 worldPos, string text, Color color)
         {
             if (_floatingDamageText == null) yield break;
@@ -2369,7 +2812,7 @@ namespace BookwormAdventures.Unity
 
         private void OnScrambleClicked()
         {
-            if (_isBusyAnimating || _pauseDialogOverlay.activeSelf) return;
+            if (_isBusyAnimating || _pauseDialogOverlay.activeSelf || _tutorialStage == 1) return;
             StartCoroutine(ScrambleCoroutine());
         }
 
@@ -2755,8 +3198,11 @@ namespace BookwormAdventures.Unity
             _storyDialog = gameObject.AddComponent<StoryDialogOverlay>();
             _storyDialog.Build(_safeAreaRoot, _db, _audio, _font);
 
+            _comicCutscene = gameObject.AddComponent<ComicCutsceneOverlay>();
+            _comicCutscene.Build(_safeAreaRoot, _db, _audio, _font);
+
             _tome = gameObject.AddComponent<TomeOfKnowledgeOverlay>();
-            _tome.Build(_safeAreaRoot, _db, _audio, _font, _lex, _campaign, _hofStats, _storyDialog,
+            _tome.Build(_safeAreaRoot, _db, _audio, _font, _lex, _campaign, _hofStats, _storyDialog, _comicCutscene,
                 () => _completedChapters.Count, () => ShowScreen(GameScreen.MainMenu));
 
             _hofOverlay = gameObject.AddComponent<HallOfFameOverlay>();
@@ -2956,8 +3402,29 @@ namespace BookwormAdventures.Unity
                 {
                     if (_curtains != null && _curtains.IsTransitioning) return;
                     _audio.PlaySfx("v_adventure", 1.0f);
-                    if (_curtains != null) _curtains.PlayTransition(() => ShowScreen(GameScreen.BookMap), false);
-                    else ShowScreen(GameScreen.BookMap);
+                    if (_completedChapters.Count == 0 && !_seenIntroCutscene && _comicCutscene != null)
+                    {
+                        _seenIntroCutscene = true;
+                        SaveProgress();
+                        System.Action launchIntro = () =>
+                        {
+                            _comicCutscene.PlayCutscene("intro", () =>
+                            {
+                                if (_curtains != null)
+                                    _curtains.PlayTransition(() => StartChapterBattle(0, 0), true,
+                                        $"Book 1, Chapter 1: Ancient Greece\n\n{CurtainTransitionOverlay.GetRandomTip()}", 0.42f);
+                                else
+                                    StartChapterBattle(0, 0);
+                            });
+                        };
+                        if (_curtains != null) _curtains.PlayTransition(launchIntro, false);
+                        else launchIntro();
+                    }
+                    else
+                    {
+                        if (_curtains != null) _curtains.PlayTransition(() => ShowScreen(GameScreen.BookMap), false);
+                        else ShowScreen(GameScreen.BookMap);
+                    }
                 });
 
             // 2. ARENA (Golden Colosseum, upper-right)
@@ -3440,15 +3907,17 @@ namespace BookwormAdventures.Unity
             _gravestoneSmokeImage.enabled = false;
             SetRect(_gravestoneSmokeImage.rectTransform, new Vector2(0.73f, 0.02f), new Vector2(0.89f, 0.34f));
 
-            // Real PopCap Enemy Comic Attack Speech Bubble compactly positioned above Enemy's head!
-            _enemySpeechBubble = CreatePanel("EnemySpeechBubble", arenaContainer.transform, new Color(1f, 0.98f, 0.90f, 0.96f));
-            SetRect(_enemySpeechBubble.GetComponent<RectTransform>(), new Vector2(0.64f, 0.74f), new Vector2(0.94f, 0.91f));
+            // Authentic PopCap Pure-White Comic Enemy Speech Bubble (matches Image 6 "BY THE FIST OF ARES! A MONSTER!")
+            _enemySpeechBubble = CreatePanel("EnemySpeechBubble", arenaContainer.transform, Color.white);
+            SetRect(_enemySpeechBubble.GetComponent<RectTransform>(), new Vector2(0.37f, 0.58f), new Vector2(0.65f, 0.86f));
             _enemySpeechBubble.GetComponent<Image>().raycastTarget = false;
-            AddOutline(_enemySpeechBubble, new Color(0.24f, 0.11f, 0.03f, 1f));
+            AddOutline(_enemySpeechBubble, Color.black);
             var sbArrow = CreatePanel("BubbleArrow", _enemySpeechBubble.transform, Color.white, _db.GetSprite("Characters/wordbubble_downarrow"));
             sbArrow.GetComponent<Image>().raycastTarget = false;
-            SetRect(sbArrow.GetComponent<RectTransform>(), new Vector2(0.55f, -0.24f), new Vector2(0.63f, 0.02f));
-            _enemySpeechText = CreateText("BubbleText", _enemySpeechBubble.transform, 17, TextAnchor.MiddleCenter, new Color(0.58f, 0.06f, 0.04f));
+            var sbRt = sbArrow.GetComponent<RectTransform>();
+            SetRect(sbRt, new Vector2(0.955f, 0.34f), new Vector2(1.09f, 0.54f));
+            sbRt.localEulerAngles = new Vector3(0f, 0f, 90f);
+            _enemySpeechText = CreateText("BubbleText", _enemySpeechBubble.transform, 16, TextAnchor.MiddleCenter, Color.black);
             _enemySpeechText.fontStyle = FontStyle.Bold;
             _enemySpeechText.raycastTarget = false;
             SetRect(_enemySpeechText.rectTransform, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f));
@@ -3840,19 +4309,64 @@ namespace BookwormAdventures.Unity
             _attackBtnRect = atkBtn.GetComponent<RectTransform>();
             SetRect(_attackBtnRect, new Vector2(0.365f, 0.03f), new Vector2(0.635f, 0.20f));
 
+            // Authentic PopCap "Best words" Parchment Scroll in the right bay (matches Image 6!)
+            var bwScroll = CreatePanel("BestWordsScroll", boardBg.transform, Color.white, _db.GetSprite("WordScroll/bestword_paper"));
+            SetRect(bwScroll.GetComponent<RectTransform>(), new Vector2(0.688f, 0.36f), new Vector2(0.948f, 0.94f));
+            bwScroll.GetComponent<Image>().raycastTarget = false;
+
+            var bwRollerTop = CreatePanel("BWScrollTop", boardBg.transform, Color.white, _db.GetSprite("WordScroll/bestword_scroll"));
+            bwRollerTop.GetComponent<Image>().raycastTarget = false;
+            SetRect(bwRollerTop.GetComponent<RectTransform>(), new Vector2(0.672f, 0.915f), new Vector2(0.964f, 0.985f));
+
+            var bwRollerBot = CreatePanel("BWScrollBot", boardBg.transform, Color.white, _db.GetSprite("WordScroll/bestword_scroll"));
+            bwRollerBot.GetComponent<Image>().raycastTarget = false;
+            SetRect(bwRollerBot.GetComponent<RectTransform>(), new Vector2(0.672f, 0.335f), new Vector2(0.964f, 0.405f));
+
+            var bwTitle = CreatePanel("BWTitle", bwScroll.transform, Color.white, _db.GetSprite("WordScroll/bestword_title"));
+            bwTitle.GetComponent<Image>().preserveAspect = true;
+            bwTitle.GetComponent<Image>().raycastTarget = false;
+            SetRect(bwTitle.GetComponent<RectTransform>(), new Vector2(-0.04f, 0.72f), new Vector2(1.04f, 0.97f));
+
+            for (int r = 0; r < _bestWordRowContainers.Length; r++)
+            {
+                var rowGo = new GameObject($"BestWordRow_{r}");
+                rowGo.transform.SetParent(bwScroll.transform, false);
+                float yTop = 0.70f - r * 0.21f;
+                SetRect(rowGo.AddComponent<RectTransform>(), new Vector2(0.06f, yTop - 0.18f), new Vector2(0.94f, yTop));
+                var rhl = rowGo.AddComponent<HorizontalLayoutGroup>();
+                rhl.spacing = 2f;
+                rhl.childForceExpandWidth = false;
+                rhl.childForceExpandHeight = false;
+                rhl.childAlignment = TextAnchor.MiddleCenter;
+                _bestWordRowContainers[r] = rowGo.transform;
+            }
+
+            // Compact Touch Action Bar (Scramble / Clear / Hint) cleanly below Best Words scroll!
             var scrBtn = CreateImageButton("ScrambleBtn", boardBg.transform, _db.GetSprite("Sliced/btn_scramble_normal"), OnScrambleClicked);
-            SetRect(scrBtn.GetComponent<RectTransform>(), new Vector2(0.68f, 0.74f), new Vector2(0.955f, 0.92f));
+            SetRect(scrBtn.GetComponent<RectTransform>(), new Vector2(0.676f, 0.165f), new Vector2(0.778f, 0.320f));
 
-            var clrBtn = CreateStyledButton("ClearBtn", boardBg.transform, "CLEAR WORD", OnClearWordClicked, _db.GetSprite("Board/lore_plate"), new Color(0.36f, 0.30f, 0.36f), 16);
-            SetRect(clrBtn.GetComponent<RectTransform>(), new Vector2(0.68f, 0.56f), new Vector2(0.812f, 0.71f));
+            var clrBtn = CreateStyledButton("ClearBtn", boardBg.transform, "CLEAR", OnClearWordClicked, _db.GetSprite("Board/lore_plate"), new Color(0.36f, 0.30f, 0.36f), 14);
+            SetRect(clrBtn.GetComponent<RectTransform>(), new Vector2(0.784f, 0.165f), new Vector2(0.868f, 0.320f));
 
-            var hintBtn = CreateStyledButton("HintBtn", boardBg.transform, "WORD HINT", OnHintClicked, _db.GetSprite("Board/lore_plate_lit"), new Color(0.18f, 0.52f, 0.34f), 16);
-            SetRect(hintBtn.GetComponent<RectTransform>(), new Vector2(0.823f, 0.56f), new Vector2(0.955f, 0.71f));
+            var hintBtn = CreateStyledButton("HintBtn", boardBg.transform, "HINT", OnHintClicked, _db.GetSprite("Board/lore_plate_lit"), new Color(0.18f, 0.52f, 0.34f), 14);
+            SetRect(hintBtn.GetComponent<RectTransform>(), new Vector2(0.874f, 0.165f), new Vector2(0.960f, 0.320f));
 
             var logBar = CreatePanel("CombatLogBar", boardBg.transform, new Color(0.08f, 0.04f, 0.02f, 0.85f));
-            SetRect(logBar.GetComponent<RectTransform>(), new Vector2(0.68f, 0.11f), new Vector2(0.955f, 0.52f));
-            _combatLogText = CreateText("CombatLog", logBar.transform, 15, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.75f));
-            SetRect(_combatLogText.rectTransform, new Vector2(0.04f, 0.04f), new Vector2(0.96f, 0.96f));
+            _combatLogBarGo = logBar;
+            SetRect(logBar.GetComponent<RectTransform>(), new Vector2(0.676f, 0.025f), new Vector2(0.960f, 0.150f));
+            _combatLogText = CreateText("CombatLog", logBar.transform, 13, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.75f));
+            SetRect(_combatLogText.rectTransform, new Vector2(0.03f, 0.04f), new Vector2(0.97f, 0.96f));
+
+            // Authentic PopCap Side Velvet Curtains covering Left Potion Tray (`treasurecurtain_0..4`) & Right Bay (`lorecurtain_0..4`) during tutorial!
+            var leftCurtGo = CreatePanel("LeftTrayCurtain", boardBg.transform, Color.white, _db.GetSprite("Sliced/treasurecurtain_0"));
+            _leftTrayCurtain = leftCurtGo.GetComponent<Image>();
+            SetRect(_leftTrayCurtain.rectTransform, new Vector2(0.015f, 0.02f), new Vector2(0.345f, 0.725f));
+            leftCurtGo.SetActive(false);
+
+            var rightCurtGo = CreatePanel("RightTrayCurtain", boardBg.transform, Color.white, _db.GetSprite("Sliced/lorecurtain_0"));
+            _rightTrayCurtain = rightCurtGo.GetComponent<Image>();
+            SetRect(_rightTrayCurtain.rectTransform, new Vector2(0.658f, 0.02f), new Vector2(0.985f, 0.99f));
+            rightCurtGo.SetActive(false);
 
             // 5. TOP-LAYER BATTLE VFX (Crisp Single-Star Projectile, Impact Starburst, Floating Damage, Elemental/Purify Flash!)
             var projGo = CreatePanel("ProjectileVfx", _battleScreen.transform, Color.white, _db.GetSprite("Sliced/star_spin_0"));
@@ -3950,6 +4464,75 @@ namespace BookwormAdventures.Unity
             SetRect(_zoomProgressFooterText.rectTransform, new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.24f));
 
             _zoomProgressCard.SetActive(false);
+
+            // 7. INTERACTIVE FIRST-BATTLE "HOW TO PLAY" TUTORIAL BOX + BOUNCING GOLDEN TILE ARROW + "★ Hint! ★" BOX (Images 2, 3, 6!)
+            _howToPlayPanel = CreatePanel("HowToPlayTutorialBox", _battleScreen.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            _howToPlayPanel.GetComponent<Image>().raycastTarget = false;
+            SetRect(_howToPlayPanel.GetComponent<RectTransform>(), new Vector2(0.315f, 0.455f), new Vector2(0.685f, 0.895f));
+
+            var htpTitle = CreateText("HTPTitle", _howToPlayPanel.transform, 23, TextAnchor.MiddleCenter, new Color(0.08f, 0.04f, 0.01f));
+            htpTitle.fontStyle = FontStyle.Bold;
+            htpTitle.text = "How to Play";
+            htpTitle.raycastTarget = false;
+            SetRect(htpTitle.rectTransform, new Vector2(0.16f, 0.815f), new Vector2(0.84f, 0.960f));
+
+            var htpBody = CreateText("HTPBody", _howToPlayPanel.transform, 15, TextAnchor.MiddleCenter, new Color(0.10f, 0.05f, 0.02f));
+            htpBody.fontStyle = FontStyle.Bold;
+            htpBody.supportRichText = true;
+            htpBody.text = "Defeat enemies by spelling\nwords using the tiles below.\n<color=#CC1410>The tiles do not need to connect!</color>";
+            htpBody.raycastTarget = false;
+            SetRect(htpBody.rectTransform, new Vector2(0.11f, 0.535f), new Vector2(0.89f, 0.785f));
+
+            var htpDiag = CreatePanel("HTPDiagram", _howToPlayPanel.transform, Color.white, _db.GetSprite("Tutorial/playdiagram"));
+            htpDiag.GetComponent<Image>().preserveAspect = true;
+            htpDiag.GetComponent<Image>().raycastTarget = false;
+            SetRect(htpDiag.GetComponent<RectTransform>(), new Vector2(0.14f, 0.305f), new Vector2(0.86f, 0.525f));
+
+            var htpFoot = CreateText("HTPFoot", _howToPlayPanel.transform, 16, TextAnchor.MiddleCenter, new Color(0.10f, 0.05f, 0.02f));
+            htpFoot.fontStyle = FontStyle.Bold;
+            htpFoot.supportRichText = true;
+            htpFoot.text = "Spell '<color=#CC1410>P-L-A-Y</color>' to begin!";
+            htpFoot.raycastTarget = false;
+            SetRect(htpFoot.rectTransform, new Vector2(0.11f, 0.145f), new Vector2(0.89f, 0.285f));
+            _howToPlayPanel.SetActive(false);
+
+            // PopCap `★ Hint! ★` Box with attached downward golden arrow (Images 3 & 6!)
+            _hintArrowBox = CreatePanel("PopCapHintBox", _battleScreen.transform, Color.white, _db.GetSprite("Root/hintarrow_box"));
+            _hintArrowBox.GetComponent<Image>().raycastTarget = false;
+            _hintArrowBoxRt = _hintArrowBox.GetComponent<RectTransform>();
+            SetRect(_hintArrowBoxRt, new Vector2(0.355f, 0.125f), new Vector2(0.645f, 0.305f));
+
+            var hintTitle = CreatePanel("HintTitleImg", _hintArrowBox.transform, Color.white, _db.GetSprite("Root/hintarrow_title"));
+            hintTitle.GetComponent<Image>().preserveAspect = true;
+            hintTitle.GetComponent<Image>().raycastTarget = false;
+            SetRect(hintTitle.GetComponent<RectTransform>(), new Vector2(0.18f, 0.67f), new Vector2(0.82f, 0.99f));
+
+            _hintArrowBoxText = CreateText("HintBodyText", _hintArrowBox.transform, 16, TextAnchor.MiddleCenter, new Color(1f, 0.42f, 0.30f));
+            _hintArrowBoxText.fontStyle = FontStyle.Bold;
+            _hintArrowBoxText.supportRichText = true;
+            _hintArrowBoxText.raycastTarget = false;
+            AddOutline(_hintArrowBoxText.gameObject, Color.black);
+            SetRect(_hintArrowBoxText.rectTransform, new Vector2(0.08f, 0.14f), new Vector2(0.92f, 0.66f));
+
+            var ptrHost = new GameObject("HintPtrHost");
+            ptrHost.transform.SetParent(_hintArrowBox.transform, false);
+            SetRect(ptrHost.AddComponent<RectTransform>(), new Vector2(0.41f, -0.34f), new Vector2(0.59f, 0.08f));
+            var hintPtr = CreatePanel("HintDownArrow", ptrHost.transform, Color.white, _db.GetSprite("Root/hintarrow_down"));
+            hintPtr.GetComponent<Image>().preserveAspect = true;
+            hintPtr.GetComponent<Image>().raycastTarget = false;
+            _hintArrowBoxPtrRt = hintPtr.GetComponent<RectTransform>();
+            StretchFull(_hintArrowBoxPtrRt);
+            _hintArrowBox.SetActive(false);
+
+            // Bouncing PopCap Golden Arrow hovering directly over the next guided `P -> L -> A -> Y` tile (Image 2!)
+            var tileArrGo = CreatePanel("TutorialTileArrow", _battleScreen.transform, Color.white, _db.GetSprite("Tutorial/howtoplay_arrow"));
+            tileArrGo.GetComponent<Image>().preserveAspect = true;
+            tileArrGo.GetComponent<Image>().raycastTarget = false;
+            _tutorialTileArrowRt = tileArrGo.GetComponent<RectTransform>();
+            _tutorialTileArrowRt.anchorMin = new Vector2(0.5f, 0.5f);
+            _tutorialTileArrowRt.anchorMax = new Vector2(0.5f, 0.5f);
+            _tutorialTileArrowRt.sizeDelta = new Vector2(58f, 52f);
+            tileArrGo.SetActive(false);
         }
 
         private void BuildPauseMenuDialog(Transform root)
@@ -4706,8 +5289,32 @@ namespace BookwormAdventures.Unity
             }
 
             for (int r = 0; r < TileGrid.Rows; r++)
+            {
                 for (int c = 0; c < TileGrid.Cols; c++)
-                    _tileViews[r, c].Refresh(_battle.Grid.GetTile(r, c), _db);
+                {
+                    var ts = _battle.Grid.GetTile(r, c);
+                    _tileViews[r, c].Refresh(ts, _db);
+                    if (_tutorialStage == 1)
+                    {
+                        bool isPlayTile = false;
+                        for (int k = 0; k < TutorialPlayOrder.Length; k++)
+                        {
+                            if (TutorialPlayOrder[k].r == r && TutorialPlayOrder[k].c == c)
+                            {
+                                isPlayTile = true;
+                                break;
+                            }
+                        }
+                        _tileViews[r, c].SetTutorialVisual(dim: !isPlayTile, brightTarget: isPlayTile && !ts.IsSelected);
+                    }
+                }
+            }
+            if (_tutorialStage == 1 && _tutorialStep < TutorialPlayOrder.Length)
+            {
+                _isWordValid = false;
+                if (_attackBtnImage != null)
+                    _attackBtnImage.sprite = _db.GetSprite("Sliced/btn_attack_disabled");
+            }
         }
 
         private void SetCombatLog(string text)

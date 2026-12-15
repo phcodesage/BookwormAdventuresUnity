@@ -79,6 +79,21 @@ namespace BookwormAdventures.Core
             }
         }
 
+        public void SetExactLetters(string letters16)
+        {
+            if (string.IsNullOrEmpty(letters16) || letters16.Length < Rows * Cols) return;
+            _selectedTiles.Clear();
+            int idx = 0;
+            for (int r = 0; r < Rows; r++)
+            {
+                for (int c = 0; c < Cols; c++)
+                {
+                    char ch = char.ToUpperInvariant(letters16[idx++]);
+                    _grid[r, c] = CreateTile(r, c, ch);
+                }
+            }
+        }
+
         public bool SelectTile(int row, int col)
         {
             if (row < 0 || row >= Rows || col < 0 || col >= Cols) return false;

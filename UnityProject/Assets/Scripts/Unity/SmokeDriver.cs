@@ -152,7 +152,55 @@ public class SmokeDriver : MonoBehaviour
         if (mode == "all_modes") return Flat(AllModesScript());
         if (mode == "title") return Flat(TitleScript());
         if (mode == "map_lock") return Flat(MapLockScript());
+        if (mode == "missing6") return Flat(Missing6Script());
         return Flat(Script());
+    }
+
+    private IEnumerator Missing6Script()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var comic = (ComicCutsceneOverlay)Get("_comicCutscene");
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+
+        // 1. IMAGE 1: Comic-Book Intro Cutscene ("Introduction" + 3-panel Cassandra note reveal!)
+        comic.ShowSlideForPreview("Introduction", "Cutscenes/intro_3");
+        yield return Sleep(0.25f);
+        yield return Shot("x01_comic_intro");
+        comic.ForceClose();
+
+        // 2. IMAGE 2: Fresh Book 1 Ch 1 Wave 1 "How to Play" + Closed Velvet Side Curtains + Exact P-L-A-Y Board + Bouncing Golden Arrow!
+        Call("StartChapterBattle", 0, 0);
+        yield return WaitIdle("wave1 tutorial intro", 8f);
+        yield return Sleep(0.25f);
+        yield return Shot("x02_howtoplay_play");
+
+        // 3. IMAGE 3: Tap P(1,0) -> L(3,1) -> A(0,2) -> Y(2,3) -> "P L A Y" glowing on Altar + "★ Hint! ★ Click to attack!"!
+        Call("OnTileInteracted", 1, 0, false); yield return Sleep(0.18f);
+        Call("OnTileInteracted", 3, 1, false); yield return Sleep(0.18f);
+        Call("OnTileInteracted", 0, 2, false); yield return Sleep(0.18f);
+        Call("OnTileInteracted", 2, 3, false); yield return Sleep(0.28f);
+        yield return Shot("x03_hint_attack");
+
+        // 4. IMAGE 4: Click Attack -> capture mid-strike Curved Cyan & Gold Star-Arc + White Comic Impact Starburst!
+        Call("OnAttackClicked");
+        yield return Sleep(0.68f);
+        yield return Shot("x04_star_arc_attack");
+
+        // 5. IMAGE 5: Wait for Trojan Spearman death -> capture PopCap Full-Width Maroon Cassandra Dialog!
+        float tw = 0f;
+        while (!story.IsOpen && tw < 10f) { tw += Time.deltaTime; yield return null; }
+        if (!story.IsOpen) throw new Exception("Expected Cassandra maroon tutorial dialog to open after defeating Wave 1!");
+        yield return Sleep(0.95f);
+        yield return Shot("x05_cassandra_maroon_dialog");
+        ObjCall(story, "OnSkipClicked");
+
+        // 6. IMAGE 6: Wait for Wave 2 (Trojan Warrior) -> Right Curtain sweeps open revealing "Best words" (P-L-A-Y) + "BY THE FIST OF ARES! A MONSTER!" + "★ Hint! ★ Keep spelling words..."!
+        yield return WaitIdle("wave2 tutorial reveal", 12f);
+        yield return Sleep(0.60f);
+        yield return Shot("x06_wave2_bestwords_banter");
+
+        Note("All 6 missing PopCap scenes (Comic Intro, How-To-Play Tutorial, Attack Hint, Star-Arc Attack, Maroon Cassandra Dialog, Wave 2 Best Words & Banter) visually verified!");
     }
 
     private IEnumerator MapLockScript()

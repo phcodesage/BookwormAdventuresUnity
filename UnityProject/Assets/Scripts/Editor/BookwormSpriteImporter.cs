@@ -17,6 +17,7 @@ namespace BookwormAdventures.Editor
 
             var importer = (TextureImporter)assetImporter;
             bool isAnimSheet = assetPath.Contains("/AnimSheets/");
+            bool isCutscene = assetPath.Contains("/Cutscenes/");
 
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
@@ -25,7 +26,7 @@ namespace BookwormAdventures.Editor
             importer.filterMode = FilterMode.Bilinear;
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = isAnimSheet ? 4096 : 2048;
-            importer.textureCompression = isAnimSheet
+            importer.textureCompression = (isAnimSheet || isCutscene)
                 ? TextureImporterCompression.Compressed
                 : TextureImporterCompression.Uncompressed;
         }

@@ -1,9 +1,23 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using BookwormAdventures.Core;
 
 namespace BookwormAdventures.Unity
 {
+    [Serializable]
+    public class CreatureBanterEntry
+    {
+        public string id;
+        public string[] lines;
+    }
+
+    [Serializable]
+    public class CreatureBanterDatabase
+    {
+        public CreatureBanterEntry[] entries;
+    }
+
     /// <summary>
     /// Loads reverse-engineered JSON databases, 167k word dictionary, multi-frame PopCap .pam
     /// animation sheets (Lex + all 155 enemies), 30 composite Chapter Arenas, UI sprites, and 164 audio clips.
@@ -22,6 +36,7 @@ namespace BookwormAdventures.Unity
         private readonly Dictionary<string, CharacterAnimData> _animMetaById = new Dictionary<string, CharacterAnimData>();
         private readonly Dictionary<string, Sprite[]> _animFramesCache = new Dictionary<string, Sprite[]>();
         private readonly Dictionary<string, StoryDialogSequence> _storyDialogsById = new Dictionary<string, StoryDialogSequence>();
+        private readonly Dictionary<string, string[]> _creatureBanterById = new Dictionary<string, string[]>();
 
         public void LoadAll()
         {
@@ -67,7 +82,34 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            Debug.Log($"[GameDatabase] Loaded {Dictionary.Count} words, {Books.books.Length} books, {Creatures.creatures.Length} creatures, {Treasures.treasures.Length} treasures, {_animMetaById.Count} animated sheets, {_storyDialogsById.Count} story dialogs.");
+            var banterAsset = Resources.Load<TextAsset>("Data/creature_banter");
+            _creatureBanterById.Clear();
+            if (banterAsset != null)
+            {
+                var bdb = JsonUtility.FromJson<CreatureBanterDatabase>(banterAsset.text);
+                if (bdb?.entries != null)
+                {
+                    foreach (var e in bdb.entries)
+                        if (!string.IsNullOrEmpty(e.id) && e.lines != null && e.lines.Length > 0)
+                            _creatureBanterById[e.id] = e.lines;
+                }
+            }
+
+            Debug.Log($"[GameDatabase] Loaded {Dictionary.Count} words, {Books.books.Length} books, {Creatures.creatures.Length} creatures, {Treasures.treasures.Length} treasures, {_animMetaById.Count} animated sheets, {_storyDialogsById.Count} story dialogs, {_creatureBanterById.Count} banter sets.");
+        }
+
+        public string GetCreatureBanter(string creatureId, int index = 0)
+        {
+            if (string.IsNullOrEmpty(creatureId) || !_creatureBanterById.TryGetValue(creatureId, out var lines) || lines.Length == 0)
+                return null;
+            return lines[Mathf.Clamp(index, 0, lines.Length - 1)];
+        }
+
+        public string GetRandomCreatureBanter(string creatureId)
+        {
+            if (string.IsNullOrEmpty(creatureId) || !_creatureBanterById.TryGetValue(creatureId, out var lines) || lines.Length == 0)
+                return null;
+            return lines[UnityEngine.Random.Range(0, lines.Length)];
         }
 
         public Sprite[] GetSlicedAnimFrames(string charId, out CharacterAnimData meta)

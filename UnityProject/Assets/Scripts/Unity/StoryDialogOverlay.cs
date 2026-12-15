@@ -7,10 +7,12 @@ using BookwormAdventures.Core;
 namespace BookwormAdventures.Unity
 {
     /// <summary>
-    /// Authentic PopCap Bookworm Adventures Deluxe Story & Tutorial Dialog overlay.
-    /// Renders cinematic letterbox bars (`Story/cinematic_top` & `cinematic_bot`),
-    /// PopCap parchment dialog frame (`Root/dialogbox`), sliding 200x200 framed character portraits
-    /// (`Story/portrait_*`), typewriter text with `textreadblip` SFX, tap-anywhere advance, and Skip.
+    /// Authentic PopCap Bookworm Adventures Deluxe In-Battle & Story Dialog Overlay (matching original Image 5):
+    /// - Translucent dark cinematic framing across the arena
+    /// - Full-width rich PopCap Burgundy/Maroon horizontal dialog ribbon with black letterbox top/bottom edges
+    /// - Bold white drop-shadowed speech text + "(Click anywhere to continue.)" prompt
+    /// - Crisp PopCap framed character portrait (`Story/portrait_*` with baked golden nameplate) anchored on Left or Right
+    /// - Typewriter text with `textreadblip` SFX, tap-anywhere advance, and compact Skip button.
     /// </summary>
     public class StoryDialogOverlay : MonoBehaviour
     {
@@ -19,16 +21,12 @@ namespace BookwormAdventures.Unity
         private Font _font;
 
         private GameObject _root;
-        private Text _bannerTitleText;
-        private Text _boxHeaderText;
         private Image _leftPortraitImg;
         private Image _rightPortraitImg;
         private RectTransform _leftPortraitRt;
         private RectTransform _rightPortraitRt;
         private Text _bodyText;
-        private Text _progressText;
-        private RectTransform _nextBtnRt;
-        private Text _nextBtnText;
+        private Text _continueHintText;
 
         private bool _isOpen;
         private bool _isTyping;
@@ -44,27 +42,72 @@ namespace BookwormAdventures.Unity
             _audio = audio;
             _font = font;
 
-            // Dimmed backdrop that captures clicks anywhere to advance text
-            _root = CreatePanel("StoryDialogOverlay", parent, new Color(0f, 0f, 0f, 0.42f));
+            // Translucent backdrop capturing tap-anywhere to advance
+            _root = CreatePanel("StoryDialogOverlay", parent, new Color(0f, 0f, 0f, 0.34f));
             StretchFull(_root.GetComponent<RectTransform>());
             var bgBtn = _root.AddComponent<Button>();
             bgBtn.transition = Selectable.Transition.None;
             bgBtn.onClick.AddListener(OnTapAdvance);
 
-            // Top PopCap Cinematic Letterbox Bar (`Story/cinematic_top.png`) + Golden Ribbon Title
-            var topBar = CreatePanel("CinematicTop", _root.transform, Color.white, _db.GetSprite("Story/cinematic_top"));
-            topBar.GetComponent<Image>().raycastTarget = false;
-            SetRect(topBar.GetComponent<RectTransform>(), new Vector2(0f, 0.885f), new Vector2(1f, 1f));
+            // Exact PopCap Horizontal Maroon Dialog Strip (`y: 0.34 .. 0.65`) across full viewport!
+            // Black letterbox top edge (`0.618..0.655`) & bottom edge (`0.342..0.388`)
+            var blackOuter = CreatePanel("MaroonBlackFrame", _root.transform, new Color(0.02f, 0.01f, 0.02f, 0.96f));
+            blackOuter.GetComponent<Image>().raycastTarget = false;
+            SetRect(blackOuter.GetComponent<RectTransform>(), new Vector2(0f, 0.342f), new Vector2(1f, 0.652f));
 
-            _bannerTitleText = CreateText("StoryTitle", topBar.transform, 18, TextAnchor.MiddleCenter, new Color(0.22f, 0.09f, 0.02f));
-            _bannerTitleText.fontStyle = FontStyle.Bold;
-            _bannerTitleText.raycastTarget = false;
-            SetRect(_bannerTitleText.rectTransform, new Vector2(0.32f, 0.28f), new Vector2(0.68f, 0.86f));
+            // Rich PopCap Burgundy/Maroon Speech Ribbon (`#661736`)
+            var maroonBar = CreatePanel("MaroonSpeechBar", blackOuter.transform, new Color(0.41f, 0.10f, 0.22f, 0.98f));
+            maroonBar.GetComponent<Image>().raycastTarget = false;
+            SetRect(maroonBar.GetComponent<RectTransform>(), new Vector2(0f, 0.14f), new Vector2(1f, 0.89f));
 
-            // Sleek compact Skip pill cleanly inside top-right of cinematic bar
-            var skipGo = CreatePanel("SkipBtn", topBar.transform, new Color(0.22f, 0.11f, 0.04f, 0.94f));
-            SetRect(skipGo.GetComponent<RectTransform>(), new Vector2(0.875f, 0.42f), new Vector2(0.975f, 0.82f));
-            AddOutline(skipGo, new Color(1f, 0.84f, 0.25f, 0.95f));
+            // Centered 4:3 stage inside the band so portraits & text keep exact PopCap 800x600 proportions on 20:9!
+            var stageGo = new GameObject("DialogBandStage");
+            stageGo.transform.SetParent(_root.transform, false);
+            var stRt = stageGo.AddComponent<RectTransform>();
+            stRt.anchorMin = new Vector2(0.5f, 0f);
+            stRt.anchorMax = new Vector2(0.5f, 1f);
+            stRt.pivot = new Vector2(0.5f, 0.5f);
+            stRt.offsetMin = Vector2.zero;
+            stRt.offsetMax = Vector2.zero;
+            var arf = stageGo.AddComponent<AspectRatioFitter>();
+            arf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            arf.aspectRatio = 800f / 600f;
+
+            // Bold crisp white PopCap dialog text inside the maroon ribbon!
+            _bodyText = CreateText("StoryBodyText", stageGo.transform, 24, TextAnchor.MiddleCenter, Color.white);
+            _bodyText.fontStyle = FontStyle.Bold;
+            _bodyText.raycastTarget = false;
+            AddOutline(_bodyText.gameObject, Color.black);
+            SetRect(_bodyText.rectTransform, new Vector2(0.05f, 0.395f), new Vector2(0.68f, 0.610f));
+
+            // Subtle "(Click anywhere to continue.)" right in the bottom black strip!
+            _continueHintText = CreateText("ContinuePrompt", stageGo.transform, 14, TextAnchor.MiddleCenter, new Color(0.76f, 0.72f, 0.72f));
+            _continueHintText.raycastTarget = false;
+            _continueHintText.text = "(Click anywhere to continue.)";
+            SetRect(_continueHintText.rectTransform, new Vector2(0.15f, 0.342f), new Vector2(0.68f, 0.388f));
+
+            // Framed Character Portrait LEFT (Lex / Codex / Hero — already includes golden PopCap nameplate!)
+            var leftGo = CreatePanel("PortraitLeft", stageGo.transform, Color.white);
+            _leftPortraitImg = leftGo.GetComponent<Image>();
+            _leftPortraitImg.preserveAspect = true;
+            _leftPortraitImg.raycastTarget = false;
+            _leftPortraitRt = _leftPortraitImg.rectTransform;
+            SetRect(_leftPortraitRt, new Vector2(0.04f, 0.305f), new Vector2(0.31f, 0.695f));
+            leftGo.SetActive(false);
+
+            // Framed Character Portrait RIGHT (Cassandra / Boss / Moxie — matches Image 5!)
+            var rightGo = CreatePanel("PortraitRight", stageGo.transform, Color.white);
+            _rightPortraitImg = rightGo.GetComponent<Image>();
+            _rightPortraitImg.preserveAspect = true;
+            _rightPortraitImg.raycastTarget = false;
+            _rightPortraitRt = _rightPortraitImg.rectTransform;
+            SetRect(_rightPortraitRt, new Vector2(0.69f, 0.305f), new Vector2(0.96f, 0.695f));
+            rightGo.SetActive(false);
+
+            // Compact unobtrusive SKIP pill at top-right
+            var skipGo = CreatePanel("SkipBtn", _root.transform, new Color(0.18f, 0.06f, 0.10f, 0.88f));
+            SetRect(skipGo.GetComponent<RectTransform>(), new Vector2(0.89f, 0.915f), new Vector2(0.985f, 0.975f));
+            AddOutline(skipGo, new Color(0.95f, 0.78f, 0.25f, 0.9f));
             var skipBtn = skipGo.AddComponent<Button>();
             skipBtn.onClick.AddListener(OnSkipClicked);
             var skipTxt = CreateText("SkipTxt", skipGo.transform, 13, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.55f));
@@ -72,67 +115,6 @@ namespace BookwormAdventures.Unity
             skipTxt.text = "SKIP >>";
             skipTxt.raycastTarget = false;
             StretchFull(skipTxt.rectTransform);
-
-            // Bottom PopCap Cinematic Letterbox Bar (`Story/cinematic_bot.png`)
-            var botBar = CreatePanel("CinematicBot", _root.transform, Color.white, _db.GetSprite("Story/cinematic_bot"));
-            botBar.GetComponent<Image>().raycastTarget = false;
-            SetRect(botBar.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(1f, 0.085f));
-
-            // Center-Lower PopCap Parchment Dialog Panel (`Root/dialogbox.png`) with generous height so nothing crowds borders!
-            var box = CreatePanel("StoryDialogBox", _root.transform, Color.white, _db.GetSprite("Root/dialogbox"));
-            SetRect(box.GetComponent<RectTransform>(), new Vector2(0.11f, 0.11f), new Vector2(0.89f, 0.58f));
-            var boxBtn = box.AddComponent<Button>();
-            boxBtn.transition = Selectable.Transition.None;
-            boxBtn.onClick.AddListener(OnTapAdvance);
-
-            // Speaker name cleanly inside the top golden scroll ribbon of `Root/dialogbox.png`!
-            _boxHeaderText = CreateText("BoxHeader", box.transform, 19, TextAnchor.MiddleCenter, new Color(0.22f, 0.08f, 0.02f));
-            _boxHeaderText.fontStyle = FontStyle.Bold;
-            _boxHeaderText.raycastTarget = false;
-            SetRect(_boxHeaderText.rectTransform, new Vector2(0.20f, 0.79f), new Vector2(0.80f, 0.95f));
-
-            // Left Character Portrait cleanly INSIDE the parchment (`x: 0.125..0.305, y: 0.16..0.74`)
-            var leftGo = CreatePanel("PortraitLeft", box.transform, Color.white);
-            _leftPortraitImg = leftGo.GetComponent<Image>();
-            _leftPortraitImg.preserveAspect = true;
-            _leftPortraitImg.raycastTarget = false;
-            _leftPortraitRt = _leftPortraitImg.rectTransform;
-            SetRect(_leftPortraitRt, new Vector2(0.125f, 0.16f), new Vector2(0.305f, 0.74f));
-            leftGo.SetActive(false);
-
-            // Right Character Portrait cleanly INSIDE the parchment (`x: 0.695..0.875, y: 0.16..0.74`)
-            var rightGo = CreatePanel("PortraitRight", box.transform, Color.white);
-            _rightPortraitImg = rightGo.GetComponent<Image>();
-            _rightPortraitImg.preserveAspect = true;
-            _rightPortraitImg.raycastTarget = false;
-            _rightPortraitRt = _rightPortraitImg.rectTransform;
-            SetRect(_rightPortraitRt, new Vector2(0.695f, 0.16f), new Vector2(0.875f, 0.74f));
-            rightGo.SetActive(false);
-
-            // Dialog Body Text cleanly inside the inner cream parchment (never touches wood borders or top ribbon!)
-            _bodyText = CreateText("StoryBodyText", box.transform, 21, TextAnchor.MiddleLeft, new Color(0.16f, 0.07f, 0.02f));
-            _bodyText.fontStyle = FontStyle.Bold;
-            _bodyText.raycastTarget = false;
-            SetRect(_bodyText.rectTransform, new Vector2(0.145f, 0.29f), new Vector2(0.68f, 0.74f));
-
-            // Line counter hint cleanly above the bottom wood border
-            _progressText = CreateText("ProgressHint", box.transform, 14, TextAnchor.MiddleLeft, new Color(0.38f, 0.20f, 0.06f));
-            _progressText.fontStyle = FontStyle.Bold;
-            _progressText.raycastTarget = false;
-            SetRect(_progressText.rectTransform, new Vector2(0.145f, 0.155f), new Vector2(0.46f, 0.275f));
-
-            // Crisp PopCap Continue / Next Button (`Sliced/dialog_btn_normal`) neatly inside lower parchment!
-            var nextGo = CreatePanel("NextDialogBtn", box.transform, Color.white, _db.GetSprite("Sliced/dialog_btn_normal"));
-            _nextBtnRt = nextGo.GetComponent<RectTransform>();
-            SetRect(_nextBtnRt, new Vector2(0.48f, 0.155f), new Vector2(0.68f, 0.285f));
-            var nextBtn = nextGo.AddComponent<Button>();
-            nextBtn.onClick.AddListener(OnTapAdvance);
-            _nextBtnText = CreateText("NextLabel", nextGo.transform, 16, TextAnchor.MiddleCenter, Color.white);
-            _nextBtnText.fontStyle = FontStyle.Bold;
-            _nextBtnText.text = "NEXT >";
-            _nextBtnText.raycastTarget = false;
-            AddOutline(_nextBtnText.gameObject, Color.black);
-            StretchFull(_nextBtnText.rectTransform);
 
             _root.SetActive(false);
         }
@@ -208,7 +190,6 @@ namespace BookwormAdventures.Unity
             _skipRequested = false;
             _root.transform.SetAsLastSibling();
             _root.SetActive(true);
-            _bannerTitleText.text = string.IsNullOrEmpty(seq.title) ? "BOOKWORM ADVENTURES" : seq.title;
             _leftPortraitImg.gameObject.SetActive(false);
             _rightPortraitImg.gameObject.SetActive(false);
 
@@ -223,65 +204,43 @@ namespace BookwormAdventures.Unity
                 {
                     if (sp != null) _leftPortraitImg.sprite = sp;
                     _leftPortraitImg.gameObject.SetActive(sp != null);
+                    _rightPortraitImg.gameObject.SetActive(false);
                     _leftPortraitImg.color = Color.white;
-                    if (_rightPortraitImg.gameObject.activeSelf)
-                        _rightPortraitImg.color = new Color(0.55f, 0.55f, 0.55f, 0.85f);
                     StartCoroutine(PopPortrait(_leftPortraitRt));
                 }
                 else
                 {
                     if (sp != null) _rightPortraitImg.sprite = sp;
                     _rightPortraitImg.gameObject.SetActive(sp != null);
+                    _leftPortraitImg.gameObject.SetActive(false);
                     _rightPortraitImg.color = Color.white;
-                    if (_leftPortraitImg.gameObject.activeSelf)
-                        _leftPortraitImg.color = new Color(0.55f, 0.55f, 0.55f, 0.85f);
                     StartCoroutine(PopPortrait(_rightPortraitRt));
                 }
 
-                // Set speaker display name cleanly inside the dialog box's top golden scroll ribbon!
-                if (_boxHeaderText != null)
-                    _boxHeaderText.text = FormatSpeakerName(line.portrait);
+                // Frame text cleanly opposite the active character portrait (matching Image 5!)
+                float txMin = isLeft ? 0.32f : 0.04f;
+                float txMax = isLeft ? 0.96f : 0.68f;
+                SetRect(_bodyText.rectTransform, new Vector2(txMin, 0.395f), new Vector2(txMax, 0.610f));
+                SetRect(_continueHintText.rectTransform, new Vector2(txMin, 0.342f), new Vector2(txMax, 0.388f));
+                _continueHintText.text = seq.lines.Length > 1
+                    ? $"(Click anywhere to continue.  {i + 1}/{seq.lines.Length})"
+                    : "(Click anywhere to continue.)";
 
-                // Adjust text & footer margins cleanly inside the inner parchment (0.145 .. 0.855) avoiding portraits & borders!
-                bool hasL = _leftPortraitImg.gameObject.activeSelf;
-                bool hasR = _rightPortraitImg.gameObject.activeSelf;
-                float txMin = hasL ? 0.32f : 0.145f;
-                float txMax = hasR ? 0.68f : 0.855f;
-                SetRect(_bodyText.rectTransform, new Vector2(txMin, 0.30f), new Vector2(txMax, 0.74f));
-                _bodyText.alignment = TextAnchor.MiddleLeft;
-
-                float btnWidth = 0.18f;
-                float btnMax = txMax;
-                float btnMin = Mathf.Max(txMin + 0.14f, btnMax - btnWidth);
-                SetRect(_progressText.rectTransform, new Vector2(txMin, 0.155f), new Vector2(btnMin - 0.02f, 0.275f));
-                if (_nextBtnRt != null)
-                    SetRect(_nextBtnRt, new Vector2(btnMin, 0.155f), new Vector2(btnMax, 0.285f));
-
-                _progressText.text = $"{i + 1} / {seq.lines.Length}  •  Tap to continue";
-                _nextBtnText.text = (i == seq.lines.Length - 1) ? "BEGIN!" : "NEXT >";
-
-                // Smooth typewriter reveal with original PopCap `textreadblip` SFX!
+                // Typewriter reveal with authentic PopCap `textreadblip` SFX!
                 _fullCurrentLine = line.text ?? "";
-                _bodyText.text = "";
                 _isTyping = true;
                 _advanceRequested = false;
+                _bodyText.text = "";
 
-                int charsShown = 0;
-                float charTimer = 0f;
-                const float charsPerSec = 52f;
-                while (_isTyping && charsShown < _fullCurrentLine.Length)
+                int blipCounter = 0;
+                for (int c = 0; c < _fullCurrentLine.Length && _isTyping && !_skipRequested; c++)
                 {
-                    charTimer += Time.deltaTime * charsPerSec;
-                    int nextCount = Mathf.Min(_fullCurrentLine.Length, Mathf.FloorToInt(charTimer));
-                    if (nextCount > charsShown)
-                    {
-                        charsShown = nextCount;
-                        _bodyText.text = _fullCurrentLine.Substring(0, charsShown);
-                        if (charsShown % 4 == 1 && !char.IsWhiteSpace(_fullCurrentLine[charsShown - 1]))
-                            _audio?.PlaySfxPitched("textreadblip", isLeft ? 1.15f : 0.92f, 0.35f);
-                    }
-                    yield return null;
+                    _bodyText.text = _fullCurrentLine.Substring(0, c + 1);
+                    if (_fullCurrentLine[c] != ' ' && (blipCounter++ % 4 == 0))
+                        _audio?.PlaySfxPitched("textreadblip", isLeft ? 1.08f : 0.92f, 0.40f);
+                    yield return new WaitForSecondsRealtime(0.016f);
                 }
+
                 _isTyping = false;
                 _bodyText.text = _fullCurrentLine;
 
@@ -289,8 +248,8 @@ namespace BookwormAdventures.Unity
                     yield return null;
             }
 
-            _root.SetActive(false);
             _isOpen = false;
+            _root.SetActive(false);
             onComplete?.Invoke();
         }
 
@@ -298,42 +257,16 @@ namespace BookwormAdventures.Unity
         {
             if (rt == null) yield break;
             float t = 0f;
-            float dur = 0.18f;
+            const float dur = 0.16f;
             while (t < dur)
             {
-                t += Time.deltaTime;
+                t += Time.unscaledDeltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                float s = u < 0.7f ? Mathf.Lerp(0.75f, 1.08f, u / 0.7f) : Mathf.Lerp(1.08f, 1f, (u - 0.7f) / 0.3f);
-                rt.localScale = new Vector3(s, s, 1f);
+                float sc = Mathf.Lerp(0.84f, 1f, u * (2f - u));
+                rt.localScale = new Vector3(sc, sc, 1f);
                 yield return null;
             }
             rt.localScale = Vector3.one;
-        }
-
-        private static string FormatSpeakerName(string portrait)
-        {
-            if (string.IsNullOrEmpty(portrait)) return "STORY";
-            string p = portrait.ToLowerInvariant();
-            if (p.Contains("lex")) return "LEX THE BOOKWORM";
-            if (p.Contains("cass")) return "ORACLE CASSANDRA";
-            if (p.Contains("evilcodex")) return "EVIL PROFESSOR CODEX";
-            if (p.Contains("codex")) return "PROFESSOR CODEX";
-            if (p.Contains("circe")) return "CIRCE";
-            if (p.Contains("hephaestus")) return "HEPHAESTUS";
-            if (p.Contains("moxie")) return "MOXIE THE FOX";
-            if (p.Contains("maladin")) return "MALADIN";
-            if (p.Contains("sinbad")) return "SINBAD";
-            if (p.Contains("scheherazade")) return "QUEEN SCHEHERAZADE";
-            if (p.Contains("crazymurray")) return "CRAZY MURRAY";
-            if (p.Contains("vizier")) return "THE VIZIER";
-            if (p.Contains("magistrate")) return "MAGISTRATE";
-            if (p.Contains("drfrank")) return "DR. FRANKENSTEIN";
-            if (p.Contains("wolfman")) return "WOLFMAN";
-            if (p.Contains("grim")) return "GRIM";
-            if (p.Contains("dracula")) return "COUNT DRACULA";
-            if (p.Contains("warriorhero")) return "FALLEN WARRIOR";
-            if (p.Contains("wizardhero")) return "FALLEN WIZARD";
-            return "STORY";
         }
 
         private GameObject CreatePanel(string name, Transform parent, Color color, Sprite sprite = null)
@@ -346,23 +279,23 @@ namespace BookwormAdventures.Unity
             return go;
         }
 
-        private Text CreateText(string name, Transform parent, int fontSize, TextAnchor anchor, Color color)
+        private Text CreateText(string name, Transform parent, int fontSize, TextAnchor align, Color color)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var txt = go.AddComponent<Text>();
             txt.font = _font;
             txt.fontSize = fontSize;
-            txt.alignment = anchor;
+            txt.alignment = align;
             txt.color = color;
             return txt;
         }
 
-        private static void AddOutline(GameObject go, Color color)
+        private static void AddOutline(GameObject go, Color c)
         {
-            var ol = go.AddComponent<Outline>();
-            ol.effectColor = color;
-            ol.effectDistance = new Vector2(1.5f, -1.5f);
+            var o = go.AddComponent<Outline>();
+            o.effectColor = c;
+            o.effectDistance = new Vector2(1.5f, -1.5f);
         }
 
         private static void StretchFull(RectTransform rt)

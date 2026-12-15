@@ -347,6 +347,27 @@ namespace BookwormAdventures.Unity
             }
         }
 
+        public void SetTutorialVisual(bool dim, bool brightTarget)
+        {
+            if (_isSelected) return;
+            if (dim)
+            {
+                BackgroundImage.color = new Color(0.50f, 0.48f, 0.44f, 1f);
+                LetterText.color = new Color(0.10f, 0.06f, 0.03f, 0.80f);
+                if (SelectGlowImage != null && _flashCo == null) SelectGlowImage.enabled = false;
+            }
+            else if (brightTarget)
+            {
+                BackgroundImage.color = new Color(1.0f, 0.99f, 0.88f, 1f);
+                LetterText.color = Color.black;
+                if (SelectGlowImage != null && _flashCo == null)
+                {
+                    SelectGlowImage.enabled = true;
+                    SelectGlowImage.color = new Color(1f, 0.94f, 0.45f, 0.82f);
+                }
+            }
+        }
+
         public static string GetTileSpritePath(GemType gem, bool selectedLook) => gem switch
         {
             GemType.Amethyst => "Tiles/tile_amethyst",

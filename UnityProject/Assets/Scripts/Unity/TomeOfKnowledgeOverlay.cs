@@ -19,6 +19,7 @@ namespace BookwormAdventures.Unity
         private CampaignManager _campaign;
         private HallOfFameStats _hof;
         private StoryDialogOverlay _storyDialog;
+        private ComicCutsceneOverlay _comicCutscene;
         private Func<int> _getCompletedChapterCount;
         private Action _onClose;
 
@@ -62,10 +63,10 @@ namespace BookwormAdventures.Unity
 
         public void Build(Transform parent, GameDatabase db, AudioManager audio, Font font,
             LexState lex, CampaignManager campaign, HallOfFameStats hof, StoryDialogOverlay storyDialog,
-            Func<int> getCompletedChapterCount, Action onClose)
+            ComicCutsceneOverlay comicCutscene, Func<int> getCompletedChapterCount, Action onClose)
         {
             _db = db; _audio = audio; _font = font; _lex = lex;
-            _campaign = campaign; _hof = hof; _storyDialog = storyDialog;
+            _campaign = campaign; _hof = hof; _storyDialog = storyDialog; _comicCutscene = comicCutscene;
             _getCompletedChapterCount = getCompletedChapterCount;
             _onClose = onClose;
 
@@ -476,9 +477,25 @@ namespace BookwormAdventures.Unity
             }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.18f, 0.55f, 0.20f), 16);
             Rect(credBtn.GetComponent<RectTransform>(), 0.76f, 0.83f, 0.96f, 0.95f);
 
+            // 4 Official PopCap Flash Comic-Book Cutscene Replay Buttons (intro, Book 2, Book 3, Grand Finale!)
+            var movieStrip = Panel("ComicMoviesStrip", _clipsPanel.transform, new Color(0.16f, 0.05f, 0.08f, 0.90f));
+            Rect(movieStrip.GetComponent<RectTransform>(), 0.03f, 0.70f, 0.97f, 0.80f);
+            string[] movieIds = { "intro", "book2", "book3", "end" };
+            string[] movieNames = { "★ Introduction Comic", "★ Book 2 Intro", "★ Book 3 Intro", "★ Grand Finale" };
+            for (int m = 0; m < 4; m++)
+            {
+                string mid = movieIds[m];
+                var mb = StyledBtn($"ComicMovie_{mid}", movieStrip.transform, movieNames[m], () =>
+                {
+                    _audio.PlaySfx("click1", 0.9f);
+                    if (_comicCutscene != null) _comicCutscene.PlayCutscene(mid);
+                }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.55f, 0.20f, 0.14f), 13);
+                Rect(mb.GetComponent<RectTransform>(), 0.01f + m * 0.246f, 0.10f, 0.244f + m * 0.246f, 0.90f);
+            }
+
             // 10-slot 2x5 paginated Story Cutscene Theater Grid (replays all 34 PopCap story dialogs!)
             var listHost = Panel("ClipsGrid", _clipsPanel.transform, new Color(0.08f, 0.04f, 0.02f, 0.78f));
-            Rect(listHost.GetComponent<RectTransform>(), 0.03f, 0.16f, 0.97f, 0.80f);
+            Rect(listHost.GetComponent<RectTransform>(), 0.03f, 0.15f, 0.97f, 0.685f);
 
             for (int i = 0; i < 10; i++)
             {
