@@ -122,21 +122,18 @@ namespace BookwormAdventures.Unity
 
         private IEnumerator SelectLightUpCoroutine(Color tint)
         {
-            // Quick golden burst as tile launches off shelf into arena word, then leave bookcase slot cleanly empty!
+            // Quick golden flash at constant 1.0 scale (no scale bounce) as tile leaves shelf into arena word!
             SelectGlowImage.enabled = true;
-            float dur = 0.16f;
+            SelectGlowImage.rectTransform.localScale = Vector3.one;
+            float dur = 0.14f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                float a = Mathf.Lerp(0.95f, 0f, u);
-                float sc = Mathf.Lerp(1.18f, 0.92f, u);
-                SelectGlowImage.color = new Color(tint.r, tint.g, tint.b, a);
-                SelectGlowImage.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                SelectGlowImage.color = new Color(tint.r, tint.g, tint.b, Mathf.Lerp(0.85f, 0f, u));
                 yield return null;
             }
-            SelectGlowImage.rectTransform.localScale = Vector3.one;
             SelectGlowImage.enabled = false;
             _flashCo = null;
         }
@@ -202,11 +199,10 @@ namespace BookwormAdventures.Unity
             _lastDragCol = -1;
         }
 
-        public void PlayPop(float peakScale = 1.18f, float duration = 0.14f)
+        public void PlayPop(float peakScale = 1.0f, float duration = 0.12f)
         {
-            if (!gameObject.activeInHierarchy || VisualRoot == null) return;
-            if (_animCo != null) StopCoroutine(_animCo);
-            _animCo = StartCoroutine(PopCoroutine(peakScale, duration));
+            // Authentic PopCap Tile.luc keeps tile scale strictly 1.0 (no bouncy scale animation!)
+            if (VisualRoot != null) VisualRoot.localScale = Vector3.one;
         }
 
         public void PlayDropIn(float startOffsetY, float delay)
@@ -216,47 +212,20 @@ namespace BookwormAdventures.Unity
             _animCo = StartCoroutine(DropInCoroutine(startOffsetY, delay));
         }
 
-        private IEnumerator PopCoroutine(float peak, float duration)
-        {
-            float half = duration * 0.5f;
-            float t = 0f;
-            while (t < half)
-            {
-                t += Time.deltaTime;
-                float s = Mathf.Lerp(1f, peak, t / half);
-                VisualRoot.localScale = new Vector3(s, s, 1f);
-                yield return null;
-            }
-            t = 0f;
-            while (t < half)
-            {
-                t += Time.deltaTime;
-                float s = Mathf.Lerp(peak, 1f, t / half);
-                VisualRoot.localScale = new Vector3(s, s, 1f);
-                yield return null;
-            }
-            VisualRoot.localScale = Vector3.one;
-            _animCo = null;
-        }
-
         private IEnumerator DropInCoroutine(float startOffsetY, float delay)
         {
             VisualRoot.anchoredPosition = new Vector2(0f, startOffsetY);
-            VisualRoot.localScale = new Vector3(0.85f, 0.85f, 1f);
+            VisualRoot.localScale = Vector3.one;
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
-            float dur = 0.24f;
+            float dur = 0.22f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                // Ease-out back bounce
                 float ease = 1f - Mathf.Pow(1f - u, 3f);
-                float bounce = Mathf.Sin(u * Mathf.PI) * 6f * (1f - u);
-                VisualRoot.anchoredPosition = new Vector2(0f, Mathf.Lerp(startOffsetY, 0f, ease) + bounce);
-                float s = Mathf.Lerp(0.88f, 1f, ease);
-                VisualRoot.localScale = new Vector3(s, s, 1f);
+                VisualRoot.anchoredPosition = new Vector2(0f, Mathf.Lerp(startOffsetY, 0f, ease));
                 yield return null;
             }
             VisualRoot.anchoredPosition = Vector2.zero;

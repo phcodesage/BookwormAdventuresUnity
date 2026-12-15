@@ -1427,11 +1427,11 @@ namespace BookwormAdventures.Unity
                 _tileViews[row, col].PlayPop(1.18f, 0.13f);
                 _tileViews[row, col].PlaySelectLightUp(new Color(1f, 0.94f, 0.35f, 1f));
 
-                // Animate a PopCap letter tile flying smoothly from the 4x4 grid up onto the Stone Altar!
+                // Animate tile gliding smoothly from 4x4 grid up to the spelled word bar at exact PopCap 1:1 size (no scale bounce!)
                 StartCoroutine(FlyTileEffect(
                     _tileViews[row, col].transform.position,
                     _altarSlotBtns[targetSlot].transform.position,
-                    tile.DisplayText, tile.Gem, true, targetSlot));
+                    tile.DisplayText, tile.Gem, tile.Pips, true, targetSlot));
 
                 if (_tutorialStage == 1)
                 {
@@ -1463,7 +1463,7 @@ namespace BookwormAdventures.Unity
 
             _audio.PlaySfx("click2", 0.75f);
             Vector3 toPos = _tileViews[tile.Row, tile.Col].transform.position;
-            StartCoroutine(FlyTileEffect(fromPos, toPos, tile.DisplayText, tile.Gem, false, -1));
+            StartCoroutine(FlyTileEffect(fromPos, toPos, tile.DisplayText, tile.Gem, tile.Pips, false, -1));
             _tileViews[tile.Row, tile.Col].PlayPop(1.20f, 0.14f);
             RefreshBattleUI();
         }
@@ -1480,68 +1480,78 @@ namespace BookwormAdventures.Unity
                 StartCoroutine(FlyTileEffect(
                     _altarSlotBtns[i].transform.position,
                     _tileViews[t.Row, t.Col].transform.position,
-                    t.DisplayText, t.Gem, false, -1));
+                    t.DisplayText, t.Gem, t.Pips, false, -1));
                 _tileViews[t.Row, t.Col].PlayPop(1.15f, 0.12f);
             }
             _battle.Grid.ClearSelection();
             RefreshBattleUI();
         }
 
-        private IEnumerator FlyTileEffect(Vector3 startWorldPos, Vector3 endWorldPos, string letter, GemType gem, bool selecting, int altarIdx)
+        private IEnumerator FlyTileEffect(Vector3 startWorldPos, Vector3 endWorldPos, string letter, GemType gem, int pips, bool selecting, int altarIdx)
         {
             Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
+            int selCount = _battle != null ? _battle.Grid.SelectedTiles.Count : 1;
+            float tileSize = GetPopCapAltarTileSize(selCount);
             var ghostGo = CreatePanel("FlyingTile", stageTr, Color.white,
                 _db.GetSprite(TileView.GetTileSpritePath(gem, selecting)));
             var ghostRt = ghostGo.GetComponent<RectTransform>();
             ghostRt.anchorMin = new Vector2(0.5f, 0.5f);
             ghostRt.anchorMax = new Vector2(0.5f, 0.5f);
-            ghostRt.sizeDelta = new Vector2(54, 54);
+            ghostRt.sizeDelta = new Vector2(tileSize, tileSize);
+            ghostRt.localScale = Vector3.one;
             Vector2 localStart = stageTr.InverseTransformPoint(startWorldPos);
             Vector2 localEnd = stageTr.InverseTransformPoint(endWorldPos);
             ghostRt.anchoredPosition = localStart;
             ghostGo.GetComponent<Image>().raycastTarget = false;
 
-            var txt = CreateText("L", ghostGo.transform, 26, TextAnchor.MiddleCenter, Color.white);
-            ApplyPopCapFont(txt, _tileFont, 0.72f);
+            var txt = CreateText("L", ghostGo.transform, 30, TextAnchor.MiddleCenter, Color.white);
+            ApplyPopCapFont(txt, _tileFont, tileSize / 60f);
+            txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            txt.verticalOverflow = VerticalWrapMode.Overflow;
             txt.text = (letter == "Qu" && _tileFont != null && _tileFont.name.StartsWith("CooperBlack")) ? "Q" : letter;
             txt.raycastTarget = false;
-            StretchFull(txt.rectTransform);
+            SetRect(txt.rectTransform, new Vector2(0f, 0.10f), new Vector2(1f, 1.10f));
 
-            // Temporarily hide destination altar tile until ghost lands
-            if (selecting && altarIdx >= 0 && altarIdx < MaxAltarTiles)
-                _altarSlotBtns[altarIdx].transform.localScale = Vector3.zero;
+            var pipSp = _db.GetSprite($"Sliced/pip_{Mathf.Clamp(pips, 1, 3)}");
+            if (pipSp != null)
+            {
+                var pGo = CreatePanel("P", ghostGo.transform, Color.white, pipSp);
+                pGo.GetComponent<Image>().preserveAspect = true;
+                pGo.GetComponent<Image>().raycastTarget = false;
+                SetRect(pGo.GetComponent<RectTransform>(), new Vector2(0.74f, 0.04f), new Vector2(0.95f, 0.25f));
+            }
 
-            float dur = 0.13f;
+            // Hide destination slot invisibly (without scaling!) until the gliding tile arrives
+            CanvasGroup destCg = null;
+            if (selecting && altarIdx >= 0 && altarIdx < MaxAltarTiles && _altarSlotBtns[altarIdx] != null)
+            {
+                destCg = _altarSlotBtns[altarIdx].GetComponent<CanvasGroup>();
+                if (destCg == null) destCg = _altarSlotBtns[altarIdx].gameObject.AddComponent<CanvasGroup>();
+                destCg.alpha = 0f;
+            }
+
+            // Authentic PopCap TileEngine smooth straight glide at constant 1.0 scale (NO bouncy scaling!)
+            float dur = 0.12f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
-                float ease = 1f - Mathf.Pow(1f - u, 3f);
-                Vector2 pos = Vector2.Lerp(localStart, localEnd, ease);
-                pos.y += Mathf.Sin(u * Mathf.PI) * 28f;
-                ghostRt.anchoredPosition = pos;
-                float sc = selecting ? Mathf.Lerp(1.05f, 0.90f, ease) : Mathf.Lerp(0.90f, 1.05f, ease);
-                ghostRt.localScale = new Vector3(sc, sc, 1f);
+                float ease = 1f - Mathf.Pow(1f - u, 2.5f);
+                ghostRt.anchoredPosition = Vector2.Lerp(localStart, localEnd, ease);
                 yield return null;
             }
 
             Destroy(ghostGo);
+            if (destCg != null) destCg.alpha = 1f;
+        }
 
-            // Pop destination altar tile on landing
-            if (selecting && altarIdx >= 0 && altarIdx < MaxAltarTiles && _altarSlotBtns[altarIdx].gameObject.activeSelf)
-            {
-                _altarSlotBtns[altarIdx].transform.localScale = new Vector3(1.22f, 1.22f, 1f);
-                float pt = 0f;
-                while (pt < 0.08f)
-                {
-                    pt += Time.deltaTime;
-                    float s = Mathf.Lerp(1.22f, 1f, pt / 0.08f);
-                    _altarSlotBtns[altarIdx].transform.localScale = new Vector3(s, s, 1f);
-                    yield return null;
-                }
-                _altarSlotBtns[altarIdx].transform.localScale = Vector3.one;
-            }
+        // Authentic PopCap TileEngine: selected tiles stay EXACT 1:1 with the 4x4 grid tiles (60x60 in our 960x720 stage
+        // = 50x50 in PopCap 800x600, CooperBlack24 scale 1.0) up to 8 letters, scaling proportionally only for 9+ letters!
+        private static float GetPopCapAltarTileSize(int wordLen)
+        {
+            if (wordLen <= 8) return 60f;
+            return Mathf.Clamp(480f / wordLen, 38f, 60f);
         }
 
         // ==================== FULL MULTI-PHASE ATTACK & COUNTER-ATTACK ANIMATIONS ====================
@@ -1675,7 +1685,7 @@ namespace BookwormAdventures.Unity
                 }
                 if (_altarSlotBtns[i] != null)
                 {
-                    _altarSlotBtns[i].transform.localScale = new Vector3(1.16f, 1.16f, 1f);
+                    _altarSlotBtns[i].transform.localScale = Vector3.one;
                     StartCoroutine(SpawnSparkleBurst(_altarSlotBtns[i].transform.position, 2, "blue"));
                 }
                 yield return new WaitForSeconds(perTileDelay);
@@ -1970,26 +1980,20 @@ namespace BookwormAdventures.Unity
                 _enemySpriteImage.enabled = false;
                 yield return new WaitForSeconds(0.14f);
 
-                // 3. AUTHENTIC POPCAP GRAVESTONE.LUC XP STREAM + BOUNCING POTION + ANIMATED XP BAR + PULSING XPBAR_GLOW!
+                // 3. AUTHENTIC POPCAP BATTLEENGINE.LUC + GRAVESTONE.LUC JOINED FLOW:
+                // Gravestone XP stream (+N xp countdown, twinkling sparkle stream, pulsing XP bar, bouncing potion,
+                // and mid-walk LevelUp pause/resume!) runs SIMULTANEOUSLY with Lex's inchworm walk & arena scroll!
                 float finalXpFrac = ComputeXpBarFraction(_lex.XP, _lex.Level);
+                var xpWalkPayload = new GravestoneXpWalkPayload
+                {
+                    HasXp = outcome.XpGained > 0,
+                    XpBefore = xpBefore,
+                    LevelBefore = levelBefore,
+                    Outcome = outcome,
+                    FinalXpFrac = finalXpFrac
+                };
                 if (outcome.DroppedPotion.HasValue)
                     StartCoroutine(AnimateDroppedPotionToPedestalCoroutine(outcome.DroppedPotion.Value));
-
-                if (outcome.XpGained > 0)
-                    yield return StartCoroutine(PlayGravestoneXpStreamCoroutine(xpBefore, levelBefore, outcome, finalXpFrac));
-
-                // 4. AUTHENTIC POPCAP LEVELUPEFFECT.LUC FULL CELEBRATION (LEVEL UP BAR FULL! Zoom -> Trophy -> Flying Award -> Overflow XP Fill!)
-                if (outcome.LeveledUp)
-                {
-                    yield return StartCoroutine(PlayFullPopCapLevelUpCoroutine(outcome, finalXpFrac));
-                }
-                else
-                {
-                    yield return new WaitForSeconds(0.28f);
-                }
-
-                _isAnimatingXpBar = false;
-                RefreshXpBar();
 
                 if (_isArenaMode)
                 {
@@ -2010,8 +2014,8 @@ namespace BookwormAdventures.Unity
                             StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position + new Vector3(0f, 40f, 0f), "CHECKPOINT FULL HEAL!", new Color(0.35f, 1f, 0.55f)));
                         }
                         var nextArena = _arenaRoster[_arenaWaveIdx];
-                        // Authentic PopCap BattleEngine:SetupNextStage — Lex walks while gravestone scrolls left & next Boss scrolls in from right!
-                        yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(_arenaWaveIdx - 1, _arenaWaveIdx, _arenaRoster.Count, nextArena));
+                        // Authentic PopCap BattleEngine:SetupNextStage — Lex walks while gravestone & XP stream scroll left & next Boss scrolls in!
+                        yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(_arenaWaveIdx - 1, _arenaWaveIdx, _arenaRoster.Count, nextArena, xpWalkPayload));
                         SetCombatLog($"ARENA BOSS {_arenaWaveIdx + 1}/{_arenaRoster.Count} — Defeat {nextArena.name}!");
                         RefreshBattleUI();
                         yield return StartCoroutine(CheckSpecialBossSplashCoroutine(nextArena));
@@ -2020,7 +2024,7 @@ namespace BookwormAdventures.Unity
                     }
                     else
                     {
-                        yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine());
+                        yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine(xpWalkPayload));
                         EndArenaRun(true);
                         yield break;
                     }
@@ -2039,9 +2043,9 @@ namespace BookwormAdventures.Unity
                         // IMAGE 5: Authentic PopCap Maroon Cassandra Dialog right after defeating Trojan Spearman!
                         yield return StartCoroutine(PlayCassandraTutorialDialogCoroutine());
 
-                        // Authentic PopCap Lex inchworm walk to Wave 2 (Trojan Warrior scrolls in from right while gravestone scrolls off left!)
+                        // Authentic PopCap Lex inchworm walk to Wave 2 (Trojan Warrior scrolls in while gravestone & XP stream scroll off left!)
                         SetCombatLog($"Victory! Lex walks forward toward {next.name}...");
-                        yield return StartCoroutine(AnimateTutorialScrollToWave2Coroutine(prevWave, currWave, totalW, next));
+                        yield return StartCoroutine(AnimateTutorialScrollToWave2Coroutine(prevWave, currWave, totalW, next, xpWalkPayload));
 
                         SetCombatLog($"Wave {currWave + 1}/{totalW} — Defeat {next.name}!");
                         RefreshBattleUI();
@@ -2063,9 +2067,9 @@ namespace BookwormAdventures.Unity
                     if (!_leftCurtainOpen && currWave >= 2)
                         StartCoroutine(AnimateSideCurtainCoroutine(_leftTrayCurtain, "treasurecurtain", open: true));
 
-                    // AUTHENTIC POPCAP LEX INCHWORM WALK + SCROLLING ARENA + GRAVESTONE SCROLL-OFF + NEXT ENEMY SCROLL-IN!
+                    // AUTHENTIC POPCAP LEX INCHWORM WALK + SCROLLING ARENA + GRAVESTONE & XP STREAM + NEXT ENEMY SCROLL-IN!
                     SetCombatLog($"Victory! Lex walks forward toward {next.name}...");
-                    yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(prevWave, currWave, totalW, next));
+                    yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(prevWave, currWave, totalW, next, xpWalkPayload));
 
                     SetCombatLog($"Wave {currWave + 1}/{totalW} — Defeat {next.name}!");
                     RefreshBattleUI();
@@ -2081,8 +2085,8 @@ namespace BookwormAdventures.Unity
                 }
                 else
                 {
-                    // Authentic PopCap BattleEngine:SetupEndChapterState — Lex walks forward past the defeated Boss's gravestone!
-                    yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine());
+                    // Authentic PopCap BattleEngine:SetupEndChapterState — Lex walks forward past Boss's gravestone while XP streams!
+                    yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine(xpWalkPayload));
 
                     // Mark Chapter Completed & Save Progress!
                     int completedBk = _campaign.CurrentBookIndex;
@@ -2680,10 +2684,189 @@ namespace BookwormAdventures.Unity
                 SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f, 0.05f), new Vector2(0.90f, 0.24f));
             }
             if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
-            if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
+            if (_gravestoneXpText != null)
+            {
+                _gravestoneXpText.enabled = false;
+                SetRect(_gravestoneXpText.rectTransform, new Vector2(0.68f, 0.52f), new Vector2(0.94f, 0.72f));
+            }
         }
 
         // ==================== AUTHENTIC POPCAP GRAVESTONE XP STREAM, BOUNCING POTIONS & FULL LEVELUP EFFECT ====================
+
+        private struct GravestoneXpWalkPayload
+        {
+            public bool HasXp;
+            public int XpBefore;
+            public int LevelBefore;
+            public TurnOutcome Outcome;
+            public float FinalXpFrac;
+        }
+
+        private class JoinedWalkXpTracker
+        {
+            public bool HasXp;
+            public float StartFrac;
+            public float TargetFrac;
+            public float StreamStartPan;
+            public float StreamEndPan;
+            public int TotalParticles;
+            public int SpawnedParticles;
+            public bool StreamStarted;
+            public bool StreamFinished;
+            public bool LevelUpTriggered;
+            public float StreamElapsed;
+            public Transform StageTransform;
+            public GravestoneXpWalkPayload Payload;
+        }
+
+        private JoinedWalkXpTracker BeginJoinedWalkXp(GravestoneXpWalkPayload payload, float streamStartPan = 0.16f, float streamEndPan = 0.78f)
+        {
+            bool active = payload.HasXp && payload.Outcome != null && payload.Outcome.XpGained > 0;
+            var tr = new JoinedWalkXpTracker
+            {
+                HasXp = active,
+                StreamStartPan = streamStartPan,
+                StreamEndPan = streamEndPan,
+                StageTransform = _battleStage != null ? _battleStage.transform : _battleScreen.transform,
+                Payload = payload
+            };
+            if (!active) return tr;
+
+            tr.StartFrac = ComputeXpBarFraction(payload.XpBefore, payload.LevelBefore);
+            tr.TargetFrac = payload.Outcome.LeveledUp ? 1.0f : payload.FinalXpFrac;
+            tr.TotalParticles = payload.Outcome.LeveledUp ? 44 : 36;
+            if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = tr.StartFrac;
+
+            // Show "+<N> xp" right over the gravestone as Lex starts walking toward it (Gravestone.luc mXPStr!)
+            if (_gravestoneXpText != null)
+            {
+                SetRect(_gravestoneXpText.rectTransform, new Vector2(0.68f, 0.52f), new Vector2(0.94f, 0.72f));
+                _gravestoneXpText.enabled = true;
+                _gravestoneXpText.text = $"+{payload.Outcome.XpGained} xp";
+                _gravestoneXpText.color = new Color(0.58f, 0.97f, 1f, 1f);
+                _gravestoneXpText.transform.SetAsLastSibling();
+            }
+            return tr;
+        }
+
+        private void ScrollGravestoneWithPan(float pan)
+        {
+            if (_gravestoneImage != null && _gravestoneImage.enabled)
+                SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
+            if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+            if (_gravestoneXpText != null && _gravestoneXpText.enabled)
+                SetRect(_gravestoneXpText.rectTransform, new Vector2(0.68f - pan, 0.52f), new Vector2(0.94f - pan, 0.72f));
+        }
+
+        private IEnumerator TickJoinedWalkXpCoroutine(JoinedWalkXpTracker tr, float pan)
+        {
+            if (tr == null || !tr.HasXp) yield break;
+
+            if (!tr.StreamFinished && pan >= tr.StreamStartPan)
+            {
+                if (!tr.StreamStarted)
+                {
+                    // Exact PopCap Gravestone.luc L281 (mX <= 300): ignite XP stream + XP bar glow + SOUND_XP_STREAM!
+                    tr.StreamStarted = true;
+                    if (_xpBarGlowImage != null)
+                    {
+                        _xpBarGlowImage.enabled = true;
+                        _xpBarGlowImage.color = new Color(0.65f, 1f, 1f, 0.35f);
+                    }
+                    _audio.PlaySfx("XPGain4", 0.95f);
+                }
+
+                tr.StreamElapsed += Time.deltaTime;
+                float xpU = Mathf.Clamp01((pan - tr.StreamStartPan) / Mathf.Max(0.05f, tr.StreamEndPan - tr.StreamStartPan));
+                float fillU = Mathf.SmoothStep(0f, 1f, xpU);
+                float curFill = Mathf.Lerp(tr.StartFrac, tr.TargetFrac, fillU);
+                if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = curFill;
+
+                // Pulse official PopCap xpbar_glow rapidly over the LEVEL UP bar!
+                if (_xpBarGlowImage != null)
+                {
+                    float pulse = 0.32f + 0.68f * Mathf.Abs(Mathf.Sin(tr.StreamElapsed * 16f));
+                    _xpBarGlowImage.color = new Color(0.75f, 1f, 1f, pulse);
+                }
+                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                    _gravestoneGlowImage.color = new Color(0.60f, 0.96f, 1f, 0.45f + 0.40f * Mathf.Abs(Mathf.Sin(tr.StreamElapsed * 10f)));
+
+                // Count down "+N xp" -> "+0 xp" riding live above the scrolling gravestone!
+                if (_gravestoneXpText != null && _gravestoneXpText.enabled)
+                {
+                    int remXp = Mathf.Max(0, Mathf.RoundToInt(Mathf.Lerp(tr.Payload.Outcome.XpGained, 0f, xpU)));
+                    _gravestoneXpText.text = $"+{remXp} xp";
+                    float txtAlpha = xpU < 0.78f ? 1f : Mathf.Lerp(1f, 0f, (xpU - 0.78f) / 0.22f);
+                    _gravestoneXpText.color = new Color(0.65f, 0.98f, 1f, txtAlpha);
+                }
+
+                // Emit twinkling cyan XP sparkles LIVE from the MOVING gravestone's current position -> live XP bar edge!
+                int desiredSpawned = Mathf.FloorToInt(xpU * tr.TotalParticles);
+                if (desiredSpawned > tr.SpawnedParticles && tr.StageTransform != null)
+                {
+                    Vector3 liveGraveWorld = _gravestoneImage != null ? _gravestoneImage.rectTransform.position : Vector3.zero;
+                    Vector2 liveStartLocal = (Vector2)tr.StageTransform.InverseTransformPoint(liveGraveWorld) + new Vector2(0f, 18f);
+                    liveStartLocal.x = Mathf.Max(liveStartLocal.x, -440f);
+                    while (tr.SpawnedParticles < desiredSpawned)
+                    {
+                        tr.SpawnedParticles++;
+                        Vector3 barTargetWorld = GetXpBarLiveFillWorldPos(curFill);
+                        Vector2 endLocal = (Vector2)tr.StageTransform.InverseTransformPoint(barTargetWorld);
+                        Vector2 jitterStart = liveStartLocal + new Vector2(Random.Range(-18f, 18f), Random.Range(-10f, 20f));
+                        StartCoroutine(FlySingleXpParticleCoroutine(tr.StageTransform, jitterStart, endLocal, tr.SpawnedParticles % 3 == 0));
+                    }
+                }
+
+                if (xpU >= 1.0f)
+                {
+                    tr.StreamFinished = true;
+                    if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = tr.TargetFrac;
+                    if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
+                    if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
+                        _gravestoneGlowImage.color = new Color(1f, 0.94f, 0.55f, 0.45f);
+
+                    // EXACT POPCAP BATTLEENGINE.LUC DoLevelUp -> OnLevelUpComplete:
+                    // Pause the walk & arena scroll right where it is when XP bar hits 100%, run full LevelupEffect,
+                    // then resume Lex walking smoothly to finish arriving at the next enemy!
+                    if (tr.Payload.Outcome.LeveledUp && !tr.LevelUpTriggered)
+                    {
+                        tr.LevelUpTriggered = true;
+                        float tailT = 0f, tailDur = 0.24f;
+                        while (tailT < tailDur)
+                        {
+                            tailT += Time.deltaTime;
+                            if (_xpBarGlowImage != null)
+                            {
+                                float a = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(tailT * 22f));
+                                _xpBarGlowImage.color = new Color(0.78f, 1f, 1f, a);
+                            }
+                            yield return null;
+                        }
+                        yield return StartCoroutine(PlayFullPopCapLevelUpCoroutine(tr.Payload.Outcome, tr.Payload.FinalXpFrac));
+                        // OnLevelUpComplete: resume Lex's inchworm walk to finish panning into the next encounter!
+                        if (_lexAnim != null) _lexAnim.PlayLoop(GetLexWalkClip(), 25f);
+                    }
+                }
+            }
+            else if (tr.StreamFinished && !tr.Payload.Outcome.LeveledUp && _xpBarGlowImage != null && _xpBarGlowImage.enabled)
+            {
+                float tailU = Mathf.Clamp01((pan - tr.StreamEndPan) / Mathf.Max(0.05f, 1f - tr.StreamEndPan));
+                _xpBarGlowImage.color = new Color(0.78f, 1f, 1f, Mathf.Lerp(0.85f, 0f, tailU));
+                if (tailU >= 0.98f) _xpBarGlowImage.enabled = false;
+            }
+        }
+
+        private void FinishJoinedWalkXp(JoinedWalkXpTracker tr)
+        {
+            if (tr != null && tr.HasXp)
+            {
+                if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
+                if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
+            }
+            _isAnimatingXpBar = false;
+            RefreshXpBar();
+        }
 
         private float ComputeXpBarFraction(int xp, int level)
         {
@@ -2707,103 +2890,6 @@ namespace BookwormAdventures.Unity
             if (ranks == null || ranks.Length == 0) return "Overlord Bookworm!";
             int idx = Mathf.Clamp(level - 1, 0, ranks.Length - 1);
             return ranks[idx];
-        }
-
-        private IEnumerator PlayGravestoneXpStreamCoroutine(int xpBefore, int levelBefore, TurnOutcome outcome, float finalFrac)
-        {
-            float startFrac = ComputeXpBarFraction(xpBefore, levelBefore);
-            float targetFrac = outcome.LeveledUp ? 1.0f : finalFrac;
-            if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = startFrac;
-
-            // Show "+<XP> xp" right over the rising gravestone (Gravestone.luc mXPStr) and count down to "+0 xp"!
-            if (_gravestoneXpText != null)
-            {
-                _gravestoneXpText.enabled = true;
-                _gravestoneXpText.text = $"+{outcome.XpGained} xp";
-                _gravestoneXpText.color = new Color(0.58f, 0.97f, 1f, 1f);
-                _gravestoneXpText.transform.SetAsLastSibling();
-            }
-            if (_xpBarGlowImage != null)
-            {
-                _xpBarGlowImage.enabled = true;
-                _xpBarGlowImage.color = new Color(0.65f, 1f, 1f, 0.25f);
-            }
-
-            _audio.PlaySfx("XPGain4", 0.95f);
-
-            Transform stageTr = _battleStage != null ? _battleStage.transform : _battleScreen.transform;
-            Vector3 graveWorld = _gravestoneImage != null ? _gravestoneImage.rectTransform.position : Vector3.zero;
-            Vector2 startLocal = (Vector2)stageTr.InverseTransformPoint(graveWorld) + new Vector2(0f, 18f);
-
-            float streamDur = outcome.LeveledUp ? 1.18f : 0.96f;
-            int totalParticles = outcome.LeveledUp ? 42 : 34;
-            int spawned = 0;
-            float elapsed = 0f;
-
-            while (elapsed < streamDur)
-            {
-                elapsed += Time.deltaTime;
-                float u = Mathf.Clamp01(elapsed / streamDur);
-                // Smooth ease-in-out bar fill (Lex.luc UpdateAnimatingXPBar)
-                float fillU = Mathf.SmoothStep(0f, 1f, u);
-                float curFill = Mathf.Lerp(startFrac, targetFrac, fillU);
-                if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = curFill;
-
-                // Pulse PopCap Board/xpbar_glow (Sliced/xpbar_glow_alpha) rapidly over the LEVEL UP bar!
-                if (_xpBarGlowImage != null)
-                {
-                    float pulse = 0.30f + 0.70f * Mathf.Abs(Mathf.Sin(elapsed * 16f));
-                    _xpBarGlowImage.color = new Color(0.75f, 1f, 1f, pulse);
-                }
-
-                // Pulse Gravestone glow warmly while XP pours out
-                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
-                    _gravestoneGlowImage.color = new Color(0.60f, 0.96f, 1f, 0.45f + 0.40f * Mathf.Abs(Mathf.Sin(elapsed * 10f)));
-
-                // Count down "+N xp" -> "+0 xp" over gravestone
-                if (_gravestoneXpText != null)
-                {
-                    int remXp = Mathf.Max(0, Mathf.RoundToInt(Mathf.Lerp(outcome.XpGained, 0f, u)));
-                    _gravestoneXpText.text = $"+{remXp} xp";
-                    float txtAlpha = u < 0.78f ? 1f : Mathf.Lerp(1f, 0f, (u - 0.78f) / 0.22f);
-                    _gravestoneXpText.color = new Color(0.65f, 0.98f, 1f, txtAlpha);
-                }
-
-                // Continuously spawn cyan/white twinkling XP particles (sparkle_small & sparkle_medium) flying to the live fill edge of the XP bar!
-                int desiredSpawned = Mathf.FloorToInt(u * totalParticles);
-                while (spawned < desiredSpawned)
-                {
-                    spawned++;
-                    Vector3 barTargetWorld = GetXpBarLiveFillWorldPos(curFill);
-                    Vector2 endLocal = (Vector2)stageTr.InverseTransformPoint(barTargetWorld);
-                    Vector2 jitterStart = startLocal + new Vector2(Random.Range(-18f, 18f), Random.Range(-10f, 20f));
-                    StartCoroutine(FlySingleXpParticleCoroutine(stageTr, jitterStart, endLocal, spawned % 3 == 0));
-                }
-
-                yield return null;
-            }
-
-            if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = targetFrac;
-            if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
-            if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
-                _gravestoneGlowImage.color = new Color(1f, 0.94f, 0.55f, 0.45f);
-
-            // Let trailing XP particles land on the bar while keeping xpbar_glow softly fading out
-            float tailT = 0f;
-            float tailDur = outcome.LeveledUp ? 0.28f : 0.34f;
-            while (tailT < tailDur)
-            {
-                tailT += Time.deltaTime;
-                if (_xpBarGlowImage != null)
-                {
-                    float a = outcome.LeveledUp
-                        ? (0.55f + 0.45f * Mathf.Abs(Mathf.Sin(tailT * 22f)))
-                        : Mathf.Lerp(0.85f, 0f, Mathf.Clamp01(tailT / tailDur));
-                    _xpBarGlowImage.color = new Color(0.78f, 1f, 1f, a);
-                }
-                yield return null;
-            }
-            if (!outcome.LeveledUp && _xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
         }
 
         private Vector3 GetXpBarLiveFillWorldPos(float fillFrac)
@@ -2901,14 +2987,22 @@ namespace BookwormAdventures.Unity
             rt.sizeDelta = new Vector2(54f, 54f);
             rt.anchoredPosition = startLocal;
 
-            // Phase 1: Bounce twice out of the gravestone on the arena floor (Gravestone.luc UpdatePotions!)
+            // Phase 1: Bounce twice out of the gravestone on the scrolling arena floor (Gravestone.luc UpdatePotions!)
             float bt = 0f, bDur = 0.52f;
-            Vector2 bounceEnd = startLocal + new Vector2(-58f, -18f);
+            Vector2 lastGraveLocal = (Vector2)stageTr.InverseTransformPoint(graveWorld);
+            Vector2 scrollAccum = Vector2.zero;
+            Vector2 bounceEndOffset = new Vector2(-58f, -18f);
             while (bt < bDur)
             {
                 bt += Time.deltaTime;
                 float u = Mathf.Clamp01(bt / bDur);
-                Vector2 p = Vector2.Lerp(startLocal, bounceEnd, u);
+                if (_gravestoneImage != null && _gravestoneImage.enabled)
+                {
+                    Vector2 curGraveLocal = (Vector2)stageTr.InverseTransformPoint(_gravestoneImage.rectTransform.position);
+                    scrollAccum.x += curGraveLocal.x - lastGraveLocal.x;
+                    lastGraveLocal = curGraveLocal;
+                }
+                Vector2 p = startLocal + Vector2.Lerp(Vector2.zero, bounceEndOffset, u) + scrollAccum;
                 float bounceH = u < 0.62f
                     ? Mathf.Sin((u / 0.62f) * Mathf.PI) * 58f
                     : Mathf.Sin(((u - 0.62f) / 0.38f) * Mathf.PI) * 26f;
@@ -2917,6 +3011,7 @@ namespace BookwormAdventures.Unity
                 rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(u * Mathf.PI * 3f) * 16f);
                 yield return null;
             }
+            Vector2 bounceEnd = startLocal + bounceEndOffset + scrollAccum;
 
             // Phase 2: Fly smoothly from arena floor straight onto Lex's matching silver potion pedestal!
             float ft = 0f, fDur = 0.48f;
@@ -2938,7 +3033,10 @@ namespace BookwormAdventures.Unity
             _audio.PlaySfx("potionpickup", 0.95f);
             StartCoroutine(SpawnSparkleBurst(targetWorld, 8, "blue"));
             StartCoroutine(PlayFloatingDamage(targetWorld + new Vector3(0f, 24f, 0f), $"+1 {type} Potion!", new Color(0.45f, 1f, 0.65f)));
-            RefreshBattleUI();
+            if (_hpPotionCountText != null) _hpPotionCountText.text = _lex.HealthPotions.ToString();
+            if (_atkPotionCountText != null) _atkPotionCountText.text = _lex.AttackPotions.ToString();
+            if (_purPotionCountText != null) _purPotionCountText.text = _lex.PurifyPotions.ToString();
+            if (!_isAnimatingXpBar) RefreshBattleUI();
         }
 
         private IEnumerator PlayFullPopCapLevelUpCoroutine(TurnOutcome outcome, float overflowFrac)
@@ -3365,14 +3463,15 @@ namespace BookwormAdventures.Unity
             StartCoroutine(PlayFloatingDamage(lexWorld + new Vector3(0f, 44f, 0f), $"LEVEL {_lex.Level}!", new Color(1f, 0.95f, 0.30f)));
         }
 
-        private IEnumerator AnimateLexEndChapterWalkCoroutine()
+        private IEnumerator AnimateLexEndChapterWalkCoroutine(GravestoneXpWalkPayload xpPayload = default)
         {
             if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
+            var xpTracker = BeginJoinedWalkXp(xpPayload, streamStartPan: 0.14f, streamEndPan: 0.78f);
             if (_lexAnim != null) _lexAnim.PlayLoop(GetLexWalkClip(), 25f);
             _lexAnimX = 0f;
             _lexAnimY = 0f;
 
-            float dur = 1.15f;
+            float dur = xpTracker.HasXp ? 1.95f : 1.15f;
             float t = 0f;
             while (t < dur)
             {
@@ -3384,20 +3483,19 @@ namespace BookwormAdventures.Unity
                     SetRect(_arenaBgImage.rectTransform, new Vector2(-pan, 0f), new Vector2(1f - pan, 1f));
                     SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
                 }
-                if (_gravestoneImage != null && _gravestoneImage.enabled)
-                    SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
-                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
-                    SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+                ScrollGravestoneWithPan(pan);
+                yield return StartCoroutine(TickJoinedWalkXpCoroutine(xpTracker, pan));
                 yield return null;
             }
 
+            FinishJoinedWalkXp(xpTracker);
             if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
             if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
             HideAndResetGravestone();
             if (_lexAnim != null) _lexAnim.PlayLoop(GetLexIdleClip(), 8f);
         }
 
-        private IEnumerator AnimateMiniMapAndArenaAdvanceCoroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy)
+        private IEnumerator AnimateMiniMapAndArenaAdvanceCoroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy, GravestoneXpWalkPayload xpPayload = default)
         {
             int waves = Mathf.Clamp(totalWaves, 1, _miniMapWaveDots.Length);
             float xStart = waves <= 1 ? 0.12f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(fromWave / (float)(waves - 1)));
@@ -3410,7 +3508,9 @@ namespace BookwormAdventures.Unity
                 _miniMapWaveDots[fromWave].color = new Color(0.30f, 1f, 0.42f);
             if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
 
-            // Authentic PopCap BattleEngine:SetupNextStage + Arena:StartPanning!
+            var xpTracker = BeginJoinedWalkXp(xpPayload, streamStartPan: 0.16f, streamEndPan: 0.78f);
+
+            // Authentic PopCap BattleEngine:SetupNextStage + Arena:StartPanning + Gravestone:UpdateArenaScrolling!
             // 1. Spawn next enemy off-screen to the right (+1.00 arena width) so it scrolls naturally into view!
             if (nextEnemy != null)
             {
@@ -3431,18 +3531,15 @@ namespace BookwormAdventures.Unity
             _lexAnimX = 0f;
             _lexAnimY = 0f;
 
-            // 3. Smoothly pan the entire arena world (background + defeated enemy gravestone + incoming next enemy + top mini-map)!
-            float dur = 1.65f;
+            // 3. Smoothly pan the entire arena world (background + gravestone + live XP stream + incoming next enemy + top mini-map)!
+            float dur = xpTracker.HasXp ? 2.05f : 1.65f;
             float t = 0f;
             while (t < dur)
             {
                 t += Time.deltaTime;
                 float u = Mathf.Clamp01(t / dur);
                 // Smooth acceleration & settle matching Arena.luc UpdateScrolling
-                float pan = u < 0.12f
-                    ? (u * u) / (0.12f * 0.88f) * 0.5f * 0.12f
-                    : (u > 0.88f ? 1f - ((1f - u) * (1f - u)) / (0.12f * 0.88f) * 0.5f * 0.12f : Mathf.Lerp(0.068f, 0.932f, (u - 0.12f) / 0.76f));
-                pan = Mathf.Clamp01(Mathf.SmoothStep(0f, 1f, u) * 0.35f + u * 0.65f);
+                float pan = Mathf.Clamp01(Mathf.SmoothStep(0f, 1f, u) * 0.35f + u * 0.65f);
                 float curX = Mathf.Lerp(xStart, xEnd, pan);
 
                 // Scroll dual arena backgrounds smoothly right-to-left
@@ -3452,11 +3549,8 @@ namespace BookwormAdventures.Unity
                     SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
                 }
 
-                // Scroll defeated enemy's Gravestone smoothly off-screen to the left past Lex!
-                if (_gravestoneImage != null && _gravestoneImage.enabled)
-                    SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
-                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
-                    SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+                // Scroll defeated enemy's Gravestone + "+N xp" counter smoothly off-screen to the left past Lex!
+                ScrollGravestoneWithPan(pan);
 
                 // Scroll incoming next enemy smoothly into view from the right (+1.0 -> 0.0)!
                 if (nextEnemy != null)
@@ -3470,10 +3564,14 @@ namespace BookwormAdventures.Unity
                     _miniMapLexPin.anchoredPosition = Vector2.zero;
                 }
                 SetProgressBarFill(_miniMapProgressFill, curX);
+
+                // Live PopCap Gravestone:UpdateXPParticles + Lex:UpdateAnimatingXPBar + mid-walk DoLevelUp interrupt!
+                yield return StartCoroutine(TickJoinedWalkXpCoroutine(xpTracker, pan));
                 yield return null;
             }
 
-            // 4. OnPanComplete: snap clean positions, hide off-screen gravestone, switch Lex back to idle/idlesad!
+            // 4. OnPanComplete: finalize XP bar, snap clean positions, hide off-screen gravestone, switch Lex back to idle/idlesad!
+            FinishJoinedWalkXp(xpTracker);
             _lexAnimX = 0f;
             _lexAnimY = 0f;
             _enemyAnimX = 0f;
@@ -3708,13 +3806,15 @@ namespace BookwormAdventures.Unity
             yield return StartCoroutine(_storyDialog.PlayCustomSequenceCoroutine(seq));
         }
 
-        private IEnumerator AnimateTutorialScrollToWave2Coroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy)
+        private IEnumerator AnimateTutorialScrollToWave2Coroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy, GravestoneXpWalkPayload xpPayload = default)
         {
             int waves = Mathf.Clamp(totalWaves, 1, _miniMapWaveDots.Length);
             float xStart = waves <= 1 ? 0.12f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(fromWave / (float)(waves - 1)));
             float xEnd = waves <= 1 ? 0.91f : Mathf.Lerp(0.09f, 0.91f, Mathf.Clamp01(toWave / (float)(waves - 1)));
             if (fromWave >= 0 && fromWave < _miniMapWaveDots.Length)
                 _miniMapWaveDots[fromWave].color = new Color(0.30f, 1f, 0.42f);
+
+            var xpTracker = BeginJoinedWalkXp(xpPayload, streamStartPan: 0.16f, streamEndPan: 0.78f);
 
             // Spawn Wave 2 Trojan Warrior off-screen right (+1.0) so it scrolls smoothly into view while Lex inchworm-walks!
             if (nextEnemy != null)
@@ -3734,7 +3834,7 @@ namespace BookwormAdventures.Unity
             _lexAnimX = 0f;
             _lexAnimY = 0f;
 
-            float dur = 1.40f;
+            float dur = xpTracker.HasXp ? 1.85f : 1.40f;
             float t = 0f;
             while (t < dur)
             {
@@ -3747,10 +3847,7 @@ namespace BookwormAdventures.Unity
                     SetRect(_arenaBgImage.rectTransform, new Vector2(-pan, 0f), new Vector2(1f - pan, 1f));
                     SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
                 }
-                if (_gravestoneImage != null && _gravestoneImage.enabled)
-                    SetRect(_gravestoneImage.rectTransform, new Vector2(0.74f - pan, 0.08f), new Vector2(0.88f - pan, 0.56f));
-                if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
-                    SetRect(_gravestoneGlowImage.rectTransform, new Vector2(0.72f - pan, 0.05f), new Vector2(0.90f - pan, 0.24f));
+                ScrollGravestoneWithPan(pan);
                 if (nextEnemy != null)
                     _enemyAnimX = 1.0f - pan;
                 if (_miniMapLexPin != null)
@@ -3760,8 +3857,10 @@ namespace BookwormAdventures.Unity
                     _miniMapLexPin.anchoredPosition = Vector2.zero;
                 }
                 SetProgressBarFill(_miniMapProgressFill, curX);
+                yield return StartCoroutine(TickJoinedWalkXpCoroutine(xpTracker, pan));
                 yield return null;
             }
+            FinishJoinedWalkXp(xpTracker);
             _lexAnimX = 0f;
             _lexAnimY = 0f;
             _enemyAnimX = 0f;
@@ -3834,6 +3933,8 @@ namespace BookwormAdventures.Unity
                 if (_altarSlotBtns[i] != null)
                 {
                     _altarSlotBtns[i].transform.localScale = Vector3.one;
+                    var cg = _altarSlotBtns[i].GetComponent<CanvasGroup>();
+                    if (cg != null) cg.alpha = 1f;
                     _altarSlotBtns[i].gameObject.SetActive(false);
                 }
                 if (_altarSlotGlows[i] != null) _altarSlotGlows[i].enabled = false;
@@ -5542,7 +5643,7 @@ namespace BookwormAdventures.Unity
             var altarRow = new GameObject("AltarTilesRow");
             altarRow.transform.SetParent(_battleStage.transform, false);
             _altarTilesRowRect = altarRow.AddComponent<RectTransform>();
-            SetRect(_altarTilesRowRect, new Vector2(0.18f, 0.680f), new Vector2(0.82f, 0.825f));
+            SetRect(_altarTilesRowRect, new Vector2(0.14f, 0.675f), new Vector2(0.86f, 0.835f));
             var ahl = altarRow.AddComponent<HorizontalLayoutGroup>();
             ahl.spacing = 0; // Authentic PopCap flush spelled tiles (0px gap!)
             ahl.childForceExpandWidth = false;
@@ -5554,8 +5655,8 @@ namespace BookwormAdventures.Unity
                 int slotIdx = i;
                 var st = CreatePanel($"AltarTile_{i}", altarRow.transform, Color.white, _db.GetSprite("Sliced/tile_basic_selected"));
                 var le = st.AddComponent<LayoutElement>();
-                le.preferredWidth = 68;
-                le.preferredHeight = 68;
+                le.preferredWidth = 60;
+                le.preferredHeight = 60;
                 _altarSlotLayouts[i] = le;
                 var btn = st.AddComponent<Button>();
                 btn.onClick.AddListener(() => OnAltarTileClicked(slotIdx));
@@ -5581,9 +5682,10 @@ namespace BookwormAdventures.Unity
                 inGlowImg.enabled = false;
                 StretchFull(inGlowGo.GetComponent<RectTransform>());
 
-                var txt = CreateText("Char", st.transform, 24, TextAnchor.MiddleCenter, Color.white);
-                ApplyPopCapFont(txt, _tileFont, 0.82f);
+                var txt = CreateText("Char", st.transform, 30, TextAnchor.MiddleCenter, Color.white);
+                ApplyPopCapFont(txt, _tileFont, 1.0f);
                 txt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                txt.verticalOverflow = VerticalWrapMode.Overflow;
                 txt.raycastTarget = false;
                 // Offset +10% upward to compensate for CooperBlack24 descender space so capital letters sit dead-center!
                 SetRect(txt.rectTransform, new Vector2(0f, 0.10f), new Vector2(1f, 1.10f));
@@ -6846,18 +6948,19 @@ namespace BookwormAdventures.Unity
                 if (_showEnemyLoreInRightBay) RefreshRightBayEnemyLore();
             }
 
-            // Refresh Floating Arena Word Tiles (official PopCap CooperBlack24 + flush 0px spacing, auto-scaling smoothly up to 11 letters!)
+            // Refresh Floating Arena Word Tiles — EXACT PopCap 1:1 size (60x60 in 960x720 stage, CooperBlack24 scale 1.0) matching the 4x4 grid!
             var sel = _battle.Grid.SelectedTiles;
             if (sel.Count > 0 && _enemySpeechBubble != null && _enemySpeechBubble.activeSelf)
                 _enemySpeechBubble.SetActive(false);
-            float floatingTileSize = sel.Count >= 10 ? 52f : (sel.Count >= 8 ? 60f : 68f);
-            float tileTextScale = floatingTileSize / 88f;
+            float floatingTileSize = GetPopCapAltarTileSize(sel.Count);
+            float tileTextScale = floatingTileSize / 60f;
             bool usesPopCapAltarFont = _tileFont != null && _tileFont.name.StartsWith("CooperBlack");
             for (int i = 0; i < MaxAltarTiles; i++)
             {
                 if (i < sel.Count)
                 {
                     _altarSlotBtns[i].gameObject.SetActive(true);
+                    _altarSlotBtns[i].transform.localScale = Vector3.one;
                     if (_altarSlotLayouts[i] != null)
                     {
                         _altarSlotLayouts[i].preferredWidth = floatingTileSize;

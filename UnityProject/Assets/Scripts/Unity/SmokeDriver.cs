@@ -365,16 +365,23 @@ public class SmokeDriver : MonoBehaviour
 
         bool shotStream = false, shotZoom = false, shotTrophy = false;
         var graveXpTxt = (Text)Get("_gravestoneXpText");
+        var xpGlow = (Image)Get("_xpBarGlowImage");
+        var graveImg = (Image)Get("_gravestoneImage");
+        var lexAnim = (PopCapSpriteAnimator)Get("_lexAnim");
         float t = 0f;
-        while (Busy && t < 18f)
+        while (Busy && t < 20f)
         {
             t += Time.deltaTime;
-            // 1. Capture live Gravestone + "+N xp" + XP particle stream + pulsing XP bar!
-            if (!shotStream && graveXpTxt != null && graveXpTxt.enabled)
+            // 1. Capture live JOINED Lex inchworm-walk + scrolling Gravestone + "+N xp" countdown + XP particle stream + pulsing XP bar + incoming next enemy!
+            if (!shotStream && xpGlow != null && xpGlow.enabled && graveXpTxt != null && graveXpTxt.enabled)
             {
-                yield return Sleep(0.38f);
+                yield return Sleep(0.42f);
                 yield return Shot("xp01_gravestone_xp_stream");
-                Note($"SHOT xp01_gravestone_xp_stream xpTxt='{graveXpTxt.text}' fill={xpFill.fillAmount:0.000}");
+                float gX = graveImg != null ? graveImg.rectTransform.anchorMin.x : -1f;
+                float eX = (float)Get("_enemyAnimX");
+                Note($"SHOT xp01_gravestone_xp_stream xpTxt='{graveXpTxt.text}' fill={xpFill.fillAmount:0.000} graveX={gX:0.00} enemyAnimX={eX:0.00} lexClip={lexAnim?.CurrentClipName}");
+                if (gX >= 0.70f)
+                    throw new Exception($"Expected Gravestone to scroll left with Lex walking during XP stream, got graveX={gX:0.00}");
                 shotStream = true;
             }
             // 2. Capture Phase A: "LEVEL UP BAR FULL!" zooming at center screen!
