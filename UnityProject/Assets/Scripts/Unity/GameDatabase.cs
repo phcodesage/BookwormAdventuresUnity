@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using UnityEngine;
+using BookwormAdventures.Core;
+
+namespace BookwormAdventures.Unity
+{
+    /// <summary>
+    /// Loads reverse-engineered JSON databases, 167k word dictionary, multi-frame PopCap .pam
+    /// animation sheets (Lex + all 155 enemies), 30 composite Chapter Arenas, UI sprites, and 164 audio clips.
+    /// </summary>
+    public class GameDatabase
+    {
+        public GameConstantsData Constants { get; private set; }
+        public WordDictionary Dictionary { get; private set; }
+        public BookDatabase Books { get; private set; }
+        public CreatureDatabase Creatures { get; private set; }
+        public TreasureDatabase Treasures { get; private set; }
+
+        private readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
+        private readonly Dictionary<string, AudioClip> _audioCache = new Dictionary<string, AudioClip>();
+        private readonly Dictionary<string, CharacterAnimData> _animMetaById = new Dictionary<string, CharacterAnimData>();
+        private readonly Dictionary<string, Sprite[]> _animFramesCache = new Dictionary<string, Sprite[]>();
+
+        public void LoadAll()
+        {
+            Constants = GameConstantsData.CreateDefault();
+
+            Dictionary = new WordDictionary();
+            var dictAsset = Resources.Load<TextAsset>("Data/dictionary");
+            if (dictAsset != null)
+                Dictionary.LoadFromText(dictAsset.text);
+
+            var booksAsset = Resources.Load<TextAsset>("Data/books");
+            Books = booksAsset != null ? JsonUtility.FromJson<BookDatabase>(booksAsset.text) : new BookDatabase { books = new BookData[0] };
+
+            var creaturesAsset = Resources.Load<TextAsset>("Data/creatures");
+            Creatures = creaturesAsset != null ? JsonUtility.FromJson<CreatureDatabase>(creaturesAsset.text) : new CreatureDatabase { creatures = new CreatureData[0] };
+
+            var treasuresAsset = Resources.Load<TextAsset>("Data/treasures");
+            Treasures = treasuresAsset != null ? JsonUtility.FromJson<TreasureDatabase>(treasuresAsset.text) : new TreasureDatabase { treasures = new TreasureData[0] };
+
+            var animAsset = Resources.Load<TextAsset>("Data/anim_manifest");
+            _animMetaById.Clear();
+            if (animAsset != null)
+            {
+                var manifest = JsonUtility.FromJson<AnimManifestDatabase>(animAsset.text);
+                if (manifest?.characters != null)
+                {
+                    foreach (var ch in manifest.characters)
+                        _animMetaById[ch.id] = ch;
+                }
+            }
+
+            Debug.Log($"[GameDatabase] Loaded {Dictionary.Count} words, {Books.books.Length} books, {Creatures.creatures.Length} creatures, {Treasures.treasures.Length} treasures, {_animMetaById.Count} animated sheets.");
+        }
+
+        public Sprite[] GetSlicedAnimFrames(string charId, out CharacterAnimData meta)
+        {
+            meta = null;
+            if (string.IsNullOrEmpty(charId) || !_animMetaById.TryGetValue(charId, out meta))
+                return null;
+
+            if (_animFramesCache.TryGetValue(charId, out var cached))
+                return cached;
+
+            var tex = Resources.Load<Texture2D>($"Sprites/AnimSheets/{charId}_sheet");
+            if (tex == null || meta.totalFrames <= 0)
+                return null;
+
+            float fw = tex.width / (float)meta.totalFrames;
+            float fh = tex.height;
+            var arr = new Sprite[meta.totalFrames];
+            for (int i = 0; i < meta.totalFrames; i++)
+            {
+                var rect = new Rect(i * fw, 0f, fw, fh);
+                arr[i] = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), 100f);
+            }
+            _animFramesCache[charId] = arr;
+            return arr;
+        }
+
+        public Sprite GetSprite(string resourcePath)
+        {
+            if (string.IsNullOrEmpty(resourcePath)) return null;
+            if (_spriteCache.TryGetValue(resourcePath, out var cached))
+                return cached;
+
+            var sp = Resources.Load<Sprite>("Sprites/" + resourcePath);
+            if (sp == null)
+            {
+                var tex = Resources.Load<Texture2D>("Sprites/" + resourcePath);
+                if (tex != null)
+                    sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+            }
+            _spriteCache[resourcePath] = sp;
+            return sp;
+        }
+
+        public Sprite GetArenaSprite(int bookIndex, int chapterIndex)
+        {
+            int b = Mathf.Clamp(bookIndex + 1, 1, 3);
+            int c = Mathf.Clamp(chapterIndex + 1, 1, 10);
+            return GetSprite($"AssembledArenas/Arena_B{b}_C{c}")
+                ?? GetSprite("Arenas/Book1/Sky");
+        }
+
+        public Sprite GetBookMapSprite(int bookIndex)
+        {
+            return GetSprite($"Books/Book{bookIndex + 1}/map");
+        }
+
+        public Sprite GetBookBannerSprite(int bookIndex)
+        {
+            return GetSprite($"Books/Book{bookIndex + 1}/mapscreen_banner");
+        }
+
+        public Sprite GetChapterIconSprite(int bookIndex, int chapterIndex)
+        {
+            int b = Mathf.Clamp(bookIndex + 1, 1, 3);
+            int c = Mathf.Clamp(chapterIndex + 1, 1, 10);
+            return GetSprite($"Books/Book{b}/icon{c}");
+        }
+
+        public Sprite GetMiniMapSprite(int bookIndex, int chapterIndex)
+        {
+            int b = Mathf.Clamp(bookIndex + 1, 1, 3);
+            int c = Mathf.Clamp(chapterIndex + 1, 1, 10);
+            return GetSprite($"Books/Book{b}/minimap_{b}-{c}");
+        }
+
+        public Sprite GetMiniMapLexIcon()
+        {
+            return GetSprite("Sliced/minimap_lex") ?? GetLexPose("idle");
+        }
+
+        public Sprite GetMiniMapBossIcon(int bookIndex, int chapterIndex)
+        {
+            int b = Mathf.Clamp(bookIndex, 0, 2);
+            int c = Mathf.Clamp(chapterIndex, 0, 9);
+            return GetSprite($"Sliced/minimap_boss_{b}_{c}");
+        }
+
+        public Sprite GetLexPose(string pose = "idle")
+        {
+            return GetSprite($"AssembledCharacters/Lex_{pose}")
+                ?? GetSprite("AssembledCharacters/Lex_idle");
+        }
+
+        public Sprite GetEnemySprite(CreatureData creature)
+        {
+            if (creature == null) return null;
+            return GetSprite($"AssembledCharacters/{creature.id}")
+                ?? GetSprite("Board/gravestone");
+        }
+
+        public Sprite GetTreasureSprite(int index)
+        {
+            int book = (index / 10) + 1;
+            int slot = (index % 10) + 1;
+            return GetSprite($"Treasures/treasure_{book}-{slot}_sml");
+        }
+
+        public AudioClip GetAudio(string clipName)
+        {
+            if (string.IsNullOrEmpty(clipName)) return null;
+            if (_audioCache.TryGetValue(clipName, out var cached))
+                return cached;
+            var clip = Resources.Load<AudioClip>("Audio/" + clipName);
+            _audioCache[clipName] = clip;
+            return clip;
+        }
+    }
+}

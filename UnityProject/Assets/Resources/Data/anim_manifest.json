@@ -1,0 +1,4377 @@
+{
+  "characters": [
+    {
+      "id": "Lex",
+      "cellWidth": 99,
+      "cellHeight": 91,
+      "totalFrames": 41,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 6
+        },
+        {
+          "name": "attack",
+          "start": 6,
+          "count": 10
+        },
+        {
+          "name": "attack_big",
+          "start": 16,
+          "count": 12
+        },
+        {
+          "name": "flinch",
+          "start": 28,
+          "count": 5
+        },
+        {
+          "name": "victory",
+          "start": 33,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "Alexander",
+      "cellWidth": 180,
+      "cellHeight": 171,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "AngryRam",
+      "cellWidth": 180,
+      "cellHeight": 134,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Banshee",
+      "cellWidth": 180,
+      "cellHeight": 106,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Basilisk",
+      "cellWidth": 180,
+      "cellHeight": 72,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CaledonianBoar",
+      "cellWidth": 180,
+      "cellHeight": 108,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CentaurArcher",
+      "cellWidth": 180,
+      "cellHeight": 153,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CentaurWarrior",
+      "cellWidth": 180,
+      "cellHeight": 135,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Cerberus",
+      "cellWidth": 180,
+      "cellHeight": 96,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CernianHind",
+      "cellWidth": 163,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Charybdis",
+      "cellWidth": 180,
+      "cellHeight": 74,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Chimera",
+      "cellWidth": 180,
+      "cellHeight": 125,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Circe",
+      "cellWidth": 180,
+      "cellHeight": 168,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CyclopsHerder",
+      "cellWidth": 180,
+      "cellHeight": 139,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CyclopsWarrior",
+      "cellWidth": 180,
+      "cellHeight": 143,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Deino",
+      "cellWidth": 180,
+      "cellHeight": 176,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Dryad",
+      "cellWidth": 180,
+      "cellHeight": 153,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedBoar",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedEagle",
+      "cellWidth": 179,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedHound",
+      "cellWidth": 180,
+      "cellHeight": 115,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedLion",
+      "cellWidth": 180,
+      "cellHeight": 108,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedRam",
+      "cellWidth": 180,
+      "cellHeight": 134,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedScorpion",
+      "cellWidth": 180,
+      "cellHeight": 89,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedSerpent",
+      "cellWidth": 180,
+      "cellHeight": 134,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnchantedWolf",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Enyo",
+      "cellWidth": 180,
+      "cellHeight": 164,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "ErymanthianBoar",
+      "cellWidth": 180,
+      "cellHeight": 106,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Ewe",
+      "cellWidth": 180,
+      "cellHeight": 144,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "GreaterBasilisk",
+      "cellWidth": 180,
+      "cellHeight": 81,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Griffon",
+      "cellWidth": 180,
+      "cellHeight": 147,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Harpy",
+      "cellWidth": 180,
+      "cellHeight": 140,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HarpyWitch",
+      "cellWidth": 180,
+      "cellHeight": 133,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Helead",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Hippogriff",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Hydra",
+      "cellWidth": 180,
+      "cellHeight": 136,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Kraken",
+      "cellWidth": 180,
+      "cellHeight": 142,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Manes",
+      "cellWidth": 180,
+      "cellHeight": 119,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Manticore",
+      "cellWidth": 180,
+      "cellHeight": 124,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Medusa",
+      "cellWidth": 180,
+      "cellHeight": 174,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Minotaur",
+      "cellWidth": 180,
+      "cellHeight": 135,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MountainGoat",
+      "cellWidth": 180,
+      "cellHeight": 127,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Naiad",
+      "cellWidth": 180,
+      "cellHeight": 124,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "NemeanLion",
+      "cellWidth": 180,
+      "cellHeight": 116,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Nessus",
+      "cellWidth": 180,
+      "cellHeight": 113,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Orthrus",
+      "cellWidth": 180,
+      "cellHeight": 116,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Pemphredo",
+      "cellWidth": 180,
+      "cellHeight": 152,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Phantom",
+      "cellWidth": 180,
+      "cellHeight": 161,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Polydamas",
+      "cellWidth": 180,
+      "cellHeight": 146,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Polyphemus",
+      "cellWidth": 180,
+      "cellHeight": 171,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Satyr",
+      "cellWidth": 180,
+      "cellHeight": 163,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Scylla",
+      "cellWidth": 180,
+      "cellHeight": 155,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SeaElemental",
+      "cellWidth": 180,
+      "cellHeight": 161,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SeaSerpent",
+      "cellWidth": 180,
+      "cellHeight": 131,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SeaWitch",
+      "cellWidth": 180,
+      "cellHeight": 149,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Shade",
+      "cellWidth": 180,
+      "cellHeight": 130,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Siren",
+      "cellWidth": 176,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Specter",
+      "cellWidth": 180,
+      "cellHeight": 179,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "StymphalianBirdBronze",
+      "cellWidth": 176,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "StymphalianBirdSteel",
+      "cellWidth": 176,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TrojanCaptain",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TrojanSpearman",
+      "cellWidth": 180,
+      "cellHeight": 97,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TrojanWarrior",
+      "cellWidth": 180,
+      "cellHeight": 173,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WarHound",
+      "cellWidth": 180,
+      "cellHeight": 115,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Afreet",
+      "cellWidth": 157,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "AirSpirit",
+      "cellWidth": 180,
+      "cellHeight": 162,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Bandit",
+      "cellWidth": 180,
+      "cellHeight": 164,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "BilgeDog",
+      "cellWidth": 180,
+      "cellHeight": 112,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "BullElephant",
+      "cellWidth": 180,
+      "cellHeight": 107,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Cannoneer",
+      "cellWidth": 180,
+      "cellHeight": 114,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CrazyMurray",
+      "cellWidth": 180,
+      "cellHeight": 81,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Cutthroat",
+      "cellWidth": 180,
+      "cellHeight": 152,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Deckswabber",
+      "cellWidth": 180,
+      "cellHeight": 124,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Djinn",
+      "cellWidth": 157,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "DreadPirateAlRobarts",
+      "cellWidth": 180,
+      "cellHeight": 125,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Elementalist",
+      "cellWidth": 180,
+      "cellHeight": 157,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Elephant",
+      "cellWidth": 180,
+      "cellHeight": 104,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EmbalmedGuardian",
+      "cellWidth": 180,
+      "cellHeight": 158,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EnormousSerpent",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FireSpirit",
+      "cellWidth": 180,
+      "cellHeight": 155,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Firebreather",
+      "cellWidth": 170,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FlyingArmor",
+      "cellWidth": 180,
+      "cellHeight": 89,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FlyingPig",
+      "cellWidth": 180,
+      "cellHeight": 143,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FlyingSnake",
+      "cellWidth": 180,
+      "cellHeight": 114,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FlyingWolf",
+      "cellWidth": 180,
+      "cellHeight": 98,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Hypnotist",
+      "cellWidth": 180,
+      "cellHeight": 169,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MamaRoc",
+      "cellWidth": 180,
+      "cellHeight": 173,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MirageGoat",
+      "cellWidth": 180,
+      "cellHeight": 127,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MirageLex",
+      "cellWidth": 180,
+      "cellHeight": 152,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MirageNymph",
+      "cellWidth": 180,
+      "cellHeight": 124,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MirageSkeleton",
+      "cellWidth": 146,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MirageTrojan",
+      "cellWidth": 180,
+      "cellHeight": 130,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MonstrousScorpion",
+      "cellWidth": 180,
+      "cellHeight": 89,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MummifiedServant",
+      "cellWidth": 180,
+      "cellHeight": 172,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MysteriousAssassin",
+      "cellWidth": 180,
+      "cellHeight": 127,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Necromancer",
+      "cellWidth": 180,
+      "cellHeight": 115,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "PharoahOfOld",
+      "cellWidth": 180,
+      "cellHeight": 148,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "RocHatchling",
+      "cellWidth": 180,
+      "cellHeight": 161,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Shaitan",
+      "cellWidth": 180,
+      "cellHeight": 135,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SnakeCharmer",
+      "cellWidth": 180,
+      "cellHeight": 130,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SphinxPuzzle",
+      "cellWidth": 130,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Summoner",
+      "cellWidth": 180,
+      "cellHeight": 179,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Swashbuckler",
+      "cellWidth": 180,
+      "cellHeight": 116,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "SwordSwallower",
+      "cellWidth": 180,
+      "cellHeight": 157,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Thief1",
+      "cellWidth": 180,
+      "cellHeight": 154,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Thief12_13_14",
+      "cellWidth": 180,
+      "cellHeight": 122,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Thief2_3",
+      "cellWidth": 180,
+      "cellHeight": 135,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Thief4_5",
+      "cellWidth": 180,
+      "cellHeight": 115,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Thief6_7_8",
+      "cellWidth": 180,
+      "cellHeight": 115,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Thief9_10_11",
+      "cellWidth": 180,
+      "cellHeight": 133,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TwistedVizier",
+      "cellWidth": 180,
+      "cellHeight": 122,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "UndeadHound",
+      "cellWidth": 180,
+      "cellHeight": 116,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "AngryMob",
+      "cellWidth": 180,
+      "cellHeight": 122,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Arnoldstein",
+      "cellWidth": 180,
+      "cellHeight": 145,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "BayouBeast",
+      "cellWidth": 180,
+      "cellHeight": 77,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "BogSerpent",
+      "cellWidth": 180,
+      "cellHeight": 126,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "CarrionDog",
+      "cellWidth": 180,
+      "cellHeight": 100,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Codex",
+      "cellWidth": 180,
+      "cellHeight": 151,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Connystein",
+      "cellWidth": 180,
+      "cellHeight": 155,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "DisturbedSkeleton",
+      "cellWidth": 180,
+      "cellHeight": 154,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Dracula",
+      "cellWidth": 180,
+      "cellHeight": 179,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "EternalWanderer",
+      "cellWidth": 180,
+      "cellHeight": 170,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FallenHuntressHero",
+      "cellWidth": 180,
+      "cellHeight": 140,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FallenSwashbucklerHero",
+      "cellWidth": 180,
+      "cellHeight": 148,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FallenWarriorHero",
+      "cellWidth": 180,
+      "cellHeight": 127,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FallenWizardHero",
+      "cellWidth": 180,
+      "cellHeight": 148,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "FearfulFarmer",
+      "cellWidth": 180,
+      "cellHeight": 171,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Frankenstein",
+      "cellWidth": 164,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Gargoyle",
+      "cellWidth": 180,
+      "cellHeight": 132,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "GhoulMinion",
+      "cellWidth": 180,
+      "cellHeight": 131,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "GraveRobber",
+      "cellWidth": 180,
+      "cellHeight": 114,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Grim",
+      "cellWidth": 180,
+      "cellHeight": 150,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HaggardHeckler",
+      "cellWidth": 180,
+      "cellHeight": 135,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "HatefulHousemaid",
+      "cellWidth": 180,
+      "cellHeight": 161,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Highwayman",
+      "cellWidth": 180,
+      "cellHeight": 138,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "LimpingLeper",
+      "cellWidth": 180,
+      "cellHeight": 121,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MaliciousMagistrate",
+      "cellWidth": 180,
+      "cellHeight": 165,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "MrBlobs",
+      "cellWidth": 180,
+      "cellHeight": 161,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Parkerstein",
+      "cellWidth": 180,
+      "cellHeight": 93,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "PlaguedPork",
+      "cellWidth": 180,
+      "cellHeight": 114,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "QuagHag",
+      "cellWidth": 180,
+      "cellHeight": 152,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TheCreature",
+      "cellWidth": 180,
+      "cellHeight": 136,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TheMummy",
+      "cellWidth": 180,
+      "cellHeight": 143,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "TombstoneGargoyle",
+      "cellWidth": 180,
+      "cellHeight": 139,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "UnlivingArcher",
+      "cellWidth": 180,
+      "cellHeight": 129,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "UnlivingBrute",
+      "cellWidth": 180,
+      "cellHeight": 147,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "UnlivingFrostmancer",
+      "cellWidth": 180,
+      "cellHeight": 158,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "UnlivingPyromancer",
+      "cellWidth": 180,
+      "cellHeight": 122,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "VampireCultist",
+      "cellWidth": 180,
+      "cellHeight": 131,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "VampireMistress",
+      "cellWidth": 149,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WanderingHag",
+      "cellWidth": 180,
+      "cellHeight": 170,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "Warrenstein",
+      "cellWidth": 180,
+      "cellHeight": 180,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WereHawk",
+      "cellWidth": 180,
+      "cellHeight": 113,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WerePig",
+      "cellWidth": 180,
+      "cellHeight": 163,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WereRam",
+      "cellWidth": 180,
+      "cellHeight": 174,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WolfMan",
+      "cellWidth": 180,
+      "cellHeight": 114,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "WolfPack",
+      "cellWidth": 180,
+      "cellHeight": 101,
+      "totalFrames": 22,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 5
+        },
+        {
+          "name": "attack",
+          "start": 5,
+          "count": 8
+        },
+        {
+          "name": "flinch",
+          "start": 13,
+          "count": 4
+        },
+        {
+          "name": "death",
+          "start": 17,
+          "count": 5
+        }
+      ]
+    }
+  ]
+}

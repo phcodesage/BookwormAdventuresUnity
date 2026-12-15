@@ -1,0 +1,14 @@
+/Users/macmini/BookwormAdventuresUnity/Tests/bin/Debug/net10.0/BookwormCoreTests
+/Users/macmini/BookwormAdventuresUnity/Tests/bin/Debug/net10.0/BookwormCoreTests.deps.json
+/Users/macmini/BookwormAdventuresUnity/Tests/bin/Debug/net10.0/BookwormCoreTests.runtimeconfig.json
+/Users/macmini/BookwormAdventuresUnity/Tests/bin/Debug/net10.0/BookwormCoreTests.dll
+/Users/macmini/BookwormAdventuresUnity/Tests/bin/Debug/net10.0/BookwormCoreTests.pdb
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.GeneratedMSBuildEditorConfig.editorconfig
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.AssemblyInfoInputs.cache
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.AssemblyInfo.cs
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.csproj.CoreCompileInputs.cache
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.dll
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/refint/BookwormCoreTests.dll
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.pdb
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/BookwormCoreTests.genruntimeconfig.cache
+/Users/macmini/BookwormAdventuresUnity/Tests/obj/Debug/net10.0/ref/BookwormCoreTests.dll

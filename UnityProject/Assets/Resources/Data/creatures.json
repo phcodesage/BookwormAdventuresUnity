@@ -1,0 +1,6433 @@
+{
+  "creatures": [
+    {
+      "id": "Alexander",
+      "book": 1,
+      "name": "Alexander",
+      "maxHealth": 2.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Archer.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bow Attack",
+          "description": "",
+          "damage": 0.5,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "AngryRam",
+      "book": 1,
+      "name": "Angry Ram",
+      "maxHealth": 3.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2AngryRam.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Head Butt",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Banshee",
+      "book": 1,
+      "name": "Banshee",
+      "maxHealth": 8.0,
+      "xp": 6,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Banshee.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Wailing Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Basilisk",
+      "book": 1,
+      "name": "Lesser Basilisk",
+      "maxHealth": 25.0,
+      "xp": 36,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10LesserBasilisk.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Wicked Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PetrifyEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Petrifying Gaze",
+          "description": "Petrifies Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PetrifyEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "CaledonianBoar",
+      "book": 1,
+      "name": "Calydonian Boar",
+      "maxHealth": 14.0,
+      "xp": 24,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8CaledonianBoar.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Tusk",
+          "description": "Causes damage to Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stun Trample",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 1.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "CentaurArcher",
+      "book": 1,
+      "name": "Centaur Hunter",
+      "maxHealth": 18.0,
+      "xp": 26,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9CentaurTrapper.pam",
+      "attacks": [
+        {
+          "anim": "attack2",
+          "name": "Flying Chains",
+          "description": "Locks a tile and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "FireAilment",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Searing Arrow",
+          "description": "Burns and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Bandage",
+          "description": "Occasionally regains health.",
+          "damage": 1.5,
+          "effects": [
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "CentaurWarrior",
+      "book": 1,
+      "name": "Centaur Grappler",
+      "maxHealth": 17.0,
+      "xp": 25,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9CentaurGrappler.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Punch",
+          "description": "Causes damage to Lex.",
+          "damage": 3.0,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Fist",
+          "description": "Stuns and damages Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Cerberus",
+      "book": 1,
+      "name": "Cerberus (Boss)",
+      "maxHealth": 12.0,
+      "xp": 5,
+      "isBoss": true,
+      "treasureDrop": "HephaestusHammer",
+      "pamPath": "images/pam/5Cerberus.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Clobber",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Stunning Howl",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Tile Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "CernianHind",
+      "book": 1,
+      "name": "Cernian Hind",
+      "maxHealth": 10.0,
+      "xp": 22,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8CernianHind.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Hoof",
+          "description": "Causes damage to Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Bash",
+          "description": "Stuns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Charybdis",
+      "book": 1,
+      "name": "Charybdis (Boss)",
+      "maxHealth": 8.0,
+      "xp": 6,
+      "isBoss": true,
+      "treasureDrop": "PoseidonsShield",
+      "pamPath": "images/pam/3Charybdis.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Swirling Fury",
+          "description": "Causes damage to Lex.",
+          "damage": 1.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stun Storm",
+          "description": "Attacks and stuns Lex.",
+          "damage": 0.25,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Cyclone Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Chimera",
+      "book": 1,
+      "name": "Chimera",
+      "maxHealth": 9.0,
+      "xp": 15,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6Chimera.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Pounce",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Charge",
+          "description": "Smashes tiles and stuns Lex.",
+          "damage": 1.75,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Poison Fang",
+          "description": "Poisons and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Circe",
+      "book": 1,
+      "name": "Circe (Boss)",
+      "maxHealth": 10.0,
+      "xp": 7,
+      "isBoss": true,
+      "treasureDrop": "IcarusSandals",
+      "pamPath": "images/pam/4Circe.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Lightning Bolt",
+          "description": "Causes damage to Lex.",
+          "damage": 0.75,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 2.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Confuse",
+          "description": "Stuns and damages Lex.",
+          "damage": 2.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 0.5,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "CyclopsHerder",
+      "book": 1,
+      "name": "Cyclops Herder",
+      "maxHealth": 4.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2CyclopsHerder.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Staff Strike",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "CyclopsWarrior",
+      "book": 1,
+      "name": "Cyclops Warrior",
+      "maxHealth": 5.0,
+      "xp": 1,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2CyclopsWarrior.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Club Clobber",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Deino",
+      "book": 1,
+      "name": "Deino",
+      "maxHealth": 24.0,
+      "xp": 39,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Deino.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Scratch",
+          "description": "Causes damage to Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Weakening Curse",
+          "description": "Weakens and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Infect Tile",
+          "description": "Infects tile with spreading plague and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Dryad",
+      "book": 1,
+      "name": "Dryad",
+      "maxHealth": 19.0,
+      "xp": 28,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Dryad.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Ball of Thorns",
+          "description": "Causes damage to Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Crushing Brambles",
+          "description": "Stuns and damages Lex.",
+          "damage": 2.25,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "EnchantedBoar",
+      "book": 1,
+      "name": "Enchanted Boar",
+      "maxHealth": 3.0,
+      "xp": 1,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Captain.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Boar Bash",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "EnchantedEagle",
+      "book": 1,
+      "name": "Enchanted Eagle",
+      "maxHealth": 4.0,
+      "xp": 2,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4EnchantedEagle.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Cry",
+          "description": "Stuns and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "EnchantedHound",
+      "book": 1,
+      "name": "Enchanted Hound",
+      "maxHealth": 4.0,
+      "xp": 2,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4EnchantedHound.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Causes damage to Lex.",
+          "damage": 1.0,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "EnchantedLion",
+      "book": 1,
+      "name": "Enchanted Lion",
+      "maxHealth": 6.0,
+      "xp": 3,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4EnchantedLion.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Maul",
+          "description": "Causes damage to Lex.",
+          "damage": 0.75,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 2.0,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "EnchantedRam",
+      "book": 1,
+      "name": "Enchanted Ram",
+      "maxHealth": 6.0,
+      "xp": 4,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4EnchantedRam.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Gouge",
+          "description": "Causes damage to Lex.",
+          "damage": 0.75,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 3.0,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Disorienting Stun",
+          "description": "Stuns and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "EnchantedScorpion",
+      "book": 1,
+      "name": "Enchanted Scorpion",
+      "maxHealth": 7.0,
+      "xp": 5,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4EnchantedScorpion.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Causes damage to Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Stinger",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "EnchantedSerpent",
+      "book": 1,
+      "name": "Enchanted Serpent",
+      "maxHealth": 7.0,
+      "xp": 6,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4EnchantedSerpent.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 1.0,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Spit",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 0.75,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "EnchantedWolf",
+      "book": 1,
+      "name": "Enchanted Wolf",
+      "maxHealth": 3.0,
+      "xp": 1,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Captain.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Enyo",
+      "book": 1,
+      "name": "Enyo",
+      "maxHealth": 25.0,
+      "xp": 38,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Enys.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Nasty Screech",
+          "description": "Causes damage to Lex.",
+          "damage": 3.75,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Burning Breath",
+          "description": "Burns and damages Lex.",
+          "damage": 1.5,
+          "effects": [
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 1.5,
+          "effects": [
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "ErymanthianBoar",
+      "book": 1,
+      "name": "Erymanthian Boar",
+      "maxHealth": 12.0,
+      "xp": 23,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8ErymanthianBoar.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Tusk",
+          "description": "Causes damage to Lex.",
+          "damage": 3.5,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Tile Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Ewe",
+      "book": 1,
+      "name": "Angry Ewe",
+      "maxHealth": 2.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2AngryEwe.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Lamb Chop",
+          "description": "",
+          "damage": 0.75,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "GreaterBasilisk",
+      "book": 1,
+      "name": "Greater Basilisk",
+      "maxHealth": 28.0,
+      "xp": 40,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10GreaterBasilisk.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Wicked Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 4.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Fang",
+          "description": "Poisons  and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "PetrifyEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Petrifying Gaze",
+          "description": "Petrifies and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "PetrifyEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Griffon",
+      "book": 1,
+      "name": "Griffon",
+      "maxHealth": 7.0,
+      "xp": 11,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6Griffon.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Maul",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Harpy",
+      "book": 1,
+      "name": "Harpy",
+      "maxHealth": 6.0,
+      "xp": 12,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6Harpy.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Causes damage to Lex.",
+          "damage": 2.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Talon",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "HarpyWitch",
+      "book": 1,
+      "name": "Harpy Witch",
+      "maxHealth": 8.0,
+      "xp": 13,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6HarpyWitch.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claws",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Poison",
+          "description": "Stuns, poisons and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 1.75,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Helead",
+      "book": 1,
+      "name": "Limniad",
+      "maxHealth": 18.0,
+      "xp": 29,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Limniad.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mud Blast",
+          "description": "Causes damage to Lex.",
+          "damage": 3.25,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Life Leech",
+          "description": "Steals Lex's health to heal enemy.",
+          "damage": 2.25,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Hippogriff",
+      "book": 1,
+      "name": "Hippogriff",
+      "maxHealth": 3.0,
+      "xp": 1,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Captain.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Damage",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Hydra",
+      "book": 1,
+      "name": "Hydra (Head 1)",
+      "maxHealth": 4.0,
+      "xp": 100,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Strike",
+          "description": "Damages Lex.",
+          "damage": 0.5,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Kraken",
+      "book": 1,
+      "name": "Kraken",
+      "maxHealth": 6.0,
+      "xp": 5,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Kraken.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Pulverize Tile",
+          "description": "Smashes a tile and stuns and damages Lex.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Manes",
+      "book": 1,
+      "name": "Manes",
+      "maxHealth": 8.0,
+      "xp": 5,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Manes.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Impale",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Shatter Tile",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Manticore",
+      "book": 1,
+      "name": "Manticore",
+      "maxHealth": 8.0,
+      "xp": 14,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6Manticore.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claws",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poisonous Spikes",
+          "description": "Poisons, stuns and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Medusa",
+      "book": 1,
+      "name": "Medusa (Boss)",
+      "maxHealth": 30.0,
+      "xp": 50,
+      "isBoss": true,
+      "treasureDrop": "GorgonHead",
+      "pamPath": "images/pam/10Medusa.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Poison Volley",
+          "description": "Poisons and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Curse of the Medusa",
+          "description": "Plagues tiles and weakens and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PetrifyEffect",
+            "PoisonTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Petrifying Gaze",
+          "description": "Petrifies and damages Lex.",
+          "damage": 5.0,
+          "effects": [
+            "PetrifyEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Greater Life Leech",
+          "description": "Steals Lex's health to heal enemy.",
+          "damage": 0.66,
+          "effects": [
+            "PetrifyEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Minotaur",
+      "book": 1,
+      "name": "Minotaur (Boss)",
+      "maxHealth": 16.0,
+      "xp": 20,
+      "isBoss": true,
+      "treasureDrop": "TheseusBoots",
+      "pamPath": "images/pam/6Minotaur.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Axe Swipe",
+          "description": "Causes damage to Lex.",
+          "damage": 2.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Bull Charge",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Axe Chop",
+          "description": "Locks a tile and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "MountainGoat",
+      "book": 1,
+      "name": "Angry Mountain Goat",
+      "maxHealth": 3.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2AngryGoat.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Head Butt",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Naiad",
+      "book": 1,
+      "name": "Naiad",
+      "maxHealth": 20.0,
+      "xp": 30,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Naiad.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Wave Blast",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 3.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Freezing Spray",
+          "description": "Freezes and damages Lex.",
+          "damage": 2.75,
+          "effects": [
+            "FreezeEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Life Leech",
+          "description": "Steals Lex's health to heal enemy.",
+          "damage": 2.75,
+          "effects": [
+            "FreezeEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "NemeanLion",
+      "book": 1,
+      "name": "Nemean Lion (Boss)",
+      "maxHealth": 20.0,
+      "xp": 30,
+      "isBoss": true,
+      "treasureDrop": "HandOfHercules",
+      "pamPath": "images/pam/8NemeanLion.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claws",
+          "description": "Causes damage to Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Concussive Roar",
+          "description": "Locks a tile and stuns and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 3.5,
+          "effects": [
+            "LockTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune"
+      ]
+    },
+    {
+      "id": "Nessus",
+      "book": 1,
+      "name": "Nessus (Boss)",
+      "maxHealth": 25.0,
+      "xp": 45,
+      "isBoss": true,
+      "treasureDrop": "AegisOfAthena",
+      "pamPath": "images/pam/9Nessus.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Dual Blades",
+          "description": "Causes damage to Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Tip",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Greater Life Leech",
+          "description": "Steals Lex's Health to heal enemy.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "PoisonTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Infect Tile",
+          "description": "Infects tiles with spreading plague and damages Lex.",
+          "damage": 3.25,
+          "effects": [
+            "PoisonTileEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Orthrus",
+      "book": 1,
+      "name": "Orthrus",
+      "maxHealth": 10.0,
+      "xp": 9,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Orthrus.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Tile Smash",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Bark",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Pemphredo",
+      "book": 1,
+      "name": "Pemphredo",
+      "maxHealth": 24.0,
+      "xp": 37,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Pemphredo.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Nasty Cackle",
+          "description": "Causes damage to Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Toxic Tongue",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 0.75,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Phantom",
+      "book": 1,
+      "name": "Phantom",
+      "maxHealth": 7.0,
+      "xp": 5,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Phantom.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Scream",
+          "description": "Causes damage to Lex.",
+          "damage": 2.0,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Smashing Visage",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Polydamas",
+      "book": 1,
+      "name": "Polydamas (Boss)",
+      "maxHealth": 3.0,
+      "xp": 0,
+      "isBoss": true,
+      "treasureDrop": "ArtemisBow",
+      "pamPath": "images/pam/1Troj_Polydamas.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Flaming Arrow",
+          "description": "Burns and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Slash",
+          "description": "Causes damage to Lex.",
+          "damage": 0.5,
+          "effects": [
+            "FireAilment"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire"
+      ]
+    },
+    {
+      "id": "Polyphemus",
+      "book": 1,
+      "name": "Polyphemus (Boss)",
+      "maxHealth": 7.0,
+      "xp": 5,
+      "isBoss": true,
+      "treasureDrop": "GoldenFleece",
+      "pamPath": "images/pam/2Polyphemus.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Overhead Smash",
+          "description": "Causes damage to Lex.",
+          "damage": 1.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Tile Smash",
+          "description": "Smashes a tile.",
+          "damage": 0.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Satyr",
+      "book": 1,
+      "name": "Satyr",
+      "maxHealth": 18.0,
+      "xp": 27,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Satyr.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Hoof",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Club",
+          "description": "Stuns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Scylla",
+      "book": 1,
+      "name": "Scylla",
+      "maxHealth": 7.0,
+      "xp": 5,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Scylla.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Rake",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Stomp",
+          "description": "Attacks and stuns Lex.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "SeaElemental",
+      "book": 1,
+      "name": "Sea Elemental",
+      "maxHealth": 6.0,
+      "xp": 3,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3SeaElemental.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Water Spout",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Lightning Bolt",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "SeaSerpent",
+      "book": 1,
+      "name": "Sea Serpent",
+      "maxHealth": 6.0,
+      "xp": 1,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3SeaSerpent.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "SeaWitch",
+      "book": 1,
+      "name": "Sea Witch",
+      "maxHealth": 5.0,
+      "xp": 3,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3SeaWitch.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claws",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 1.0,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Shade",
+      "book": 1,
+      "name": "Shade",
+      "maxHealth": 7.0,
+      "xp": 4,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Shade.pam",
+      "attacks": [
+        {
+          "anim": "attack2",
+          "name": "Shriek",
+          "description": "Causes damage to Lex.",
+          "damage": 1.75,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regeneration",
+          "description": "Occasionally regains health.",
+          "damage": 0.5,
+          "effects": [
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Wailing Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Siren",
+      "book": 1,
+      "name": "Siren",
+      "maxHealth": 5.0,
+      "xp": 2,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Siren.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claws",
+          "description": "Causes damage to Lex.",
+          "damage": 0.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stunning Song",
+          "description": "Stuns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Specter",
+      "book": 1,
+      "name": "Specter",
+      "maxHealth": 7.0,
+      "xp": 5,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Specter.pam",
+      "attacks": [
+        {
+          "anim": "attack2",
+          "name": "Scream",
+          "description": "Causes damage to Lex.",
+          "damage": 1.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 1.75,
+          "effects": [
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Wailing Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "StymphalianBirdBronze",
+      "book": 1,
+      "name": "Bronze Stymphalian",
+      "maxHealth": 15.0,
+      "xp": 25,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8StymphBronze.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Rake",
+          "description": "Causes damage to Lex.",
+          "damage": 3.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Bleeding Cut",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "StymphalianBirdSteel",
+      "book": 1,
+      "name": "Steel Stymphalian",
+      "maxHealth": 16.0,
+      "xp": 26,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8StymphSteel.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bite",
+          "description": "Causes damage to Lex.",
+          "damage": 3.5,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Bleeding Cut",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "TrojanCaptain",
+      "book": 1,
+      "name": "Trojan Captain",
+      "maxHealth": 3.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Captain.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Sword Attack",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "TrojanSpearman",
+      "book": 1,
+      "name": "Trojan Spearman",
+      "maxHealth": 1.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Spearman.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Spear",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "TrojanWarrior",
+      "book": 1,
+      "name": "Trojan Warrior",
+      "maxHealth": 2.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Troj_Warrior.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Slash",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "WarHound",
+      "book": 1,
+      "name": "War Hound",
+      "maxHealth": 3.0,
+      "xp": 0,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Hound.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Pounce",
+          "description": "",
+          "damage": 0.25,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Afreet",
+      "book": 2,
+      "name": "Afreet",
+      "maxHealth": 16.0,
+      "xp": 500,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Afreet.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Magic Bolt",
+          "description": "Causes damage to Lex.",
+          "damage": 7.5,
+          "effects": [
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Genie Bind",
+          "description": "Locks a tile and damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "LockTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Genie Drain",
+          "description": "Heals enemy and weakens and damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "LockTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "AirSpirit",
+      "book": 2,
+      "name": "Air Spirit",
+      "maxHealth": 18.0,
+      "xp": 725,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9AirSpirit.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Cyclone Punch",
+          "description": "Causes damage to Lex.",
+          "damage": 7.5,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Searing Bolt",
+          "description": "Burns and damages Lex.",
+          "damage": 2.0,
+          "effects": [
+            "FireAilment",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Gale Breath",
+          "description": "Shatters tiles and freezes and damages Lex.",
+          "damage": 2.0,
+          "effects": [
+            "FireAilment",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Fire"
+      ]
+    },
+    {
+      "id": "Bandit",
+      "book": 2,
+      "name": "Bandit",
+      "maxHealth": 14.0,
+      "xp": 45,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Bandit.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Blackjack",
+          "description": "Stuns and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Kick",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "BilgeDog",
+      "book": 2,
+      "name": "Bilge Dog",
+      "maxHealth": 20.0,
+      "xp": 165,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5BilgeDog.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Booming Bark",
+          "description": "Smashes tiles, stuns and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Bite",
+          "description": "Cuts and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "BullElephant",
+      "book": 2,
+      "name": "Bull Elephant",
+      "maxHealth": 25.0,
+      "xp": 290,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6BullElephant.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Stomp",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Water Jet",
+          "description": "Smashes tiles, stuns and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Stampede!",
+          "description": "Locks tiles and cuts and damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "LockTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Triumphant Trumpet",
+          "description": "Heals and boosts enemy's next attack.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Cannoneer",
+      "book": 2,
+      "name": "Cannoneer",
+      "maxHealth": 22.0,
+      "xp": 195,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Cannoneer.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Torch Toss",
+          "description": "Burns and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Volley",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Renewed Spirit",
+          "description": "Occasionally regains health.",
+          "damage": 4.25,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "CrazyMurray",
+      "book": 2,
+      "name": "Maladin (Boss)",
+      "maxHealth": 30.0,
+      "xp": 625,
+      "isBoss": true,
+      "treasureDrop": "MagicGenieLamp",
+      "pamPath": "images/pam/8CrazyMurray.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Flurry of Fists",
+          "description": "Damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Flying Skull",
+          "description": "Weakens and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Barrel of Arrows",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "FireAilment",
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack5",
+          "name": "Dragon in a Basket",
+          "description": "Burns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "FireAilment",
+            "DamageAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Bottled Lightning",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 2.0,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire"
+      ]
+    },
+    {
+      "id": "Cutthroat",
+      "book": 2,
+      "name": "Cutthroat",
+      "maxHealth": 15.0,
+      "xp": 25,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1Cutthroat.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Stab",
+          "description": "Cuts and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Dagger",
+          "description": "Poisons and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "PoisonAilment"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Deckswabber",
+      "book": 2,
+      "name": "Deckswabber",
+      "maxHealth": 24.0,
+      "xp": 180,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Deckswabber.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Face Wash",
+          "description": "Damages Lex.",
+          "damage": 5.25,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Mop Chop",
+          "description": "Stuns and damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "StunEffect",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Gem Heist!",
+          "description": "Steals gems and damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "StunEffect",
+            "StealTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Djinn",
+      "book": 2,
+      "name": "Djinn",
+      "maxHealth": 20.0,
+      "xp": 650,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Djinn.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Magic Bolt",
+          "description": "Causes damage to Lex.",
+          "damage": 7.5,
+          "effects": [
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Genie Bind",
+          "description": "Locks a tile and stuns and damages to Lex.",
+          "damage": 6.25,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Genie Blessing",
+          "description": "Heals and boosts enemy and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "DreadPirateAlRobarts",
+      "book": 2,
+      "name": "Dread Pirate Al-Robarts",
+      "maxHealth": 30.0,
+      "xp": 290,
+      "isBoss": true,
+      "treasureDrop": "WoodenParrot",
+      "pamPath": "images/pam/5DreadPirate.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Gem Heist!",
+          "description": "Steals gems and damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "DestroyedTileEffect",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Broadside",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "DamageAilment",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Sword Flurry",
+          "description": "Severely cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Potent Grog",
+          "description": "Heals and boosts enemy's next attack.",
+          "damage": 0.25,
+          "effects": [
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Elementalist",
+      "book": 2,
+      "name": "Elementalist",
+      "maxHealth": 22.0,
+      "xp": 850,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Elementalist.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Fire",
+          "description": "Burns and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "FireAilment",
+            "FreezeEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Ice",
+          "description": "Freezes and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "PoisonAilment",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Poison",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Lightning",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "Elephant",
+      "book": 2,
+      "name": "Elephant",
+      "maxHealth": 20.0,
+      "xp": 250,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6Elephant.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Stomp",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Water Spout",
+          "description": "Smashes tiles, stuns and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Stampede!",
+          "description": "Locks a tile and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "EmbalmedGuardian",
+      "book": 2,
+      "name": "Embalmed Guardian",
+      "maxHealth": 24.0,
+      "xp": 130,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3EmbalmedGuardian.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Rake",
+          "description": "Damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Crippling Whisper",
+          "description": "Infects tiles, petrifies and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "PoisonAilment",
+            "PetrifyEffect",
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Throat Snake",
+          "description": "Poisons, stuns and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "PetrifyEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "EnormousSerpent",
+      "book": 2,
+      "name": "Enormous Serpent",
+      "maxHealth": 20.0,
+      "xp": 260,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6EnormousSerpent.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Smashing Strike",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "PoisonAilment",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Fatal Poison",
+          "description": "Poisons, weakens and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "FireSpirit",
+      "book": 2,
+      "name": "Fire Spirit",
+      "maxHealth": 14.0,
+      "xp": 575,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9FireSpirit.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Spirit Fist",
+          "description": "Causes damage to Lex.",
+          "damage": 7.25,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Burning Breath",
+          "description": "Burns and damages Lex.",
+          "damage": 2.0,
+          "effects": [
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Fortune Reversal",
+          "description": "Heals and boosts enemy and weakens Lex.",
+          "damage": 2.0,
+          "effects": [
+            "FireAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Firebreather",
+      "book": 2,
+      "name": "Firebreather",
+      "maxHealth": 17.0,
+      "xp": 75,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1FireBreather.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Torch Bonk",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Fire Breath",
+          "description": "Smashes tiles, burns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "FireAilment",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemy's next attack.",
+          "damage": 0.5,
+          "effects": [
+            "FireAilment",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire"
+      ]
+    },
+    {
+      "id": "FlyingArmor",
+      "book": 2,
+      "name": "Flying Armor",
+      "maxHealth": 26.0,
+      "xp": 575,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8FlyingArmor.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Flying Gouge",
+          "description": "Damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Flying Crush",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Flying Pummel",
+          "description": "Damages and stuns Lex.",
+          "damage": 0.25,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "FlyingPig",
+      "book": 2,
+      "name": "Flying Pig",
+      "maxHealth": 26.0,
+      "xp": 500,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8FlyingPig.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Flying Tusk",
+          "description": "Damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Damages and stuns Lex.",
+          "description": "AddEffect",
+          "damage": 5.25,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Flying Squeal",
+          "description": "Boosts enemy's next attack.",
+          "damage": 5.25,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "FlyingSnake",
+      "book": 2,
+      "name": "Flying Snake",
+      "maxHealth": 24.0,
+      "xp": 375,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8FlyingSnake.pam",
+      "attacks": [
+        {
+          "anim": "attack3",
+          "name": "Flying Tail",
+          "description": "Damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Flying Spit",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Flying Bite",
+          "description": "Poisons, stuns and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "FlyingWolf",
+      "book": 2,
+      "name": "Flying Wolf",
+      "maxHealth": 24.0,
+      "xp": 425,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8FlyingWolf.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Flying Claws",
+          "description": "Damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Flying Bark",
+          "description": "Damages and stuns Lex.",
+          "damage": 5.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Flying Bite",
+          "description": "Cuts and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Flying Howl",
+          "description": "Boosts enemy's next attack.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Hypnotist",
+      "book": 2,
+      "name": "Hypnotist",
+      "maxHealth": 24.0,
+      "xp": 650,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Hypnotist.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Sundering Staff",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "PetrifyEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Crippling Fear",
+          "description": "Petrifies and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "PetrifyEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Mind Assault",
+          "description": "Alters tiles and damages Lex.",
+          "damage": 7.25,
+          "effects": [
+            "PetrifyEffect",
+            "VowelToConsonantEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored"
+      ]
+    },
+    {
+      "id": "MamaRoc",
+      "book": 2,
+      "name": "Mama Roc (Boss)",
+      "maxHealth": 30.0,
+      "xp": 325,
+      "isBoss": true,
+      "treasureDrop": "EndlessGemPouch",
+      "pamPath": "images/pam/6MamaRoc.pam",
+      "attacks": [
+        {
+          "anim": "attack3",
+          "name": "Peck",
+          "description": "Locks a tile and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Piercing Screech",
+          "description": "Smashes tiles, stuns and damages Lex.",
+          "damage": 4.75,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "DestroyedTileEffect",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Scything Talons",
+          "description": "Cuts and damages Lex.",
+          "damage": 4.75,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "MirageGoat",
+      "book": 2,
+      "name": "Mirage Goat",
+      "maxHealth": 25.0,
+      "xp": 380,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7MirageGoat.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mirage Ram",
+          "description": "Smashes tiles, cuts and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "DamageAilment",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "MirageLex",
+      "book": 2,
+      "name": "Mirage Xel (Boss)",
+      "maxHealth": 30.0,
+      "xp": 500,
+      "isBoss": true,
+      "treasureDrop": "RobeOfTheShiftingEye",
+      "pamPath": "images/pam/xel.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Skull Shatter",
+          "description": "Locks tiles and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Crazed Laughter",
+          "description": "Heals and boosts enemy's next attack.",
+          "damage": 5.25,
+          "effects": [
+            "FireAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Burning Tile",
+          "description": "Smashes tiles and burns and damages Lex.",
+          "damage": 6.0,
+          "effects": [
+            "FireAilment",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "MirageNymph",
+      "book": 2,
+      "name": "Mirage Nymph",
+      "maxHealth": 24.0,
+      "xp": 365,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7MirageNaiad.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mirage Wave",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Mirage Spray",
+          "description": "Freezes and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "FreezeEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Life Leech",
+          "description": "Steals Lex's health to heal enemy.",
+          "damage": 5.25,
+          "effects": [
+            "FreezeEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "MirageSkeleton",
+      "book": 2,
+      "name": "Mirage Skeleton",
+      "maxHealth": 20.0,
+      "xp": 345,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7MirageSkeleton.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mirage Breath",
+          "description": "Freezes and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "StunEffect",
+            "FreezeEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Mirage Laughter",
+          "description": "Stuns and damages Lex.",
+          "damage": 5.5,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Mirage Bludgeon",
+          "description": "Damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "MirageTrojan",
+      "book": 2,
+      "name": "Mirage Trojan",
+      "maxHealth": 22.0,
+      "xp": 330,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7MirageTrojan.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mirage Blade",
+          "description": "Damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Mirage Pummel",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "MonstrousScorpion",
+      "book": 2,
+      "name": "Monstrous Scorpion",
+      "maxHealth": 20.0,
+      "xp": 90,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3MonstrousScorpion.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Pincer",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poisonous Sting",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "MummifiedServant",
+      "book": 2,
+      "name": "Mummified Servant",
+      "maxHealth": 20.0,
+      "xp": 120,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3MummifiedServant.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Rake",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Vile Breath",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "MysteriousAssassin",
+      "book": 2,
+      "name": "Mysterious Assassin (Boss)",
+      "maxHealth": 25.0,
+      "xp": 90,
+      "isBoss": true,
+      "treasureDrop": "CloakOfShades",
+      "pamPath": "images/pam/1Assassin.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Dagger Flurry",
+          "description": "Poisons and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Sword Flip",
+          "description": "Cuts and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Smoke Bomb",
+          "description": "Stuns and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Necromancer",
+      "book": 2,
+      "name": "Necromancer",
+      "maxHealth": 20.0,
+      "xp": 950,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Necromancer.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Stab",
+          "description": "Poisons and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "PoisonAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Life Leech",
+          "description": "Steals Lex's health to heal enemy.",
+          "damage": 6.25,
+          "effects": [
+            "PetrifyEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Call From the Grave",
+          "description": "Petrifies and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "PetrifyEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Pestilence",
+          "description": "Weakens, poisons and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "PetrifyEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "PharoahOfOld",
+      "book": 2,
+      "name": "Pharaoh of Old (Boss)",
+      "maxHealth": 30.0,
+      "xp": 13,
+      "isBoss": true,
+      "treasureDrop": "TomeOfTheAncients",
+      "pamPath": "images/pam/3PharaohofOld.pam",
+      "attacks": [
+        {
+          "anim": "attack2",
+          "name": "Lightning Strike",
+          "description": "Damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Pharaoh's Word",
+          "description": "Infects tiles and petrifies and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "PetrifyEffect",
+            "PoisonTileEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Staff Strike",
+          "description": "Smashes tiles and poisons and damages Lex.",
+          "damage": 3.25,
+          "effects": [
+            "PoisonAilment",
+            "PetrifyEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Ancient Strength",
+          "description": "Regains health and boosts enemy's next attack.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "RocHatchling",
+      "book": 2,
+      "name": "Roc Hatchling",
+      "maxHealth": 22.0,
+      "xp": 275,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6BabyRoc.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Peck",
+          "description": "Damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Piercing Screech",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DamageAilment",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Scything Talons",
+          "description": "Cuts, poisons and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Shaitan",
+      "book": 2,
+      "name": "Shaitan (Boss)",
+      "maxHealth": 20.0,
+      "xp": 875,
+      "isBoss": true,
+      "treasureDrop": "TabletOfTheAges",
+      "pamPath": "images/pam/9Shaitan.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Dual Blade",
+          "description": "Cuts and damages Lex.",
+          "damage": 6.75,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Whirlwind",
+          "description": "Cuts and stuns and damages Lex.",
+          "damage": 6.75,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Fortune Reversal",
+          "description": "Heals and boosts enemy and weakens Lex.",
+          "damage": 5.75,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Immolating Eye",
+          "description": "Shatters tiles and burns and damages Lex.",
+          "damage": 6.0,
+          "effects": [
+            "FireAilment",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "SnakeCharmer",
+      "book": 2,
+      "name": "Snake Charmer",
+      "maxHealth": 16.0,
+      "xp": 35,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1SnakeCharmer.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Snake Shot",
+          "description": "Poisons and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Serenade",
+          "description": "Stuns and damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "SphinxPuzzle",
+      "book": 2,
+      "name": "Sphinx (Riddle 1 of 5)",
+      "maxHealth": 9.0,
+      "xp": 800,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/Sinbad.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Strike",
+          "description": "Damages Lex.",
+          "damage": 1.25,
+          "effects": []
+        }
+      ],
+      "traits": [
+        "Overkill"
+      ]
+    },
+    {
+      "id": "Summoner",
+      "book": 2,
+      "name": "Toxophilite",
+      "maxHealth": 22.0,
+      "xp": 575,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/10Toxopholite.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Arrow Barrage",
+          "description": "Cuts and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Explosive Arrowhead",
+          "description": "Burns and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "PoisonAilment",
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Poisoned Tip",
+          "description": "Poisons and damages Lex.",
+          "damage": 1.75,
+          "effects": [
+            "PoisonAilment",
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Mysterious Elixir",
+          "description": "Heals and boosts enemy's next attack.",
+          "damage": 3.0,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Poison",
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Swashbuckler",
+      "book": 2,
+      "name": "Swashbuckler",
+      "maxHealth": 24.0,
+      "xp": 220,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5Swashbuckler.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Left Handed",
+          "description": "Damages Lex.",
+          "damage": 5.25,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Right Handed",
+          "description": "Poisons and damages Lex.",
+          "damage": 4.5,
+          "effects": [
+            "PoisonAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Potent Grog",
+          "description": "Heals and boosts enemy's next attack.",
+          "damage": 4.5,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "SwordSwallower",
+      "book": 2,
+      "name": "Sword Swallower",
+      "maxHealth": 15.0,
+      "xp": 55,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1SwordSwallower.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Sword Shot",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Sword Spit",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "DamageAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Swallow Sword",
+          "description": "Occasionally heals self.",
+          "damage": 0.5,
+          "effects": [
+            "DamageAilment",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Thief1",
+      "book": 2,
+      "name": "Thief 1",
+      "maxHealth": 20.0,
+      "xp": 45,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2Thief_01.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Stab",
+          "description": "Damages Lex.",
+          "damage": 4.0,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Lingering Pain",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Thief12_13_14",
+      "book": 2,
+      "name": "Thieves 12, 13 & 14 (Boss)",
+      "maxHealth": 24.0,
+      "xp": 110,
+      "isBoss": true,
+      "treasureDrop": "JeweledKey",
+      "pamPath": "images/pam/2Thief_121314.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Kubwa angry!",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Kubwa smash!",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Hex",
+          "description": "Poisons and weakens Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Bloodlust",
+          "description": "Heals and boosts enemies' next attack.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Thief2_3",
+      "book": 2,
+      "name": "Thieves 2 & 3",
+      "maxHealth": 22.0,
+      "xp": 55,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2Thief_02_03.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Cheap Shot",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Face Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 3.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Double-Team",
+          "description": "Smashes tiles and stuns Lex.",
+          "damage": 3.75,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Thief4_5",
+      "book": 2,
+      "name": "Thieves 4 & 5",
+      "maxHealth": 22.0,
+      "xp": 70,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2Thief_04_05.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Dagger Toss",
+          "description": "Cuts and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Sword Whomp",
+          "description": "Damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts enemies' next attack.",
+          "damage": 4.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Thief6_7_8",
+      "book": 2,
+      "name": "Thieves 6, 7 & 8",
+      "maxHealth": 22.0,
+      "xp": 80,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2Thief_06_07_08.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Dogged Release",
+          "description": "Damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Booming Bark",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 5.25,
+          "effects": [
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Soothing Touch",
+          "description": "Occasionally regains health.",
+          "damage": 3.5,
+          "effects": [
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Thief9_10_11",
+      "book": 2,
+      "name": "Thieves 9, 10 & 11",
+      "maxHealth": 22.0,
+      "xp": 90,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2Thief_91011.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bow Shot",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Fire Bomb",
+          "description": "Burns and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonAilment",
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Assassin's Blade",
+          "description": "Poisons and stuns Lex.",
+          "damage": 3.5,
+          "effects": [
+            "PoisonAilment",
+            "FireAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "TwistedVizier",
+      "book": 2,
+      "name": "Twisted Vizier (Boss)",
+      "maxHealth": 30.0,
+      "xp": 1225,
+      "isBoss": true,
+      "treasureDrop": "ScimitarOfJustice",
+      "pamPath": "images/pam/10TwistedVizier.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Staff Strike",
+          "description": "Cuts and damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Will of the Vizier",
+          "description": "Locks tiles and stuns and damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "StunEffect",
+            "PoisonTileEffect",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Serpent's Kiss",
+          "description": "Poisons tiles and weakens and damages Lex.",
+          "damage": 5.0,
+          "effects": [
+            "StunEffect",
+            "PoisonTileEffect",
+            "LockTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Inner Fire",
+          "description": "Heals and boosts enemy.",
+          "damage": 5.0,
+          "effects": [
+            "PoisonTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "UndeadHound",
+      "book": 2,
+      "name": "Mummified Hound",
+      "maxHealth": 20.0,
+      "xp": 110,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3MummifiedHound.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Damages Lex.",
+          "damage": 4.25,
+          "effects": [
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Crippling Bark",
+          "description": "Infects tiles and petrifies and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "PetrifyEffect",
+            "PoisonTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Regenerate",
+          "description": "Occasionally regains health.",
+          "damage": 3.0,
+          "effects": [
+            "PetrifyEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "AngryMob",
+      "book": 3,
+      "name": "Angry Mob! (Boss)",
+      "maxHealth": 30.0,
+      "xp": 1700,
+      "isBoss": true,
+      "treasureDrop": "MagistratesMap",
+      "pamPath": "images/pam/1AngryMob",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Bonk!",
+          "description": "Damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Incite!",
+          "description": "Heals and boosts enemy.",
+          "damage": 3.0,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Riot!",
+          "description": "Burns, stuns and damages Lex.",
+          "damage": 3.0,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Mobbed!",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 1.5,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Arnoldstein",
+      "book": 3,
+      "name": "Arnoldstein",
+      "maxHealth": 17.0,
+      "xp": 2400,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Arnoldstein",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Shoulder Rush",
+          "description": "Damages Lex.",
+          "damage": 8.25,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Brain Pounder",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Gargling Roar",
+          "description": "Boosts, heals and purifies enemy.",
+          "damage": 1.25,
+          "effects": [
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored"
+      ]
+    },
+    {
+      "id": "BayouBeast",
+      "book": 3,
+      "name": "Bayou Beast",
+      "maxHealth": 20.0,
+      "xp": 3550,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5BayouBeast",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Big Bite",
+          "description": "Damages Lex.",
+          "damage": 9.0,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Water Spout",
+          "description": "Stuns and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "FireAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Burning Breath",
+          "description": "Plagues a tile and burns and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "PoisonTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "BogSerpent",
+      "book": 3,
+      "name": "Bog Serpent",
+      "maxHealth": 18.0,
+      "xp": 2700,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5BogSerpent",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Searing Poison",
+          "description": "Damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Crippling Poison",
+          "description": "Weakens and poisons Lex.",
+          "damage": 8.5,
+          "effects": [
+            "PoisonTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Infectious Poison",
+          "description": "Plagues a tile and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "PoisonTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "CarrionDog",
+      "book": 3,
+      "name": "Carrion Dog",
+      "maxHealth": 18.0,
+      "xp": 4100,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6CarrionDog",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Carrion Claw",
+          "description": "Damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Bilious Bark",
+          "description": "Damages and stuns Lex.",
+          "damage": 8.5,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Foaming Fang",
+          "description": "Plagues a tile and cuts and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "PoisonTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Codex",
+      "book": 3,
+      "name": "Codex (Final Boss)",
+      "maxHealth": 10.0,
+      "xp": 50000,
+      "isBoss": true,
+      "treasureDrop": "MagicPen",
+      "pamPath": "images/pam/lexcodex.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Strike",
+          "description": "Damages Lex.",
+          "damage": 1.5,
+          "effects": []
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "Connystein",
+      "book": 3,
+      "name": "Connystein",
+      "maxHealth": 8.0,
+      "xp": 1400,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Connystein",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Flurry of Fists",
+          "description": "Damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Gnashing Teeth",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Mad Cackle",
+          "description": "Weakens Lex and boosts enemy.",
+          "damage": 0.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored"
+      ]
+    },
+    {
+      "id": "DisturbedSkeleton",
+      "book": 3,
+      "name": "Disturbed Skeleton",
+      "maxHealth": 14.0,
+      "xp": 5550,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6DisturbedSkellie",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Chill Breath",
+          "description": "Freezes and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "FreezeEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Disturbed Laughter",
+          "description": "Stuns and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Arm Club",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "Dracula",
+      "book": 3,
+      "name": "Dracula (Boss)",
+      "maxHealth": 30.0,
+      "xp": 18500,
+      "isBoss": true,
+      "treasureDrop": "SlayerTalisman",
+      "pamPath": "images/pam/9Dracula.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Spectral Blade",
+          "description": "Cuts and poisons and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Vampire Bite",
+          "description": "Heals and purifies enemy and weakens and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DamageMultiplierEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Mind Whisper",
+          "description": "Alters tiles and stuns Lex.",
+          "damage": 3.0,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "StealTileEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Disintegrate Tiles",
+          "description": "Smashes tiles and steals a gem.",
+          "damage": 9.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth",
+            "StealTileEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack5",
+          "name": "Twist of Fate",
+          "description": "Heals and powers up self, weakens and damages Lex.",
+          "damage": 3.25,
+          "effects": [
+            "StunEffect",
+            "FreezeEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth",
+            "StealTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "EternalWanderer",
+      "book": 3,
+      "name": "Eternal Wanderer (Boss)",
+      "maxHealth": 30.0,
+      "xp": 2100,
+      "isBoss": true,
+      "treasureDrop": "WanderersCharm",
+      "pamPath": "images/pam/2EternalWanderer",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Cane",
+          "description": "Damages Lex.",
+          "damage": 8.0,
+          "effects": [
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Tile Drain",
+          "description": "Steals a gem and smashes tiles.",
+          "damage": 0.5,
+          "effects": [
+            "DestroyedTileEffect",
+            "RegenerateHealth",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Life Drain",
+          "description": "Heals enemy and stuns and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Age Drain",
+          "description": "Boosts enemy and weakens and damages Lex.",
+          "damage": 3.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "FallenHuntressHero",
+      "book": 3,
+      "name": "Fallen Huntress Hero",
+      "maxHealth": 20.0,
+      "xp": 8950,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7FallenHuntress",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Toxic Blade",
+          "description": "Plagues tiles and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "StunEffect",
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Concussion Bomb",
+          "description": "Alters tiles and stuns and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "StunEffect",
+            "LockTileEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Grid Barrage",
+          "description": "Locks a tile, smashes tiles and steals a gem",
+          "damage": 8.5,
+          "effects": [
+            "StunEffect",
+            "PetrifyEffect",
+            "DestroyedTileEffect",
+            "LockTileEffect",
+            "StealTileEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Crippling Volley",
+          "description": "Petrifies and weakens and damages Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PetrifyEffect",
+            "DestroyedTileEffect",
+            "LockTileEffect",
+            "DamageMultiplierEffect",
+            "StealTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "FallenSwashbucklerHero",
+      "book": 3,
+      "name": "Fallen Swashbuckler Hero",
+      "maxHealth": 25.0,
+      "xp": 7250,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7FallenSwash",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Impending Doom",
+          "description": "Boosts enemy and weakens Lex.",
+          "damage": 0.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Bloodthirst",
+          "description": "Cuts Lex and purifies enemy.",
+          "damage": 9.0,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Cannon Blast",
+          "description": "Smashes tiles and stuns, cuts and damages Lex.",
+          "damage": 9.0,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": []
+    },
+    {
+      "id": "FallenWarriorHero",
+      "book": 3,
+      "name": "Fallen Warrior Hero",
+      "maxHealth": 25.0,
+      "xp": 5650,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/7FallenWarrior",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Sword Slash",
+          "description": "Damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Battle Cry",
+          "description": "Stuns, weakens and damages Lex.",
+          "damage": 0.66,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Sunder Tile",
+          "description": "Steals a gem and heals enemy.",
+          "damage": 0.66,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Inner Strength",
+          "description": "Heals and purifies enemy.",
+          "damage": 8.25,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth",
+            "StealTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "FallenWizardHero",
+      "book": 3,
+      "name": "Fallen Wizard Hero (Boss)",
+      "maxHealth": 25.0,
+      "xp": 10600,
+      "isBoss": true,
+      "treasureDrop": "HopeOfQua",
+      "pamPath": "images/pam/7FallenWizard",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Lightning Strike",
+          "description": "Stuns and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Pillar of Fire",
+          "description": "Smashes tiles and burns and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "FireAilment",
+            "DamageAilment",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Frost Shards",
+          "description": "Freezes and cuts and damages Lex.",
+          "damage": 1.0,
+          "effects": [
+            "PoisonAilment",
+            "FireAilment",
+            "DamageAilment",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Leeching Cloud",
+          "description": "Heals enemy and poisons and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "FreezeEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "FearfulFarmer",
+      "book": 3,
+      "name": "Fearful Farmer",
+      "maxHealth": 26.0,
+      "xp": 1100,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1FearfulFarmer",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Pitchforked!",
+          "description": "Damages Lex.",
+          "damage": 7.25,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Scythed!",
+          "description": "Cuts and damages Lex.",
+          "damage": 6.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Pumpkin Bomb",
+          "description": "Burns and stuns Lex.",
+          "damage": 0.25,
+          "effects": [
+            "FireAilment",
+            "DamageAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Fire"
+      ]
+    },
+    {
+      "id": "Frankenstein",
+      "book": 3,
+      "name": "Frankenstein (Boss)",
+      "maxHealth": 20.0,
+      "xp": 2900,
+      "isBoss": true,
+      "treasureDrop": "GargantuanGirdle",
+      "pamPath": "images/pam/3Frankenstein.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Giant Fist",
+          "description": "Locks a tile and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DestroyedTileEffect",
+            "LockTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Head Crusher",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Power Up",
+          "description": "Boosts, heals and purifies enemy.",
+          "damage": 9.25,
+          "effects": [
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "Gargoyle",
+      "book": 3,
+      "name": "Gargoyle",
+      "maxHealth": 24.0,
+      "xp": 8000,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9Gargoyle",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Pierce Heart",
+          "description": "Damages Lex.",
+          "damage": 10.75,
+          "effects": [
+            "PetrifyEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Evil Gaze",
+          "description": "Alters tiles and petrifies Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "PetrifyEffect",
+            "VowelToConsonantEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Open Wound",
+          "description": "Smashes tiles and cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "PetrifyEffect",
+            "DestroyedTileEffect",
+            "VowelToConsonantEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "GhoulMinion",
+      "book": 3,
+      "name": "Ghoul Minion",
+      "maxHealth": 23.0,
+      "xp": 6400,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9GhoulMinion",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Rend Flesh",
+          "description": "Damages Lex.",
+          "damage": 10.25,
+          "effects": [
+            "PetrifyEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Putrefy",
+          "description": "Petrifies and poisons Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "PetrifyEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Devour Blood",
+          "description": "Heals enemy and cuts and weakens Lex.",
+          "damage": 0.5,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "GraveRobber",
+      "book": 3,
+      "name": "Grave Robber",
+      "maxHealth": 16.0,
+      "xp": 3500,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6GraveRobber",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Shovel Smash",
+          "description": "Damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Dirt Chuck",
+          "description": "Damages and stuns Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Boney Projectile",
+          "description": "Poisons, cuts and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Grim",
+      "book": 3,
+      "name": "Grim (Boss)",
+      "maxHealth": 24.0,
+      "xp": 6450,
+      "isBoss": true,
+      "treasureDrop": "FatesCoin",
+      "pamPath": "images/pam/6Grim",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Quill Needle",
+          "description": "Poisons and damages Lex.",
+          "damage": 9.75,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Piercing Scream",
+          "description": "Smashes a tile and cuts and damages Lex.",
+          "damage": 9.75,
+          "effects": [
+            "DamageAilment",
+            "PetrifyEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Death's Visage",
+          "description": "Petrifies, weakens, and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "PetrifyEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Soul Swallower",
+          "description": "Heals enemy and stuns and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "StunEffect",
+            "PetrifyEffect",
+            "FreezeEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "HaggardHeckler",
+      "book": 3,
+      "name": "Haggard Heckler",
+      "maxHealth": 20.0,
+      "xp": 950,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1HaggardHeckler",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Sucker Punch",
+          "description": "Damages Lex.",
+          "damage": 7.5,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Charging Forehead",
+          "description": "Stuns and damages Lex.",
+          "damage": 6.5,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Invigorating Swig",
+          "description": "Heals and boosts enemy.",
+          "damage": 6.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "HatefulHousemaid",
+      "book": 3,
+      "name": "Hateful Housemaid",
+      "maxHealth": 24.0,
+      "xp": 1400,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1HatefulHousemaid",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mop Bash",
+          "description": "Damages Lex.",
+          "damage": 8.0,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Mop Smash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Boiling Water",
+          "description": "Burns and stuns and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Fire"
+      ]
+    },
+    {
+      "id": "Highwayman",
+      "book": 3,
+      "name": "Highwayman",
+      "maxHealth": 22.0,
+      "xp": 1100,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2Highwayman",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Lung Piercer",
+          "description": "Cuts and damages Lex.",
+          "damage": 7.0,
+          "effects": [
+            "DamageAilment",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Gem Eater",
+          "description": "Steals a gem and regains health.",
+          "damage": 7.0,
+          "effects": [
+            "StunEffect",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Throat Kick",
+          "description": "Stuns and damages Lex.",
+          "damage": 4.0,
+          "effects": [
+            "StunEffect",
+            "StealTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "LimpingLeper",
+      "book": 3,
+      "name": "Limping Leper",
+      "maxHealth": 24.0,
+      "xp": 1550,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2LimpingLeper",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Long Punch",
+          "description": "Damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Long Kick",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 7.0,
+          "effects": [
+            "PetrifyEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Long Bite",
+          "description": "Plagues tiles and petrifies and damages Lex.",
+          "damage": 7.0,
+          "effects": [
+            "PetrifyEffect",
+            "PoisonTileEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "MaliciousMagistrate",
+      "book": 3,
+      "name": "Malicious Magistrate",
+      "maxHealth": 18.0,
+      "xp": 750,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/1MaliciousMagistrate",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Cane Concussion",
+          "description": "Damages Lex.",
+          "damage": 7.25,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Torched!",
+          "description": "Damages and burns Lex.",
+          "damage": 1.0,
+          "effects": [
+            "FireAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Rabble Rouser",
+          "description": "Heals and boosts enemy.",
+          "damage": 1.0,
+          "effects": [
+            "FireAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored",
+        "Fire",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "MrBlobs",
+      "book": 3,
+      "name": "Mr. Blobs",
+      "maxHealth": 20.0,
+      "xp": 4100,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5MrBlobs",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Mucker Punch",
+          "description": "Damages Lex.",
+          "damage": 9.0,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Goo Shoot",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Baneful Breath",
+          "description": "Plagues a tile and weakens and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "PoisonTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "Parkerstein",
+      "book": 3,
+      "name": "Parkerstein",
+      "maxHealth": 15.0,
+      "xp": 2000,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Parkerstein",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Slash",
+          "description": "Damages Lex.",
+          "damage": 8.0,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Web Sling",
+          "description": "Stuns and damages Lex.",
+          "damage": 1.0,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Shred",
+          "description": "Cuts, poisons and damages Lex.",
+          "damage": 1.0,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "StunEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "PlaguedPork",
+      "book": 3,
+      "name": "Plagued Pork",
+      "maxHealth": 26.0,
+      "xp": 1800,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2PlaguedPork",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Tusks",
+          "description": "Damages Lex.",
+          "damage": 8.0,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Violent Charge",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Sickly Squeal",
+          "description": "Plagues a tile and poisons and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "PoisonAilment",
+            "PoisonTileEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "QuagHag",
+      "book": 3,
+      "name": "Quag Hag",
+      "maxHealth": 19.0,
+      "xp": 3100,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/5QuagHag",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Eye Scratch",
+          "description": "Damages Lex.",
+          "damage": 8.75,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Jagged Talons",
+          "description": "Plagues a tile and cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Piercing Cry",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "StunEffect",
+            "PoisonTileEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "TheCreature",
+      "book": 3,
+      "name": "The Creature (Boss)",
+      "maxHealth": 24.0,
+      "xp": 4900,
+      "isBoss": true,
+      "treasureDrop": "SilverCompass",
+      "pamPath": "images/pam/5TheCreature",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Face Masher",
+          "description": "Damages Lex.",
+          "damage": 9.0,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Swarm Spit",
+          "description": "Plagues a tile and cuts and poisons Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "PoisonTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Poison Leech",
+          "description": "Heals enemy and poisons and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "StunEffect",
+            "PoisonTileEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Living Swamp",
+          "description": "Smashes tiles and stuns and damages Lex.",
+          "damage": 2.5,
+          "effects": [
+            "StunEffect",
+            "DestroyedTileEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "TheMummy",
+      "book": 3,
+      "name": "The Mummy (Boss)",
+      "maxHealth": 26.0,
+      "xp": 12500,
+      "isBoss": true,
+      "treasureDrop": "ImmortalWrappings",
+      "pamPath": "images/pam/8TheMummy",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Fetid Fists",
+          "description": "Damages and poisons Lex.",
+          "damage": 10.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Head Bash",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 10.5,
+          "effects": [
+            "PetrifyEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Embalm",
+          "description": "Heals enemy and petrifies Lex.",
+          "damage": 1.75,
+          "effects": [
+            "PetrifyEffect",
+            "DestroyedTileEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Mummy Curse",
+          "description": "Plagues a tile, alters tiles and weakens Lex.",
+          "damage": 1.75,
+          "effects": [
+            "PetrifyEffect",
+            "PoisonTileEffect",
+            "DamageMultiplierEffect",
+            "VowelToConsonantEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "TombstoneGargoyle",
+      "book": 3,
+      "name": "Tombstone Gargoyle",
+      "maxHealth": 15.0,
+      "xp": 4800,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/6TombGargoyle",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Face Rake",
+          "description": "Damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Stone Talons",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "PetrifyEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Gargoyle Gaze",
+          "description": "Petrifies and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "FireAilment",
+            "DamageAilment",
+            "PetrifyEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "UnlivingArcher",
+      "book": 3,
+      "name": "Unliving Archer",
+      "maxHealth": 20.0,
+      "xp": 5200,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8UnlivingArcher",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Pinpoint Shot",
+          "description": "Damages Lex.",
+          "damage": 9.5,
+          "effects": [
+            "PoisonAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Poison Shot",
+          "description": "Poisons and damages Lex.",
+          "damage": 0.75,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Rain of Arrows",
+          "description": "Cuts and damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "UnlivingBrute",
+      "book": 3,
+      "name": "Unliving Brute",
+      "maxHealth": 24.0,
+      "xp": 8500,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8UnlivingBrute",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Face Fracture",
+          "description": "Smashes tiles and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "DamageAilment",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Bone Bludgeon",
+          "description": "Weakens and cuts and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Skull Cruncher",
+          "description": "Cuts, stuns and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment",
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison"
+      ]
+    },
+    {
+      "id": "UnlivingFrostmancer",
+      "book": 3,
+      "name": "Unliving Frostmancer",
+      "maxHealth": 20.0,
+      "xp": 6700,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8UnlivingFrostmancer",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Chilling Bolt",
+          "description": "Damages Lex.",
+          "damage": 9.5,
+          "effects": [
+            "FreezeEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Frost Cloud",
+          "description": "Freezes and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "FreezeEffect",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Frost Shards",
+          "description": "Cuts and weakens Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DamageAilment",
+            "FreezeEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "UnlivingPyromancer",
+      "book": 3,
+      "name": "Unliving Pyromancer",
+      "maxHealth": 24.0,
+      "xp": 10250,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/8UnlivingPyro",
+      "attacks": [
+        {
+          "anim": "attack2",
+          "name": "Burning Blood",
+          "description": "Heals enemy and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "FireAilment"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Flame Tongue",
+          "description": "Burns and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Tower of Flame",
+          "description": "Smashes tiles, and burns, stuns, and damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "FireAilment",
+            "StunEffect",
+            "DestroyedTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Immune",
+        "Poison",
+        "Fire"
+      ]
+    },
+    {
+      "id": "VampireCultist",
+      "book": 3,
+      "name": "Vampire Cultist",
+      "maxHealth": 26.0,
+      "xp": 14000,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9VampireCultist",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Poisons and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Blood Ritual",
+          "description": "Boosts self and cuts and damages Lex.",
+          "damage": 9.25,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Vampire Bite",
+          "description": "Heals and purifies enemy and weakens and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "VampireMistress",
+      "book": 3,
+      "name": "Vampire Mistress",
+      "maxHealth": 25.0,
+      "xp": 10500,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/9VampireMistress",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Claw",
+          "description": "Damages Lex.",
+          "damage": 10.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Deadly Kiss",
+          "description": "Cuts, stuns and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Vampire Bite",
+          "description": "Heals and purifies enemy and weakens and damages Lex.",
+          "damage": 0.66,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "WanderingHag",
+      "book": 3,
+      "name": "Wandering Hag",
+      "maxHealth": 24.0,
+      "xp": 1300,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/2WanderingHag",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Cane Wallop",
+          "description": "Damages Lex.",
+          "damage": 8.0,
+          "effects": [
+            "PoisonTileEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Nail Rake",
+          "description": "Plagues a tile and damages Lex.",
+          "damage": 5.0,
+          "effects": [
+            "PoisonTileEffect",
+            "StealTileEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Shatter Gem",
+          "description": "Weakens and stuns Lex and steals a gem.",
+          "damage": 5.0,
+          "effects": [
+            "StunEffect",
+            "PoisonTileEffect",
+            "DamageMultiplierEffect",
+            "StealTileEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison"
+      ]
+    },
+    {
+      "id": "Warrenstein",
+      "book": 3,
+      "name": "Warrenstein",
+      "maxHealth": 12.0,
+      "xp": 1700,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/3Warrenstein",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Belly Blast",
+          "description": "Damages Lex.",
+          "damage": 7.75,
+          "effects": []
+        },
+        {
+          "anim": "attack2",
+          "name": "Double Headbutt",
+          "description": "Heavily damages Lex.",
+          "damage": 8.75,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Belch Booster",
+          "description": "Boosts, heals and purifies enemy.",
+          "damage": 8.75,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": [
+        "Armored"
+      ]
+    },
+    {
+      "id": "WereHawk",
+      "book": 3,
+      "name": "Were-Hawk",
+      "maxHealth": 22.0,
+      "xp": 3150,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4WereHawk",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Were-Beak",
+          "description": "Damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Were-Talon",
+          "description": "Cuts, stuns and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Lycan Cry",
+          "description": "Heals and boosts enemy and weakens Lex.",
+          "damage": 1.0,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "WerePig",
+      "book": 3,
+      "name": "Were-Pig",
+      "maxHealth": 17.0,
+      "xp": 2000,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4WerePig",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Batter",
+          "description": "Damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "StunEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Tusk Charge",
+          "description": "Stuns and damages Lex.",
+          "damage": 7.5,
+          "effects": [
+            "StunEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Lycan Squeal",
+          "description": "Heals and boosts enemy and weakens Lex.",
+          "damage": 7.5,
+          "effects": [
+            "StunEffect",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "WereRam",
+      "book": 3,
+      "name": "Were-Ram",
+      "maxHealth": 18.0,
+      "xp": 2300,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4WereRam",
+      "attacks": [
+        {
+          "anim": "attack2",
+          "name": "Batter",
+          "description": "Damages Lex.",
+          "damage": 8.25,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack1",
+          "name": "Rupture",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageAilment",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Lycan Bleat",
+          "description": "Powers up and heals self, weakens Lex.",
+          "damage": 0.25,
+          "effects": [
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "WolfMan",
+      "book": 3,
+      "name": "The Wolf-Man (Boss)",
+      "maxHealth": 25.0,
+      "xp": 3650,
+      "isBoss": true,
+      "treasureDrop": "WolfbaneNecklace",
+      "pamPath": "images/pam/4WolfMan.pam",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Were-Swipe",
+          "description": "Damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Were-Pierce",
+          "description": "Cuts and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageAilment"
+          ]
+        },
+        {
+          "anim": "attack3",
+          "name": "Were-Bite",
+          "description": "Poisons, weakens and damages Lex.",
+          "damage": 0.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        },
+        {
+          "anim": "attack4",
+          "name": "Lycan Howl",
+          "description": "Heals and boosts enemy and weakens Lex.",
+          "damage": 8.25,
+          "effects": [
+            "PoisonAilment",
+            "DamageMultiplierEffect",
+            "RegenerateHealth"
+          ]
+        }
+      ],
+      "traits": [
+        "Poison",
+        "Regenerate"
+      ]
+    },
+    {
+      "id": "WolfPack",
+      "book": 3,
+      "name": "Wolf Pack",
+      "maxHealth": 22.0,
+      "xp": 2700,
+      "isBoss": false,
+      "treasureDrop": "",
+      "pamPath": "images/pam/4WolfPack",
+      "attacks": [
+        {
+          "anim": "attack1",
+          "name": "Ravage",
+          "description": "Damages Lex.",
+          "damage": 8.5,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        },
+        {
+          "anim": "attack2",
+          "name": "Howl",
+          "description": "Boosts enemy and weakens Lex.",
+          "damage": 1.33,
+          "effects": [
+            "DamageMultiplierEffect"
+          ]
+        }
+      ],
+      "traits": []
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "treasures": [
+    {
+      "id": "AegisOfAthena",
+      "name": "Aegis of Athena",
+      "effectType": "defense_bonus",
+      "description": "Reduces all incoming enemy damage by 20%.",
+      "value": 0.2
+    },
+    {
+      "id": "ArchOfApollo",
+      "name": "Arch of Xyzzy",
+      "effectType": "letter_bonus",
+      "description": "Increases power of X, Y, and Z tiles.",
+      "value": 0.5
+    },
+    {
+      "id": "ArtemisBow",
+      "name": "Bow of Zyx",
+      "effectType": "letter_bonus",
+      "description": "Increases power of J, K, Q, V, W tiles.",
+      "value": 0.5
+    },
+    {
+      "id": "CloakOfShades",
+      "name": "Cloak of Shades",
+      "effectType": "dodge_chance",
+      "description": "Gives a 20% chance to dodge enemy attacks.",
+      "value": 0.2
+    },
+    {
+      "id": "EndlessGemPouch",
+      "name": "Endless Gem Pouch",
+      "effectType": "gem_spawn_boost",
+      "description": "Increases chance of creating gem tiles on 4+ letter words.",
+      "value": 0.25
+    },
+    {
+      "id": "FatesCoin",
+      "name": "Grim's Timepiece",
+      "effectType": "crit_chance",
+      "description": "Grants a 25% chance for words to deal +50% bonus damage.",
+      "value": 0.25
+    },
+    {
+      "id": "GargantuanGirdle",
+      "name": "Gargantuan Girdle",
+      "effectType": "long_word_bonus",
+      "description": "Words of 6+ letters deal +30% extra damage.",
+      "value": 0.3
+    },
+    {
+      "id": "GoldenFleece",
+      "name": "Golden Fleece",
+      "effectType": "poison_resist",
+      "description": "Reduces Poison and Plague damage by 50%.",
+      "value": 0.5
+    },
+    {
+      "id": "GorgonHead",
+      "name": "Medusa Bust",
+      "effectType": "petrify_resist",
+      "description": "Protects Lex against Petrify and Stun attacks.",
+      "value": 1.0
+    },
+    {
+      "id": "HandOfHercules",
+      "name": "Hand of Hercules",
+      "effectType": "attack_bonus",
+      "description": "Increases all word attack damage by 15%.",
+      "value": 0.15
+    },
+    {
+      "id": "HephaestusHammer",
+      "name": "Heph's Hammer",
+      "effectType": "gem_power_boost",
+      "description": "Increases all gem tile bonuses by +25%.",
+      "value": 0.25
+    },
+    {
+      "id": "HopeOfQua",
+      "name": "Quadrumvir Signet",
+      "effectType": "qu_bonus",
+      "description": "Words containing Q/Qu deal +50% extra damage.",
+      "value": 0.5
+    },
+    {
+      "id": "IcarusSandals",
+      "name": "Icarus Sandals",
+      "effectType": "scramble_free",
+      "description": "Scrambling the board has a 50% chance not to cost a turn.",
+      "value": 0.5
+    },
+    {
+      "id": "ImmortalWrappings",
+      "name": "Immortal Wrappings",
+      "effectType": "regen_heart",
+      "description": "Restores 0.25 Hearts after every 2nd word spelled.",
+      "value": 0.25
+    },
+    {
+      "id": "JeweledKey",
+      "name": "Jeweled Key",
+      "effectType": "gem_spawn_boost",
+      "description": "Upgrades newly spawned gems by one tier.",
+      "value": 1.0
+    },
+    {
+      "id": "MagicGenieLamp",
+      "name": "Genie Lamp",
+      "effectType": "potion_boost",
+      "description": "Boosts effects of Health and Power Up potions by +50%.",
+      "value": 0.5
+    },
+    {
+      "id": "MagicPen",
+      "name": "Magic Pen",
+      "effectType": "vowel_boost",
+      "description": "Increases damage of words with 3+ vowels by +20%.",
+      "value": 0.2
+    },
+    {
+      "id": "MagistratesMap",
+      "name": "Magistrate's Map",
+      "effectType": "xp_boost",
+      "description": "Increases XP gained from defeated enemies by +25%.",
+      "value": 0.25
+    },
+    {
+      "id": "PoseidonsShield",
+      "name": "Poseidon's Shield",
+      "effectType": "fire_resist",
+      "description": "Reduces Fire and Burn damage by 50%.",
+      "value": 0.5
+    },
+    {
+      "id": "RobeOfTheShiftingEye",
+      "name": "Robe of the Unseen",
+      "effectType": "dodge_chance",
+      "description": "25% chance to reflect enemy status ailments.",
+      "value": 0.25
+    },
+    {
+      "id": "ScimitarOfJustice",
+      "name": "Scimitar of Justice",
+      "effectType": "bleed_attack",
+      "description": "5+ letter words inflict Bleed (0.5 dmg/turn for 2 turns).",
+      "value": 0.5
+    },
+    {
+      "id": "SilverCompass",
+      "name": "Silver Compass",
+      "effectType": "bonus_word_boost",
+      "description": "Bonus category words deal +50% extra damage.",
+      "value": 0.5
+    },
+    {
+      "id": "SlayerTalisman",
+      "name": "Slayer Talisman",
+      "effectType": "boss_slayer",
+      "description": "Deals +25% extra damage to Boss enemies.",
+      "value": 0.25
+    },
+    {
+      "id": "SphinxLantern",
+      "name": "Sphinx Lantern",
+      "effectType": "purify_auto",
+      "description": "Automatically purifies 1 plagued/smashed tile each turn.",
+      "value": 1.0
+    },
+    {
+      "id": "TabletOfTheAges",
+      "name": "Tablet of the Ages",
+      "effectType": "max_health_bonus",
+      "description": "Increases Lex's maximum health by +2 Hearts.",
+      "value": 2.0
+    },
+    {
+      "id": "TheseusBoots",
+      "name": "Boots of Theseus",
+      "effectType": "defense_bonus",
+      "description": "Reduces incoming damage by 0.25 Hearts per hit.",
+      "value": 0.25
+    },
+    {
+      "id": "TomeOfTheAncients",
+      "name": "Tome of Ancients",
+      "effectType": "attack_bonus",
+      "description": "Increases all word attack damage by 20%.",
+      "value": 0.2
+    },
+    {
+      "id": "WanderersCharm",
+      "name": "Wanderer's Hourglass",
+      "effectType": "potion_drop",
+      "description": "Increases potion drop chance after battles.",
+      "value": 0.3
+    },
+    {
+      "id": "WolfbaneNecklace",
+      "name": "Wolfbane Necklace",
+      "effectType": "ailment_resist",
+      "description": "Reduces duration of all status ailments by 1 turn.",
+      "value": 1.0
+    },
+    {
+      "id": "WoodenParrot",
+      "name": "Wooden Parrot",
+      "effectType": "letter_bonus",
+      "description": "Increases power of R, S, T, L, N tiles.",
+      "value": 0.25
+    }
+  ]
+}
