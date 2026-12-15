@@ -156,7 +156,79 @@ public class SmokeDriver : MonoBehaviour
         if (mode == "attacks") return Flat(AttacksScript());
         if (mode == "xp_levelup") return Flat(XpLevelUpScript());
         if (mode == "style_fx") return Flat(StyleFxScript());
+        if (mode == "word_glow") return Flat(WordGlowScript());
         return Flat(Script());
+    }
+
+    private IEnumerator WordGlowScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var completed = (HashSet<string>)Get("_completedChapters");
+        completed.Add("0-0");
+
+        var lex = (LexState)Get("_lex");
+        var db = (GameDatabase)Get("_db");
+        var battle = (BattleEngine)Get("_battle");
+        var enemyAnim = (PopCapSpriteAnimator)Get("_enemyAnim");
+
+        lex.Level = 6; lex.XP = 310;
+        lex.HealthLevel = 7;
+        lex.MaxHealth = 10f; lex.CurrentHealth = 10f;
+        Call("StartChapterBattle", 0, 5);
+        yield return Sleep(0.45f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("word_glow setup", 8f);
+        lex.MaxHealth = 10f; lex.CurrentHealth = 10f;
+
+        var medusa = Array.Find(db.Creatures.creatures, c => c.id == "Medusa");
+        if (medusa != null)
+        {
+            battle.StartEncounter(medusa);
+            enemyAnim.LoadCharacter(medusa.id, db, db.GetEnemySprite(medusa), forceResetIdle: true);
+        }
+
+        // Pre-seed Best Words with gem-bearing words matching PopCap reference (FULLERENE w/ Sapphire R, BIOLOGY w/ Emerald I + Amethyst O)!
+        Call("RecordBattleBestWord", "FULLERENE", 4.5f,
+            "FULLERENE".ToCharArray(),
+            new[] { GemType.None, GemType.None, GemType.None, GemType.None, GemType.None, GemType.Sapphire, GemType.None, GemType.None, GemType.None });
+        Call("RecordBattleBestWord", "BIOLOGY", 3.0f,
+            "BIOLOGY".ToCharArray(),
+            new[] { GemType.None, GemType.Emerald, GemType.Amethyst, GemType.None, GemType.None, GemType.None, GemType.None });
+
+        // Setup board matching user reference: B-E-D-S (with Garnet E + Emerald D), Locked T (5 turns), Amethyst O!
+        battle.Grid.SetExactLetters("BUTDOOEIOODSUJJE");
+        battle.Grid.GetTile(0, 2).Hazard = TileHazard.Locked;
+        battle.Grid.GetTile(0, 2).HazardTurnsRemaining = 5;
+        battle.Grid.GetTile(1, 1).Gem = GemType.Amethyst;
+        battle.Grid.GetTile(1, 2).Gem = GemType.Garnet;  // 'E'
+        battle.Grid.GetTile(2, 2).Gem = GemType.Emerald; // 'D'
+        Call("RefreshBattleUI");
+
+        // Spell B-E-D-S -> verify ONLY tight wordpower_glow + pips + gem glow + Attack button fx_attackbutton.pam glow!
+        Call("OnTileInteracted", 0, 0, false); // B
+        Call("OnTileInteracted", 1, 2, false); // E (Garnet)
+        Call("OnTileInteracted", 2, 2, false); // D (Emerald)
+        Call("OnTileInteracted", 2, 3, false); // S
+        yield return Sleep(0.28f);
+        yield return Shot("wg01_beds_word_and_attack_glow");
+
+        // Hit Attack -> verify floating word tiles are IMMEDIATELY REMOVED while Lex attacks!
+        var altarBtns = (Button[])Get("_altarSlotBtns");
+        Call("OnAttackClicked");
+        yield return Sleep(0.38f);
+        bool anyAltarVisibleDuringAttack = false;
+        for (int i = 0; i < altarBtns.Length; i++)
+            if (altarBtns[i] != null && altarBtns[i].gameObject.activeSelf) anyAltarVisibleDuringAttack = true;
+        yield return Shot("wg02_mid_attack_tiles_cleared");
+        Note($"MID_ATTACK anyAltarVisible={anyAltarVisibleDuringAttack}");
+        if (anyAltarVisibleDuringAttack)
+            throw new Exception("Floating word tiles were STILL visible during Lex's attack animation!");
+
+        yield return WaitIdle("beds attack finish", 12f);
+        yield return Sleep(0.15f);
+        yield return Shot("wg03_best_words_with_gems");
     }
 
     private IEnumerator StyleFxScript()

@@ -23,6 +23,7 @@ namespace BookwormAdventures.Unity
         public Image HazardOverlayImage;
         public Image PipImage;
         public Text LetterText;
+        public Text HazardTurnsText;
 
         public int Row { get; private set; }
         public int Col { get; private set; }
@@ -350,10 +351,17 @@ namespace BookwormAdventures.Unity
                 var hsp = hazSprite != null ? db.GetSprite(hazSprite) : null;
                 HazardOverlayImage.sprite = hsp;
                 HazardOverlayImage.color = hsp != null ? Color.white : new Color(0.8f, 0.1f, 0.1f, 0.55f);
+                if (HazardTurnsText != null)
+                {
+                    bool showCnt = state.Hazard == TileHazard.Locked && state.HazardTurnsRemaining > 0;
+                    HazardTurnsText.enabled = showCnt;
+                    if (showCnt) HazardTurnsText.text = state.HazardTurnsRemaining.ToString();
+                }
             }
             else
             {
                 HazardOverlayImage.enabled = false;
+                if (HazardTurnsText != null) HazardTurnsText.enabled = false;
             }
         }
 

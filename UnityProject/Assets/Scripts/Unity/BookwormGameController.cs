@@ -74,7 +74,7 @@ namespace BookwormAdventures.Unity
         private Image _rightTrayCurtain;
         private bool _leftCurtainOpen = true;
         private bool _rightCurtainOpen = true;
-        private readonly List<(string word, float dmg)> _battleBestWords = new List<(string, float)>();
+        private readonly List<(string word, float dmg, char[] letters, GemType[] gems)> _battleBestWords = new List<(string, float, char[], GemType[])>();
         private readonly Transform[] _bestWordRowContainers = new Transform[5];
 
         // Arena Mode (Timed Survival Gauntlet) state & UI
@@ -227,6 +227,7 @@ namespace BookwormAdventures.Unity
         private Text _gravestoneXpText;
         private Image _bossBannerImage;
         private Image _attackBtnImage;
+        private Image _attackBtnFxImage;
         private Image _scrambleBtnImage;
         private Image _impactVfxImage;
         private Image _projectileVfxImage;
@@ -280,6 +281,9 @@ namespace BookwormAdventures.Unity
         private readonly GameObject[] _rightLoreAtkRows = new GameObject[3];
         private Text _rightLoreDescText;
         private readonly LayoutElement[] _altarSlotLayouts = new LayoutElement[MaxAltarTiles];
+        private readonly Image[] _altarSlotInnerGlows = new Image[MaxAltarTiles];
+        private readonly Image[] _altarSlotGemGlows = new Image[MaxAltarTiles];
+        private readonly Image[] _altarSlotPips = new Image[MaxAltarTiles];
 
         private Text _battleHeaderText;
         private Text _lexHpLabelText;
@@ -627,10 +631,10 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // Official PopCap fx_powerup.pam effectloop ("Powered Up!" radiant green arrow + rising green energy orbs behind Lex!)
+            // Official PopCap fx_powerup.pam effectloop ("Powered Up!" radiant green arrow + rising green energy orbs behind Lex when standing idle!)
             if (_lexPowerAuraImage != null)
             {
-                bool powered = _lex.HasEffect(AilmentType.PowerUp);
+                bool powered = _lex.HasEffect(AilmentType.PowerUp) && !_isBusyAnimating;
                 _lexPowerAuraImage.enabled = powered;
                 if (powered)
                 {
@@ -797,28 +801,36 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // Pulse PopCap wordpower_glow light-up halo smoothly around every tile of a valid word on the Stone Altar!
+            // Pulse ONLY authentic PopCap wordpower_glow halo tightly around spelled tiles (Tile.luc mWPBrightness!)
             if (_isWordValid && !_isBusyAnimating && _currentValidWordLen >= 3)
             {
-                float wave = 0.72f + 0.28f * Mathf.Sin(Time.time * 7.5f);
-                Color baseC = _currentValidWordLen >= 7
-                    ? Color.HSVToRGB((Time.time * 0.45f) % 1f, 0.78f, 1f)
-                    : _currentWordGlowColor;
+                float wave = 0.62f + 0.38f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.2f));
+                Color baseC = _currentWordGlowColor;
                 for (int i = 0; i < MaxAltarTiles; i++)
                 {
                     if (_altarSlotGlows[i] != null && _altarSlotGlows[i].enabled)
-                    {
-                        float perTile = 0.78f + 0.22f * Mathf.Sin(Time.time * 8f - i * 0.55f);
-                        _altarSlotGlows[i].color = new Color(baseC.r, baseC.g, baseC.b, wave * perTile);
-                    }
+                        _altarSlotGlows[i].color = new Color(baseC.r, baseC.g, baseC.b, wave);
+                    if (_altarSlotInnerGlows[i] != null && _altarSlotInnerGlows[i].enabled)
+                        _altarSlotInnerGlows[i].color = new Color(baseC.r, baseC.g, baseC.b, wave * 0.55f);
                 }
             }
 
-            // Pulse Attack button gently when a valid word is spelled!
+            // Official PopCap fx_attackbutton.pam shimmering sparkle sweep around Attack button (NO scale bounce!)
             if (_attackBtnRect != null)
+                _attackBtnRect.localScale = Vector3.one;
+            if (_attackBtnFxImage != null)
             {
-                float s = (_isWordValid && !_isBusyAnimating) ? (1.0f + 0.045f * Mathf.Sin(Time.time * 7f)) : 1.0f;
-                _attackBtnRect.localScale = new Vector3(s, s, 1f);
+                bool showAtkFx = _isWordValid && !_isBusyAnimating;
+                _attackBtnFxImage.enabled = showAtkFx;
+                if (showAtkFx)
+                {
+                    var atkFrames = _db.GetSlicedSheetFrames("fx_attackbutton", 16);
+                    if (atkFrames != null && atkFrames.Length > 0)
+                    {
+                        _attackBtnFxImage.sprite = atkFrames[Mathf.FloorToInt(Time.time * 16f) % atkFrames.Length];
+                        _attackBtnFxImage.color = Color.white;
+                    }
+                }
             }
 
             // Animate bouncing PopCap golden tutorial arrow over next guided tile (`P -> L -> A -> Y`)!
@@ -1571,7 +1583,17 @@ namespace BookwormAdventures.Unity
             if (_tutorialTileArrowRt != null) _tutorialTileArrowRt.gameObject.SetActive(false);
 
             var preview = _battle.PreviewCurrentWord();
-            int usedTileCount = _battle.Grid.SelectedTiles.Count;
+            var selectedSnap = _battle.Grid.SelectedTiles;
+            int usedTileCount = selectedSnap.Count;
+            var usedLetters = new char[usedTileCount];
+            var usedGems = new GemType[usedTileCount];
+            for (int i = 0; i < usedTileCount; i++)
+            {
+                usedLetters[i] = selectedSnap[i].Letter;
+                usedGems[i] = selectedSnap[i].Gem;
+            }
+            if (_attackBtnFxImage != null) _attackBtnFxImage.enabled = false;
+            if (_attackBtnImage != null) _attackBtnImage.sprite = _db.GetSprite("Sliced/btn_attack_disabled");
 
             // Snapshot enemy HP, lex HP, & XP/Level before resolving turn so XP bar & hearts animate cleanly like PopCap!
             float enemyHpBefore = _battle.CurrentEnemy.CurrentHealth;
@@ -1613,7 +1635,7 @@ namespace BookwormAdventures.Unity
                 if (outcome.WordResult.Word.Length > _chLongestWord.Length)
                     _chLongestWord = outcome.WordResult.Word;
                 _hofStats.RecordWord(outcome.WordResult.Word, outcome.DamageDealtToEnemy);
-                RecordBattleBestWord(outcome.WordResult.Word, outcome.DamageDealtToEnemy);
+                RecordBattleBestWord(outcome.WordResult.Word, outcome.DamageDealtToEnemy, usedLetters, usedGems);
 
                 // Authentic PopCap Sphinx Riddle check (exact riddle answer deals 10x instant solve in DamageCalculator, plus 5+ letter fallback bonus!)
                 if (_sphinxRiddleActive && _battle.CurrentEnemy != null)
@@ -1636,29 +1658,32 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            // PHASE 1: Iconic Left-to-Right Sequential Tile Light-Up Charge Wave on Stone Altar + Lex Word Power Voice!
+            // PHASE 1: Quick PopCap Tile Light-Up Flash -> IMMEDIATELY REMOVE floating spelled word tiles so Attack animation is 100% unobstructed!
             _audio.PlaySfx("word_power", 0.9f);
             if (WordPowerVoices.TryGetValue(outcome.WordResult.WordPowerLabel, out string wpVoice))
                 _audio.PlaySfx(wpVoice, 1.0f);
 
             int nLit = Mathf.Min(usedTileCount, MaxAltarTiles);
-            float perTileDelay = Mathf.Clamp(0.24f / Mathf.Max(1, nLit), 0.03f, 0.065f);
+            float perTileDelay = Mathf.Clamp(0.14f / Mathf.Max(1, nLit), 0.018f, 0.036f);
             for (int i = 0; i < nLit; i++)
             {
-                if (_altarSlotImgs[i] != null) _altarSlotImgs[i].color = new Color(1f, 0.98f, 0.55f);
+                if (_altarSlotImgs[i] != null) _altarSlotImgs[i].color = new Color(1f, 0.99f, 0.72f);
                 if (_altarSlotGlows[i] != null)
                 {
                     _altarSlotGlows[i].enabled = true;
-                    _altarSlotGlows[i].color = new Color(1f, 0.95f, 0.35f, 1f);
+                    _altarSlotGlows[i].color = new Color(0.92f, 1f, 0.95f, 1f);
                 }
                 if (_altarSlotBtns[i] != null)
                 {
-                    _altarSlotBtns[i].transform.localScale = new Vector3(1.26f, 1.26f, 1f);
+                    _altarSlotBtns[i].transform.localScale = new Vector3(1.16f, 1.16f, 1f);
                     StartCoroutine(SpawnSparkleBurst(_altarSlotBtns[i].transform.position, 2, "blue"));
                 }
                 yield return new WaitForSeconds(perTileDelay);
             }
-            yield return new WaitForSeconds(0.10f);
+            yield return new WaitForSeconds(0.05f);
+
+            // Clear all spelled floating word tiles & glows from the arena sky BEFORE Lex launches his attack!
+            ClearAltarWordTilesDisplay();
 
             // PHASE 2: AUTHENTIC POPCAP PAMAttackWrapper 3-PHASE LEX ATTACK (attack1..attack7: Headbutt, Tail-Kick,
             // Leap Chomp, Somersault, TORPEDO SPECIAL, BIG BITE FRENZY SPECIAL, ORBITAL METEOR SLAM ULTIMATE!)
@@ -3802,11 +3827,38 @@ namespace BookwormAdventures.Unity
             _enemyPopupTimer = duration;
         }
 
-        private void RecordBattleBestWord(string word, float damage)
+        private void ClearAltarWordTilesDisplay()
+        {
+            for (int i = 0; i < MaxAltarTiles; i++)
+            {
+                if (_altarSlotBtns[i] != null)
+                {
+                    _altarSlotBtns[i].transform.localScale = Vector3.one;
+                    _altarSlotBtns[i].gameObject.SetActive(false);
+                }
+                if (_altarSlotGlows[i] != null) _altarSlotGlows[i].enabled = false;
+                if (_altarSlotInnerGlows[i] != null) _altarSlotInnerGlows[i].enabled = false;
+                if (_altarSlotGemGlows[i] != null) _altarSlotGemGlows[i].enabled = false;
+                if (_altarSlotPips[i] != null) _altarSlotPips[i].enabled = false;
+            }
+            if (_altarGlowBeamImage != null) _altarGlowBeamImage.enabled = false;
+            if (_altarBubbleLeft != null) _altarBubbleLeft.enabled = false;
+            if (_altarBubbleRight != null) _altarBubbleRight.enabled = false;
+            if (_wordPowerSubText != null) _wordPowerSubText.text = "";
+            if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
+            if (_attackBtnFxImage != null) _attackBtnFxImage.enabled = false;
+        }
+
+        private void RecordBattleBestWord(string word, float damage, char[] letters = null, GemType[] gems = null)
         {
             if (string.IsNullOrEmpty(word)) return;
             string upper = word.ToUpperInvariant();
-            _battleBestWords.Add((upper, damage));
+            if (letters == null || letters.Length == 0)
+            {
+                letters = upper.ToCharArray();
+                gems = new GemType[letters.Length];
+            }
+            _battleBestWords.Add((upper, damage, letters, gems ?? new GemType[letters.Length]));
             _battleBestWords.Sort((a, b) =>
             {
                 int cmp = b.dmg.CompareTo(a.dmg);
@@ -3819,7 +3871,7 @@ namespace BookwormAdventures.Unity
 
         private void RefreshBestWordsScroll()
         {
-            var tileSp = _db.GetSprite("Sliced/tile_basic_normal");
+            bool usesMiniPopCap = _miniTileFont != null && _miniTileFont.name.StartsWith("CooperBlack");
             for (int r = 0; r < _bestWordRowContainers.Length; r++)
             {
                 var rowTr = _bestWordRowContainers[r];
@@ -3828,21 +3880,27 @@ namespace BookwormAdventures.Unity
                     Destroy(rowTr.GetChild(c).gameObject);
 
                 if (r >= _battleBestWords.Count) continue;
-                string word = _battleBestWords[r].word;
-                int maxLetters = Mathf.Min(word.Length, 10);
-                float tileSize = maxLetters >= 8 ? 22f : 26f;
-                for (int i = 0; i < maxLetters; i++)
+                var entry = _battleBestWords[r];
+                int tileCount = Mathf.Min(entry.letters != null ? entry.letters.Length : entry.word.Length, 10);
+                float tileSize = tileCount >= 9 ? 21f : (tileCount >= 7 ? 24f : 27f);
+                for (int i = 0; i < tileCount; i++)
                 {
+                    char ch = (entry.letters != null && i < entry.letters.Length) ? entry.letters[i] : entry.word[i];
+                    GemType gem = (entry.gems != null && i < entry.gems.Length) ? entry.gems[i] : GemType.None;
+                    var tileSp = _db.GetSprite(TileView.GetTileSpritePath(gem, false)) ?? _db.GetSprite("Sliced/tile_basic_normal");
+
                     var tGo = CreatePanel($"BW_{r}_{i}", rowTr, Color.white, tileSp);
                     var le = tGo.AddComponent<LayoutElement>();
                     le.preferredWidth = tileSize;
                     le.preferredHeight = tileSize;
                     tGo.GetComponent<Image>().raycastTarget = false;
-                    var chTxt = CreateText("C", tGo.transform, maxLetters >= 8 ? 13 : 15, TextAnchor.MiddleCenter, Color.white);
+
+                    var chTxt = CreateText("C", tGo.transform, tileCount >= 8 ? 13 : 15, TextAnchor.MiddleCenter, Color.white);
                     ApplyPopCapFont(chTxt, _miniTileFont, tileSize / 32f);
-                    chTxt.text = word[i].ToString();
+                    chTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    chTxt.text = (ch == 'Q' && !usesMiniPopCap) ? "Qu" : ch.ToString();
                     chTxt.raycastTarget = false;
-                    StretchFull(chTxt.rectTransform);
+                    SetRect(chTxt.rectTransform, new Vector2(0f, 0.10f), new Vector2(1f, 1.10f));
                 }
             }
         }
@@ -5502,11 +5560,26 @@ namespace BookwormAdventures.Unity
                 var btn = st.AddComponent<Button>();
                 btn.onClick.AddListener(() => OnAltarTileClicked(slotIdx));
 
-                var wpGlowGo = CreatePanel("WordGlow", st.transform, Color.white, _db.GetSprite("Sliced/wordpower_glow_middle"));
+                // Official PopCap Tile.luc outer wordpower_glow (150x150 with exact 50x50 cutout -> -1.0..2.0 wraps seamlessly!)
+                var wpGlowGo = CreatePanel("WordGlow", st.transform, Color.white, _db.GetSprite("Sliced/wp_glow_mid_sml"));
                 var wpGlowImg = wpGlowGo.GetComponent<Image>();
                 wpGlowImg.raycastTarget = false;
                 wpGlowImg.enabled = false;
-                SetRect(wpGlowGo.GetComponent<RectTransform>(), new Vector2(-0.38f, -0.38f), new Vector2(1.38f, 1.38f));
+                SetRect(wpGlowGo.GetComponent<RectTransform>(), new Vector2(-1.0f, -1.0f), new Vector2(2.0f, 2.0f));
+
+                // Official PopCap Gem outer glow when a power/gem tile sits in the spelled word!
+                var gemGlowGo = CreatePanel("AltarGemGlow", st.transform, Color.white);
+                var gemGlowImg = gemGlowGo.GetComponent<Image>();
+                gemGlowImg.raycastTarget = false;
+                gemGlowImg.enabled = false;
+                SetRect(gemGlowGo.GetComponent<RectTransform>(), new Vector2(-0.46f, -0.46f), new Vector2(1.46f, 1.46f));
+
+                // Official PopCap Tile.luc inner bevel highlight (50x50 wp_glow_in_left/mid/right!)
+                var inGlowGo = CreatePanel("InnerGlow", st.transform, Color.white, _db.GetSprite("Sliced/wp_glow_in_mid"));
+                var inGlowImg = inGlowGo.GetComponent<Image>();
+                inGlowImg.raycastTarget = false;
+                inGlowImg.enabled = false;
+                StretchFull(inGlowGo.GetComponent<RectTransform>());
 
                 var txt = CreateText("Char", st.transform, 24, TextAnchor.MiddleCenter, Color.white);
                 ApplyPopCapFont(txt, _tileFont, 0.82f);
@@ -5515,9 +5588,20 @@ namespace BookwormAdventures.Unity
                 // Offset +10% upward to compensate for CooperBlack24 descender space so capital letters sit dead-center!
                 SetRect(txt.rectTransform, new Vector2(0f, 0.10f), new Vector2(1f, 1.10f));
 
+                // Official PopCap Pip rivet in the bottom-right bevel of every spelled tile (matches B E D S!)
+                var aPipGo = CreatePanel("AltarPip", st.transform, Color.white);
+                var aPipImg = aPipGo.GetComponent<Image>();
+                aPipImg.preserveAspect = true;
+                aPipImg.raycastTarget = false;
+                aPipImg.enabled = false;
+                SetRect(aPipGo.GetComponent<RectTransform>(), new Vector2(0.74f, 0.04f), new Vector2(0.95f, 0.25f));
+
                 _altarSlotBtns[i] = btn;
                 _altarSlotImgs[i] = st.GetComponent<Image>();
                 _altarSlotGlows[i] = wpGlowImg;
+                _altarSlotInnerGlows[i] = inGlowImg;
+                _altarSlotGemGlows[i] = gemGlowImg;
+                _altarSlotPips[i] = aPipImg;
                 _altarSlotTexts[i] = txt;
                 st.SetActive(false);
             }
@@ -5731,6 +5815,14 @@ namespace BookwormAdventures.Unity
             _attackBtnImage = atkBtn.GetComponent<Image>();
             _attackBtnRect = atkBtn.GetComponent<RectTransform>();
             SetRect(_attackBtnRect, new Vector2(0.348f, 0.008f), new Vector2(0.652f, 0.205f));
+
+            // Official PopCap fx_attackbutton.pam shimmering border glow + sparkles hugging the green Attack button's gold bevel!
+            var atkFxGo = CreatePanel("AttackBtnFx", atkBtn.transform, Color.white);
+            _attackBtnFxImage = atkFxGo.GetComponent<Image>();
+            _attackBtnFxImage.preserveAspect = false;
+            _attackBtnFxImage.raycastTarget = false;
+            _attackBtnFxImage.enabled = false;
+            SetRect(_attackBtnFxImage.rectTransform, new Vector2(-0.02f, -0.08f), new Vector2(1.02f, 1.08f));
 
             var menuBtn = CreateImageButton("BattleMenuBtn", boardBg.transform, _db.GetSprite("Sliced/btn_menu_normal"), TogglePauseMenu);
             SetRect(menuBtn.GetComponent<RectTransform>(), new Vector2(0.688f, 0.010f), new Vector2(0.912f, 0.140f));
@@ -6392,6 +6484,14 @@ namespace BookwormAdventures.Unity
             pipImg.raycastTarget = false;
             SetRect(pipGo.GetComponent<RectTransform>(), new Vector2(0.74f, 0.04f), new Vector2(0.95f, 0.25f));
 
+            // Official PopCap red turn countdown digit on Locked (chained) tiles (matches chained 'T' with red '5'!)
+            var hazCntTxt = CreateText("HazardCnt", visGo.transform, 16, TextAnchor.LowerRight, new Color(0.96f, 0.14f, 0.10f));
+            ApplyPopCapFont(hazCntTxt, _uiBoldFont, 1.05f);
+            hazCntTxt.raycastTarget = false;
+            AddOutline(hazCntTxt.gameObject, Color.black);
+            hazCntTxt.enabled = false;
+            SetRect(hazCntTxt.rectTransform, new Vector2(0.45f, 0.02f), new Vector2(0.94f, 0.48f));
+
             var tv = go.AddComponent<TileView>();
             tv.VisualRoot = visRt;
             tv.GemGlowImage = glowImg;
@@ -6402,6 +6502,7 @@ namespace BookwormAdventures.Unity
             tv.HazardOverlayImage = hazImg;
             tv.LetterText = letterText;
             tv.PipImage = pipImg;
+            tv.HazardTurnsText = hazCntTxt;
             tv.Setup(row, col, OnTileInteracted);
             return tv;
         }
@@ -6767,6 +6868,22 @@ namespace BookwormAdventures.Unity
                     _altarSlotTexts[i].text = usesPopCapAltarFont ? sel[i].Letter.ToString() : sel[i].DisplayText;
                     _altarSlotTexts[i].rectTransform.localScale = new Vector3(tileTextScale, tileTextScale, 1f);
                     _altarSlotTexts[i].color = usesPopCapAltarFont ? Color.white : Color.black;
+                    if (_altarSlotPips[i] != null)
+                    {
+                        var pipSp = _db.GetSprite($"Sliced/pip_{Mathf.Clamp(sel[i].Pips, 1, 3)}");
+                        _altarSlotPips[i].sprite = pipSp;
+                        _altarSlotPips[i].enabled = pipSp != null;
+                    }
+                    if (_altarSlotGemGlows[i] != null)
+                    {
+                        bool hasGem = sel[i].Gem != GemType.None;
+                        _altarSlotGemGlows[i].enabled = hasGem;
+                        if (hasGem)
+                        {
+                            _altarSlotGemGlows[i].sprite = _db.GetSprite(TileView.GetGemGlowPath(sel[i].Gem));
+                            _altarSlotGemGlows[i].color = new Color(1f, 1f, 1f, 0.82f);
+                        }
+                    }
                 }
                 else
                 {
@@ -6778,14 +6895,14 @@ namespace BookwormAdventures.Unity
             _isWordValid = preview.IsValid;
             _currentValidWordLen = preview.IsValid ? preview.Word.Length : 0;
 
-            // Color-coded authentic PopCap Word-Power Tile Light-Up around every spelled tile on the Stone Altar!
+            // Official PopCap Tile.luc tight white-mint/pale-cyan/warm-gold wordpower_glow ONLY (no huge spotlight cone!)
+            bool useLargeWpGlow = _currentValidWordLen >= 5;
             _currentWordGlowColor = _currentValidWordLen switch
             {
-                >= 7 => new Color(1f, 0.45f, 1f, 1f),
-                6 => new Color(1f, 0.62f, 0.14f, 1f),
-                5 => new Color(0.35f, 1f, 0.48f, 1f),
-                4 => new Color(0.35f, 0.90f, 1f, 1f),
-                _ => new Color(1f, 0.92f, 0.32f, 1f)
+                >= 8 => new Color(1f, 0.82f, 1f, 1f),
+                >= 6 => new Color(1f, 0.94f, 0.65f, 1f),
+                5 => new Color(0.75f, 1f, 0.92f, 1f),
+                _ => new Color(0.82f, 1f, 0.94f, 1f)
             };
             int activeAltarCount = Mathf.Min(sel.Count, MaxAltarTiles);
             for (int i = 0; i < MaxAltarTiles; i++)
@@ -6793,15 +6910,23 @@ namespace BookwormAdventures.Unity
                 if (_altarSlotGlows[i] == null) continue;
                 bool lightUp = _isWordValid && i < activeAltarCount;
                 _altarSlotGlows[i].enabled = lightUp;
+                if (_altarSlotInnerGlows[i] != null) _altarSlotInnerGlows[i].enabled = lightUp;
                 if (lightUp)
                 {
+                    string suf = useLargeWpGlow ? "" : "_sml";
                     string gp = (i == 0)
-                        ? "Sliced/wordpower_glow_left"
-                        : (i == activeAltarCount - 1 ? "Sliced/wordpower_glow_right" : "Sliced/wordpower_glow_middle");
+                        ? $"Sliced/wp_glow_left{suf}"
+                        : (i == activeAltarCount - 1 ? $"Sliced/wp_glow_right{suf}" : $"Sliced/wp_glow_mid{suf}");
                     _altarSlotGlows[i].sprite = _db.GetSprite(gp);
                     _altarSlotGlows[i].color = _currentWordGlowColor;
-                    if (sel[i].Gem == GemType.None)
-                        _altarSlotImgs[i].color = new Color(1f, 0.98f, 0.80f, 1f);
+                    if (_altarSlotInnerGlows[i] != null)
+                    {
+                        string ip = (i == 0)
+                            ? "Sliced/wp_glow_in_left"
+                            : (i == activeAltarCount - 1 ? "Sliced/wp_glow_in_right" : "Sliced/wp_glow_in_mid");
+                        _altarSlotInnerGlows[i].sprite = _db.GetSprite(ip);
+                        _altarSlotInnerGlows[i].color = new Color(_currentWordGlowColor.r, _currentWordGlowColor.g, _currentWordGlowColor.b, 0.50f);
+                    }
                 }
             }
 
@@ -6815,8 +6940,8 @@ namespace BookwormAdventures.Unity
             }
             else if (preview.IsValid)
             {
-                _wordPowerSubText.text = $"{preview.WordPowerLabel}  •  {preview.FinalDamage:0.##} DMG";
-                _wordPowerSubText.color = new Color(0.75f, 1f, 0.72f);
+                // PopCap keeps arena clean beneath spelled tiles — Word Power label shows ONLY in Lex's comic speech bubble!
+                _wordPowerSubText.text = "";
                 _attackBtnImage.sprite = _db.GetSprite("Sliced/btn_attack_normal");
                 // Pop Lex's authentic white comic Word-Power speech bubble ("GOOD!", "WOW!", "ASTONISHING!", etc.) above Lex's head!
                 if (_lexPopupTimer <= 0f && _lexSpeechBubble != null && preview.Word.Length >= 3 && _tutorialStage == 0)
@@ -6842,23 +6967,10 @@ namespace BookwormAdventures.Unity
                     _lexSpeechBubble.SetActive(false);
             }
 
-            // Dynamic Arena Word-Power Glow & Mystic Bubbles behind floating spelled word!
-            if (_altarGlowBeamImage != null)
-            {
-                int wlen = preview.IsValid ? preview.Word.Length : 0;
-                bool showGlow = wlen >= 4;
-                _altarGlowBeamImage.enabled = showGlow;
-                if (_altarBubbleLeft != null) _altarBubbleLeft.enabled = wlen >= 5;
-                if (_altarBubbleRight != null) _altarBubbleRight.enabled = wlen >= 5;
-                if (showGlow)
-                {
-                    string glowName = wlen >= 7 ? "Board/altar_glow3" : (wlen >= 5 ? "Board/altar_glow2" : "Board/altar_glow1");
-                    _altarGlowBeamImage.sprite = _db.GetSprite(glowName);
-                    _altarGlowBeamImage.color = wlen >= 7
-                        ? new Color(1f, 0.55f, 1f, 0.80f)
-                        : (wlen >= 5 ? new Color(1f, 0.88f, 0.25f, 0.78f) : new Color(0.55f, 0.90f, 1f, 0.68f));
-                }
-            }
+            // Keep Treasure-Altar spotlight beams & bubbles OFF during normal spelling (PopCap uses tight wordpower_glow ONLY!)
+            if (_altarGlowBeamImage != null) _altarGlowBeamImage.enabled = false;
+            if (_altarBubbleLeft != null) _altarBubbleLeft.enabled = false;
+            if (_altarBubbleRight != null) _altarBubbleRight.enabled = false;
 
             // Refresh 3 Potions standing on the 3 Silver Pedestals (hidden during Wave 1-2 tutorial or when count == 0!)
             int[] potCounts = { _lex.HealthPotions, _lex.AttackPotions, _lex.PurifyPotions };
