@@ -94,6 +94,61 @@ class Program
         var scramble = battle.ScrambleBoard();
         Assert(scramble.PlayerActionSucceeded, "Scramble succeeded");
 
+        // 6. Story Dialogs Database Integrity
+        var stories = JsonSerializer.Deserialize<StoryDialogDatabase>(File.ReadAllText(Path.Combine(dataDir, "story_dialogs.json")), jsonOpts);
+        Assert(stories != null && stories.dialogs != null && stories.dialogs.Length >= 34, $"Story dialogs loaded ({stories?.dialogs?.Length ?? 0} sequences)");
+        Assert(Array.Exists(stories.dialogs, d => d.id == "B0_MAP_INTRO"), "Story contains B0_MAP_INTRO");
+        Assert(Array.Exists(stories.dialogs, d => d.id == "LEX_DEFEATED"), "Story contains LEX_DEFEATED");
+
+        // 7. Immune Trait (3-letter words deal 0 damage!)
+        var lion = Array.Find(creatures.creatures, c => c.id == "NemeanLion");
+        Assert(lion != null && Array.Exists(lion.traits, t => t == "Immune"), "Nemean Lion has Immune trait");
+        var lex2 = new LexState();
+        var b2 = new BattleEngine(constants, dict, lex2, seed: 100);
+        b2.StartEncounter(lion);
+        // Put C-A-T on top row
+        b2.Grid.GetTile(0, 0).Letter = 'C'; b2.Grid.GetTile(0, 1).Letter = 'A'; b2.Grid.GetTile(0, 2).Letter = 'T';
+        b2.Grid.SelectTile(0, 0); b2.Grid.SelectTile(0, 1); b2.Grid.SelectTile(0, 2);
+        var immuneOutcome = b2.SubmitCurrentWord();
+        Assert(immuneOutcome.PlayerActionSucceeded && immuneOutcome.EnemyBlockedShortWord && immuneOutcome.DamageDealtToEnemy == 0f,
+            $"Immune trait blocks 3-letter word CAT (blocked={immuneOutcome.EnemyBlockedShortWord}, dmg={immuneOutcome.DamageDealtToEnemy})");
+
+        // 8. Unique Per-Gem Side Effects (Sapphire Freezes Enemy, Emerald Heals Lex, Ruby Burns Enemy)
+        var trojan = Array.Find(creatures.creatures, c => c.id == "TrojanWarrior");
+        var lex3 = new LexState { CurrentHealth = 2.0f };
+        var b3 = new BattleEngine(constants, dict, lex3, seed: 200);
+        b3.StartEncounter(trojan);
+        b3.CurrentEnemy.CurrentHealth = 20f;
+        b3.Grid.GetTile(0, 0).Letter = 'C'; b3.Grid.GetTile(0, 0).Gem = GemType.Sapphire;
+        b3.Grid.GetTile(0, 1).Letter = 'A'; b3.Grid.GetTile(0, 1).Gem = GemType.Emerald;
+        b3.Grid.GetTile(0, 2).Letter = 'R'; b3.Grid.GetTile(0, 2).Gem = GemType.Ruby;
+        b3.Grid.GetTile(0, 3).Letter = 'T'; b3.Grid.GetTile(0, 3).Gem = GemType.Amethyst;
+        for (int c = 0; c < 4; c++) b3.Grid.SelectTile(0, c);
+        var gemOut = b3.SubmitCurrentWord();
+        Assert(gemOut.EnemySkippedTurnFrozen && gemOut.DamageDealtToLex == 0f, "Sapphire gem froze enemy and skipped enemy attack");
+        Assert(lex3.CurrentHealth == 2.5f, $"Emerald gem healed Lex +0.5 HP (HP={lex3.CurrentHealth})");
+        Assert(gemOut.EnemyBurnDamageTaken == 0.5f, $"Ruby gem burned enemy for 0.5 HP (burn={gemOut.EnemyBurnDamageTaken})");
+        Assert(b3.CurrentEnemy.StatusEffects.Exists(e => e.Type == AilmentType.Weaken), "Amethyst gem weakened enemy");
+
+        // 9. Regenerate Passive Trait
+        var circe = Array.Find(creatures.creatures, c => c.id == "Circe");
+        var b4 = new BattleEngine(constants, dict, new LexState(), seed: 300);
+        b4.StartEncounter(circe);
+        b4.Grid.GetTile(0, 0).Letter = 'C'; b4.Grid.GetTile(0, 1).Letter = 'A'; b4.Grid.GetTile(0, 2).Letter = 'T';
+        b4.Grid.SelectTile(0, 0); b4.Grid.SelectTile(0, 1); b4.Grid.SelectTile(0, 2);
+        var regenOut = b4.SubmitCurrentWord();
+        Assert(regenOut.EnemyPassiveRegenAmount > 0f, $"Circe Regenerate trait healed +{regenOut.EnemyPassiveRegenAmount:0.##} HP");
+
+        // 10. StealTileEffect & VowelToConsonantEffect
+        var grid5 = new TileGrid(constants, seed: 400);
+        grid5.GetTile(0, 0).Gem = GemType.Diamond;
+        bool stolen = grid5.StealRandomGem();
+        Assert(stolen && grid5.GetTile(0, 0).Gem == GemType.None, "StealRandomGem stripped Diamond from board");
+        int vowelsBefore = grid5.GetAllTiles().FindAll(t => TileGrid.IsVowel(t.Letter)).Count;
+        bool mutated = grid5.MutateRandomVowelToConsonant();
+        int vowelsAfter = grid5.GetAllTiles().FindAll(t => TileGrid.IsVowel(t.Letter)).Count;
+        Assert(mutated && vowelsAfter == vowelsBefore - 1, $"VowelToConsonantEffect mutated vowel ({vowelsBefore} -> {vowelsAfter})");
+
         Console.WriteLine($"\nRESULTS: {_passed} passed, {_failed} failed.");
         Environment.Exit(_failed > 0 ? 1 : 0);
     }

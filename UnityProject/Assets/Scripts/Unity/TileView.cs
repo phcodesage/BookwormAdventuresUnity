@@ -18,6 +18,7 @@ namespace BookwormAdventures.Unity
         public Image GemGlowImage;
         public Image GemGlintImage;
         public Image HintGlowImage;
+        public Image SelectGlowImage;
         public Image BackgroundImage;
         public Image HazardOverlayImage;
         public Image PipImage;
@@ -32,6 +33,7 @@ namespace BookwormAdventures.Unity
         private static int _lastDragCol = -1;
         private bool _hasGem = false;
         private bool _isFire = false;
+        private bool _isSelected = false;
         private float _glintTimer = 0f;
         private float _glintInterval = 3.2f;
         private float _fireTimer = 0f;
@@ -39,6 +41,7 @@ namespace BookwormAdventures.Unity
         private GameDatabase _dbRef;
         private Coroutine _animCo;
         private Coroutine _hintCo;
+        private Coroutine _flashCo;
 
         public void Setup(int row, int col, Action<int, int, bool> onInteract)
         {
@@ -100,6 +103,40 @@ namespace BookwormAdventures.Unity
                     if (fsp != null) HazardOverlayImage.sprite = fsp;
                 }
             }
+
+            // Soft golden pulse on selected tile slots on the 4x4 board!
+            if (_isSelected && SelectGlowImage != null && SelectGlowImage.enabled && _flashCo == null)
+            {
+                float a = 0.42f + 0.25f * Mathf.Sin(Time.time * 6f + Row * 0.5f + Col * 0.8f);
+                SelectGlowImage.color = new Color(1f, 0.86f, 0.25f, a);
+            }
+        }
+
+        public void PlaySelectLightUp(Color tint)
+        {
+            if (!gameObject.activeInHierarchy || SelectGlowImage == null) return;
+            if (_flashCo != null) StopCoroutine(_flashCo);
+            _flashCo = StartCoroutine(SelectLightUpCoroutine(tint));
+        }
+
+        private IEnumerator SelectLightUpCoroutine(Color tint)
+        {
+            SelectGlowImage.enabled = true;
+            float dur = 0.22f;
+            float t = 0f;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+                float a = Mathf.Lerp(1f, 0.55f, u);
+                float sc = Mathf.Lerp(1.22f, 1.02f, u);
+                SelectGlowImage.color = new Color(tint.r, tint.g, tint.b, a);
+                SelectGlowImage.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                yield return null;
+            }
+            SelectGlowImage.rectTransform.localScale = Vector3.one;
+            if (!_isSelected) SelectGlowImage.enabled = false;
+            _flashCo = null;
         }
 
         public void PlayHintPulse(float delay, float duration = 2.6f)
@@ -231,18 +268,24 @@ namespace BookwormAdventures.Unity
             LetterText.text = state.DisplayText;
             _hasGem = state.Gem != GemType.None && !state.IsSelected;
             _isFire = state.Hazard == TileHazard.Fire && !state.IsSelected;
+            _isSelected = state.IsSelected;
 
             string spriteName = GetTileSpritePath(state.Gem, false);
             var sp = db.GetSprite(spriteName);
             if (sp != null)
                 BackgroundImage.sprite = sp;
 
-            // Authentic Bookworm behavior: when selected (sitting up on the Altar), dim the grid slot!
+            // Authentic Bookworm behavior: when selected (sitting up on the Altar), illuminate its board slot softly!
             if (state.IsSelected)
             {
-                BackgroundImage.color = new Color(0.55f, 0.48f, 0.35f, 0.32f);
-                LetterText.color = new Color(0.20f, 0.12f, 0.04f, 0.22f);
+                BackgroundImage.color = new Color(0.95f, 0.85f, 0.55f, 0.42f);
+                LetterText.color = new Color(1f, 0.92f, 0.55f, 0.45f);
                 ClearHintPulse();
+                if (SelectGlowImage != null && _flashCo == null)
+                {
+                    SelectGlowImage.enabled = true;
+                    SelectGlowImage.color = new Color(1f, 0.86f, 0.25f, 0.55f);
+                }
             }
             else
             {
@@ -250,6 +293,8 @@ namespace BookwormAdventures.Unity
                 LetterText.color = state.Hazard == TileHazard.Smashed
                     ? new Color(0.3f, 0.3f, 0.3f, 0.45f)
                     : (state.Gem != GemType.None ? Color.white : new Color(0.20f, 0.10f, 0.02f));
+                if (SelectGlowImage != null && _flashCo == null)
+                    SelectGlowImage.enabled = false;
             }
 
             if (GemGlowImage != null)

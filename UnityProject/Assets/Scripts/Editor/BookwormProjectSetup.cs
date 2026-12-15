@@ -25,6 +25,22 @@ namespace BookwormAdventures.Editor
             };
         }
 
+        [MenuItem("Bookworm Adventures/Play Game Now")]
+        public static void EnterPlayMode()
+        {
+            if (Application.isBatchMode) return;
+            if (!System.IO.File.Exists("Assets/Scenes/MainGame.unity"))
+                BuildCompleteGameScene();
+            else if (EditorSceneManager.GetActiveScene().path != "Assets/Scenes/MainGame.unity")
+                EditorSceneManager.OpenScene("Assets/Scenes/MainGame.unity");
+
+            EditorApplication.delayCall += () =>
+            {
+                if (!EditorApplication.isPlaying)
+                    EditorApplication.isPlaying = true;
+            };
+        }
+
         [MenuItem("Bookworm Adventures/Build Complete Game Scene")]
         public static void BuildCompleteGameScene()
         {

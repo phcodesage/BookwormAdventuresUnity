@@ -243,6 +243,34 @@ namespace BookwormAdventures.Core
             return true;
         }
 
+        /// <summary>
+        /// StealTileEffect (e.g. Deckswabber / Dread Pirate / Dracula): strips a Gem from a random gem tile.
+        /// Returns true if a gem was stolen.
+        /// </summary>
+        public bool StealRandomGem()
+        {
+            var gemTiles = GetAllTiles().FindAll(t => t.Gem != GemType.None);
+            if (gemTiles.Count == 0) return false;
+            var victim = gemTiles[_rng.Next(gemTiles.Count)];
+            victim.Gem = GemType.None;
+            return true;
+        }
+
+        /// <summary>
+        /// VowelToConsonantEffect (e.g. Hypnotist / Dracula): curses a random vowel tile into a consonant.
+        /// Returns true if a vowel tile was mutated.
+        /// </summary>
+        public bool MutateRandomVowelToConsonant()
+        {
+            var vowels = GetAllTiles().FindAll(t => !t.IsSelected && t.CanSelect && IsVowel(t.Letter));
+            if (vowels.Count == 0) return false;
+            var victim = vowels[_rng.Next(vowels.Count)];
+            char nextC = PickWeighted(Consonants, ConsonantWeights);
+            victim.Letter = nextC;
+            victim.Pips = _constants.letterPips.TryGetValue(nextC, out int p) ? p : 1;
+            return true;
+        }
+
         public float TickTileHazards()
         {
             float fireDamage = 0f;

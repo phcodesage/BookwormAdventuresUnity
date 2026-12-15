@@ -90,30 +90,96 @@ namespace BookwormAdventures.Core
                     ApplyAilmentToLex(AilmentType.Poison, 0.25f, 3);
             }
 
-            // Deal damage to enemy
+            // Deal damage to enemy (respecting Immune trait for 3-letter words!)
             float enemyHpBeforeHit = CurrentEnemy.CurrentHealth;
-            CurrentEnemy.CurrentHealth = Math.Max(0f, CurrentEnemy.CurrentHealth - eval.FinalDamage);
-            outcome.DamageDealtToEnemy = eval.FinalDamage;
-            if (CurrentEnemy.IsDead && (eval.FinalDamage >= enemyHpBeforeHit + 0.75f || eval.FinalDamage >= 2.0f))
-                outcome.WasOverkill = true;
+            if (CurrentEnemy.IsImmuneToShortWords && eval.Word.Length <= 3)
+            {
+                outcome.EnemyBlockedShortWord = true;
+                outcome.DamageDealtToEnemy = 0f;
+                outcome.Message = $"{CurrentEnemy.Data.name} is IMMUNE to 3-letter words! Spell 4+ letters!";
+            }
+            else
+            {
+                CurrentEnemy.CurrentHealth = Math.Max(0f, CurrentEnemy.CurrentHealth - eval.FinalDamage);
+                outcome.DamageDealtToEnemy = eval.FinalDamage;
+                if (CurrentEnemy.IsDead && (eval.FinalDamage >= enemyHpBeforeHit + 0.75f || eval.FinalDamage >= 2.0f))
+                    outcome.WasOverkill = true;
+                outcome.Message = $"Lex spelled {eval.Word} ({eval.WordPowerLabel}) for {eval.FinalDamage:0.##} Hearts!";
+            }
 
-            // Bonus Word celebration (6+ letter word or rare Q/X/Z/J word heals Lex +0.25 Hearts!)
+            // Bonus Word celebration (6+ letter word or rare Q/X/Z/J word heals Lex +0.25 Hearts; SilverCompass boosts!)
             bool hasRare = eval.Word.IndexOfAny(new[] { 'Q', 'X', 'Z', 'J' }) >= 0;
             if (eval.Word.Length >= 6 || (eval.Word.Length >= 5 && hasRare))
             {
                 outcome.WasBonusWord = true;
+                float bonusHeal = Lex.HasTreasure("bonus_word_boost", out _) ? 0.50f : 0.25f;
                 if (Lex.CurrentHealth < Lex.MaxHealth)
                 {
-                    float h = Math.Min(0.25f, Lex.MaxHealth - Lex.CurrentHealth);
+                    float h = Math.Min(bonusHeal, Lex.MaxHealth - Lex.CurrentHealth);
                     Lex.CurrentHealth += h;
                     outcome.LexHealAmount += h;
                 }
             }
 
-            outcome.Message = $"Lex spelled {eval.Word} ({eval.WordPowerLabel}) for {eval.FinalDamage:0.##} Hearts!";
-
-            // Consume PowerUp potion effect if active
+            // Consume PowerUp potion effect if active (before Garnet grants next-turn surge)
             Lex.StatusEffects.RemoveAll(e => e.Type == AilmentType.PowerUp);
+
+            // Unique Per-Gem Combat Side-Effects (authentic Bookworm Adventures gem powers!)
+            var seenGems = new HashSet<GemType>();
+            foreach (var t in Grid.SelectedTiles)
+            {
+                if (t.Gem == GemType.None || !seenGems.Add(t.Gem)) continue;
+                switch (t.Gem)
+                {
+                    case GemType.Amethyst:
+                        ApplyAilmentToEnemy(AilmentType.Weaken, 0.75f, 2);
+                        outcome.GemEffectsTriggered.Add("Amethyst: Weakened!");
+                        break;
+                    case GemType.Emerald:
+                        {
+                            float before = Lex.CurrentHealth;
+                            Lex.CurrentHealth = Math.Min(Lex.MaxHealth, Lex.CurrentHealth + 0.50f);
+                            float g = Lex.CurrentHealth - before;
+                            outcome.LexHealAmount += g;
+                            outcome.GemEffectsTriggered.Add(g > 0f ? $"Emerald: +{g:0.##} HP!" : "Emerald: Full HP!");
+                        }
+                        break;
+                    case GemType.Sapphire:
+                        ApplyAilmentToEnemy(AilmentType.Freeze, 1f, 1);
+                        outcome.GemEffectsTriggered.Add("Sapphire: Frozen!");
+                        break;
+                    case GemType.Garnet:
+                        Lex.StatusEffects.Add(new StatusEffectInstance { Type = AilmentType.PowerUp, Magnitude = 1.25f, TurnsRemaining = 1 });
+                        outcome.GemEffectsTriggered.Add("Garnet: Power Surge!");
+                        break;
+                    case GemType.Ruby:
+                        if (!CurrentEnemy.IsFireElemental)
+                        {
+                            ApplyAilmentToEnemy(AilmentType.Burn, 0.50f, 2);
+                            outcome.GemEffectsTriggered.Add("Ruby: Burned!");
+                        }
+                        else
+                        {
+                            outcome.GemEffectsTriggered.Add("Ruby: Fire Immune!");
+                        }
+                        break;
+                    case GemType.Crystal:
+                        Lex.StatusEffects.RemoveAll(e => e.Type != AilmentType.PowerUp);
+                        Grid.PurifyOneHazard();
+                        outcome.GemEffectsTriggered.Add("Crystal: Purified!");
+                        break;
+                    case GemType.Diamond:
+                        {
+                            float before = Lex.CurrentHealth;
+                            Lex.CurrentHealth = Math.Min(Lex.MaxHealth, Lex.CurrentHealth + 1.00f);
+                            outcome.LexHealAmount += (Lex.CurrentHealth - before);
+                            Lex.StatusEffects.RemoveAll(e => e.Type != AilmentType.PowerUp);
+                            ApplyAilmentToEnemy(AilmentType.Stun, 1f, 1);
+                            outcome.GemEffectsTriggered.Add("Diamond: Blessing & Stun!");
+                        }
+                        break;
+                }
+            }
 
             // Scimitar of Justice: 5+ letter words inflict Bleed
             if (eval.Word.Length >= 5 && Lex.HasTreasure("bleed_attack", out var scimitar))
@@ -217,14 +283,20 @@ namespace BookwormAdventures.Core
         private void ExecuteEnemyTurn(TurnOutcome outcome)
         {
             if (CurrentEnemy == null || CurrentEnemy.IsDead) return;
+            if (CurrentEnemy.IsFrozenOrStunned)
+            {
+                outcome.EnemySkippedTurnFrozen = true;
+                outcome.Message += $" {CurrentEnemy.Data.name} is stunned/frozen and skips its turn!";
+                return;
+            }
             var attacks = CurrentEnemy.Data.attacks;
             if (attacks == null || attacks.Length == 0) return;
 
             var atk = attacks[_rng.Next(attacks.Length)];
             outcome.EnemyAttackName = atk.name;
 
-            // Cloak of Shades dodge
-            if (Lex.HasTreasure("dodge_chance", out var cloak) && cloak.id == "CloakOfShades" && _rng.NextDouble() < cloak.value)
+            // Cloak of Shades / Robe of the Shifting Eye dodge
+            if (Lex.HasTreasure("dodge_chance", out var cloak) && _rng.NextDouble() < cloak.value)
             {
                 outcome.EnemyDodged = true;
                 outcome.Message += $" Lex dodged {atk.name}!";
@@ -232,6 +304,9 @@ namespace BookwormAdventures.Core
             }
 
             float dmg = atk.damage;
+            // Enemy Weakened (e.g. Amethyst gem!) reduces attack damage by 25%
+            if (CurrentEnemy.StatusEffects.Exists(e => e.Type == AilmentType.Weaken))
+                dmg *= 0.75f;
             // Lex Defense level reduction
             dmg *= Math.Max(0.25f, 1.0f - Lex.DefenseLevel * Constants.defenseReductionPerLevel);
 
@@ -298,6 +373,12 @@ namespace BookwormAdventures.Core
                             CurrentEnemy.CurrentHealth = Math.Min(CurrentEnemy.MaxHealth, CurrentEnemy.CurrentHealth + 1.5f);
                             outcome.EnemyHealed = true;
                             break;
+                        case "StealTileEffect":
+                            Grid.StealRandomGem();
+                            break;
+                        case "VowelToConsonantEffect":
+                            Grid.MutateRandomVowelToConsonant();
+                            break;
                     }
                 }
             }
@@ -307,6 +388,26 @@ namespace BookwormAdventures.Core
                 Lex.CurrentHealth = Math.Max(0f, Lex.CurrentHealth - dmg);
                 outcome.DamageDealtToLex += dmg;
                 outcome.Message += $" {CurrentEnemy.Data.name} used {atk.name} (-{dmg:0.##} Hearts).";
+            }
+        }
+
+        private void ApplyAilmentToEnemy(AilmentType type, float mag, int turns)
+        {
+            if (CurrentEnemy == null) return;
+            var existing = CurrentEnemy.StatusEffects.Find(e => e.Type == type);
+            if (existing != null)
+            {
+                existing.TurnsRemaining = Math.Max(existing.TurnsRemaining, turns);
+                existing.Magnitude = Math.Max(existing.Magnitude, mag);
+            }
+            else
+            {
+                CurrentEnemy.StatusEffects.Add(new StatusEffectInstance
+                {
+                    Type = type,
+                    Magnitude = mag,
+                    TurnsRemaining = turns
+                });
             }
         }
 
@@ -369,17 +470,28 @@ namespace BookwormAdventures.Core
                 }
             }
 
-            // Enemy status effects (Bleed)
+            // Enemy status effects (Bleed, Burn, Freeze, Stun, Weaken) & Regenerate trait
             if (CurrentEnemy != null && !CurrentEnemy.IsDead)
             {
                 for (int i = CurrentEnemy.StatusEffects.Count - 1; i >= 0; i--)
                 {
                     var eff = CurrentEnemy.StatusEffects[i];
-                    if (eff.Type == AilmentType.Bleed)
+                    if (eff.Type == AilmentType.Bleed || eff.Type == AilmentType.Burn)
+                    {
                         CurrentEnemy.CurrentHealth = Math.Max(0f, CurrentEnemy.CurrentHealth - eff.Magnitude);
+                        if (eff.Type == AilmentType.Burn)
+                            outcome.EnemyBurnDamageTaken += eff.Magnitude;
+                    }
                     eff.TurnsRemaining--;
                     if (eff.TurnsRemaining <= 0)
                         CurrentEnemy.StatusEffects.RemoveAt(i);
+                }
+
+                if (!CurrentEnemy.IsDead && CurrentEnemy.HasRegenerateTrait && CurrentEnemy.CurrentHealth < CurrentEnemy.MaxHealth)
+                {
+                    float before = CurrentEnemy.CurrentHealth;
+                    CurrentEnemy.CurrentHealth = Math.Min(CurrentEnemy.MaxHealth, CurrentEnemy.CurrentHealth + 0.50f);
+                    outcome.EnemyPassiveRegenAmount = CurrentEnemy.CurrentHealth - before;
                 }
             }
         }

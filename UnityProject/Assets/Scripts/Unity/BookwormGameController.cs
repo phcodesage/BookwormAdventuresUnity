@@ -44,6 +44,45 @@ namespace BookwormAdventures.Unity
         private GameObject _levelUpOverlay;
         private GameObject _chapterCompleteOverlay;
         private MiniGames _mini;
+        private StoryDialogOverlay _storyDialog;
+        private TomeOfKnowledgeOverlay _tome;
+        private HallOfFameOverlay _hofOverlay;
+        private OptionsAndHelpOverlay _optionsOverlay;
+        private HallOfFameStats _hofStats;
+        private readonly HashSet<string> _seenMapDialogs = new HashSet<string>();
+
+        // Arena Mode (Timed Survival Gauntlet) state & UI
+        private bool _isArenaMode = false;
+        private int _arenaWaveIdx = 0;
+        private int _arenaScore = 0;
+        private float _arenaTimeLeft = 120f;
+        private float _arenaTimeMax = 120f;
+        private float _arenaElapsed = 0f;
+        private readonly List<CreatureData> _arenaRoster = new List<CreatureData>();
+        private Image _topHeaderBgImage;
+        private GameObject _arenaTimerContainer;
+        private Image _arenaTimerFillImage;
+        private Text _arenaTimerText;
+
+        // Special Boss Splash (Sphinx / Hydra / Codex) + Sphinx Riddle + Treasure Chest Unlock Overlay
+        private GameObject _bossSplashOverlay;
+        private Image _bossSplashImage;
+        private Image _sphinxRiddleOverlayImage;
+        private bool _sphinxRiddleActive = false;
+        private GameObject _treasureUnlockOverlay;
+        private Image _treasureUnlockIcon;
+        private Text _treasureUnlockTitle;
+        private Text _treasureUnlockDesc;
+        private bool _treasureUnlockDismissed;
+
+        // Authentic PopCap Curtain Loading Animation, Main Menu Village, Change User & Weepy Lex "Really Quit?" Overlays
+        private CurtainTransitionOverlay _curtains;
+        private LoadingScreenOverlay _loadingScreen;
+        private GameObject _reallyQuitOverlay;
+        private GameObject _changeUserOverlay;
+        private InputField _userNameInput;
+        private Text _menuPlayerNameText;
+        private Image _gridLowHealthImage;
 
         // Pause Menu & Victory Summary UI
         private Text _pauseAudioBtnText;
@@ -184,10 +223,13 @@ namespace BookwormAdventures.Unity
         private readonly Image[] _equippedTreasureIcons = new Image[3];
         private readonly TileView[,] _tileViews = new TileView[TileGrid.Rows, TileGrid.Cols];
 
-        // Altar tile slots (clickable to deselect with fly-back animation!)
+        // Altar tile slots (clickable to deselect with fly-back animation + PopCap wordpower_glow light-up!)
         private readonly Button[] _altarSlotBtns = new Button[MaxAltarTiles];
         private readonly Image[] _altarSlotImgs = new Image[MaxAltarTiles];
+        private readonly Image[] _altarSlotGlows = new Image[MaxAltarTiles];
         private readonly Text[] _altarSlotTexts = new Text[MaxAltarTiles];
+        private Color _currentWordGlowColor = new Color(1f, 0.90f, 0.28f, 1f);
+        private int _currentValidWordLen = 0;
 
         // Animation state
         private bool _isBusyAnimating = false;
@@ -275,12 +317,18 @@ namespace BookwormAdventures.Unity
 
             _campaign = new CampaignManager(_db.Books, _db.Creatures, _db.Treasures, _lex);
             _battle = new BattleEngine(_db.Constants, _db.Dictionary, _lex);
+            _hofStats = new HallOfFameStats();
+            _hofStats.Load();
             LoadProgress();
 
             BuildAllScreens();
             ApplySafeArea();
             ShowScreen(GameScreen.MainMenu);
-            _audio.PlaySfx("v_welcometobookwormadventures", 1.0f);
+            if (_loadingScreen != null)
+            {
+                _audio.StopBgm();
+                _loadingScreen.BeginSequence();
+            }
         }
 
         private void SaveProgress()
@@ -376,7 +424,29 @@ namespace BookwormAdventures.Unity
             if (_battleScreen != null && _battleScreen.activeSelf)
             {
                 AnimateBattleLoop();
-                if (!_isBusyAnimating && !_pauseDialogOverlay.activeSelf)
+                bool modalOpen = _pauseDialogOverlay.activeSelf
+                    || (_storyDialog != null && _storyDialog.IsOpen)
+                    || (_optionsOverlay != null && _optionsOverlay.IsOpen)
+                    || (_bossSplashOverlay != null && _bossSplashOverlay.activeSelf)
+                    || (_treasureUnlockOverlay != null && _treasureUnlockOverlay.activeSelf);
+
+                // Live Arena Mode countdown timer!
+                if (_isArenaMode && !modalOpen && !_isBusyAnimating && _chapterCompleteOverlay != null && !_chapterCompleteOverlay.activeSelf)
+                {
+                    _arenaElapsed += Time.deltaTime;
+                    _arenaTimeLeft -= Time.deltaTime;
+                    if (_arenaTimerFillImage != null)
+                        _arenaTimerFillImage.fillAmount = Mathf.Clamp01(_arenaTimeLeft / Mathf.Max(1f, _arenaTimeMax));
+                    if (_arenaTimerText != null)
+                        _arenaTimerText.text = $"TIME: {Mathf.CeilToInt(Mathf.Max(0f, _arenaTimeLeft))}s  |  SCORE: {_arenaScore:N0}";
+                    if (_arenaTimeLeft <= 0f)
+                    {
+                        _arenaTimeLeft = 0f;
+                        EndArenaRun(false);
+                    }
+                }
+
+                if (!_isBusyAnimating && !modalOpen)
                     HandleBattleKeyboardInput();
             }
         }
@@ -484,11 +554,41 @@ namespace BookwormAdventures.Unity
                 }
             }
 
+            // Pulse PopCap wordpower_glow light-up halo smoothly around every tile of a valid word on the Stone Altar!
+            if (_isWordValid && !_isBusyAnimating && _currentValidWordLen >= 3)
+            {
+                float wave = 0.72f + 0.28f * Mathf.Sin(Time.time * 7.5f);
+                Color baseC = _currentValidWordLen >= 7
+                    ? Color.HSVToRGB((Time.time * 0.45f) % 1f, 0.78f, 1f)
+                    : _currentWordGlowColor;
+                for (int i = 0; i < MaxAltarTiles; i++)
+                {
+                    if (_altarSlotGlows[i] != null && _altarSlotGlows[i].enabled)
+                    {
+                        float perTile = 0.78f + 0.22f * Mathf.Sin(Time.time * 8f - i * 0.55f);
+                        _altarSlotGlows[i].color = new Color(baseC.r, baseC.g, baseC.b, wave * perTile);
+                    }
+                }
+            }
+
             // Pulse Attack button gently when a valid word is spelled!
             if (_attackBtnRect != null)
             {
                 float s = (_isWordValid && !_isBusyAnimating) ? (1.0f + 0.045f * Mathf.Sin(Time.time * 7f)) : 1.0f;
                 _attackBtnRect.localScale = new Vector3(s, s, 1f);
+            }
+
+            // While the PopCap Loading / Title Animation is open, let it handle taps/Space/Enter exclusively
+            if (_loadingScreen != null && _loadingScreen.IsOpen)
+                return;
+
+            // Pulse Battle 4x4 Board Low-Health Red Warning Border when Lex <= 1 Heart!
+            if (_gridLowHealthImage != null)
+            {
+                bool danger = _battleScreen != null && _battleScreen.activeSelf && _lex != null && _lex.CurrentHealth > 0f && _lex.CurrentHealth <= 1.0f;
+                _gridLowHealthImage.enabled = danger;
+                if (danger)
+                    _gridLowHealthImage.color = new Color(1f, 1f, 1f, 0.35f + 0.45f * (0.5f + 0.5f * Mathf.Sin(Time.time * 7f)));
             }
 
             // Pulse Health potion gently when Lex is low on health
@@ -575,6 +675,15 @@ namespace BookwormAdventures.Unity
             _levelUpOverlay.SetActive(false);
             if (_chapterCompleteOverlay != null) _chapterCompleteOverlay.SetActive(false);
             if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
+            if (_storyDialog != null) _storyDialog.ForceClose();
+            if (_tome != null) _tome.HideAll();
+            if (_hofOverlay != null) _hofOverlay.HideAll();
+            if (_optionsOverlay != null) _optionsOverlay.HideAll();
+            if (_bossSplashOverlay != null) _bossSplashOverlay.SetActive(false);
+            if (_treasureUnlockOverlay != null) _treasureUnlockOverlay.SetActive(false);
+            if (_reallyQuitOverlay != null) _reallyQuitOverlay.SetActive(false);
+            if (_changeUserOverlay != null) _changeUserOverlay.SetActive(false);
+            if (_loadingScreen != null && screen != GameScreen.MainMenu) _loadingScreen.ForceClose();
             if (_mini != null && screen != GameScreen.MainMenu) _mini.gameObject.SendMessage("HideAll", SendMessageOptions.DontRequireReceiver);
             _menuScreen.SetActive(screen == GameScreen.MainMenu);
             _mapScreen.SetActive(screen == GameScreen.BookMap);
@@ -594,6 +703,11 @@ namespace BookwormAdventures.Unity
                     _pendingWalkToCh = -1;
                     StartCoroutine(AnimateOverworldAdvanceCoroutine(fromC, toC));
                 }
+                else if (_selectedBookIdx == 0 && _storyDialog != null && !_seenMapDialogs.Contains("B0_MAP_INTRO"))
+                {
+                    _seenMapDialogs.Add("B0_MAP_INTRO");
+                    _storyDialog.PlaySequence("B0_MAP_INTRO");
+                }
             }
             else if (screen == GameScreen.Battle)
             {
@@ -605,6 +719,8 @@ namespace BookwormAdventures.Unity
         public void StartChapterBattle(int bookIdx, int chapterIdx)
         {
             StopAllCoroutines();
+            _isArenaMode = false;
+            _sphinxRiddleActive = false;
             _isBusyAnimating = false;
             _lexAnimX = _lexAnimY = _enemyAnimX = _enemyAnimY = 0f;
             _chEnemiesDefeated = 0;
@@ -626,11 +742,16 @@ namespace BookwormAdventures.Unity
             if (_chapterCompleteOverlay != null) _chapterCompleteOverlay.SetActive(false);
             if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
             if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
-            if (_enemySpriteImage != null) _enemySpriteImage.color = Color.white;
+            if (_enemySpriteImage != null)
+            {
+                _enemySpriteImage.enabled = true;
+                _enemySpriteImage.color = Color.white;
+            }
             if (_lexSpriteImage != null)
             {
+                _lexSpriteImage.enabled = true;
                 _lexSpriteImage.color = Color.white;
-                if (_lexAnim != null) _lexAnim.LoadCharacter("Lex", _db, _db.GetLexPose("idle"));
+                if (_lexAnim != null) _lexAnim.LoadCharacter("Lex", _db, _db.GetLexPose("idle"), forceResetIdle: true);
             }
 
             _selectedBookIdx = bookIdx;
@@ -641,11 +762,237 @@ namespace BookwormAdventures.Unity
             {
                 _battle.StartEncounter(enemy);
                 _battle.Grid.FillFreshBoard();
+                if (_enemyAnim != null)
+                    _enemyAnim.LoadCharacter(enemy.id, _db, _db.GetEnemySprite(enemy), forceResetIdle: true);
                 SetCombatLog($"{_campaign.CurrentChapter.title} - Defeat {enemy.name}!");
             }
             ShowScreen(GameScreen.Battle);
             PlayBoardDropAnimation();
-            StartCoroutine(SlideEnemyInCoroutine());
+            StartCoroutine(ChapterIntroSequenceCoroutine(bookIdx, chapterIdx));
+        }
+
+        private IEnumerator ChapterIntroSequenceCoroutine(int bookIdx, int chapterIdx)
+        {
+            _isBusyAnimating = true;
+            yield return StartCoroutine(SlideEnemyInCoroutine());
+
+            if (_storyDialog != null)
+            {
+                string introId = $"B{bookIdx}_C{chapterIdx}_INTRO";
+                var seq = _db.GetStoryDialog(introId);
+                if (seq != null)
+                {
+                    yield return StartCoroutine(_storyDialog.PlayCustomSequenceCoroutine(seq));
+                }
+                else if (_campaign.CurrentChapter != null)
+                {
+                    var ch = _campaign.CurrentChapter;
+                    var fallback = new StoryDialogSequence
+                    {
+                        id = introId,
+                        title = ch.title.ToUpperInvariant(),
+                        lines = new[]
+                        {
+                            new StoryDialogLine { portrait = "portrait_lex_happy", side = "left", text = ch.description }
+                        }
+                    };
+                    yield return StartCoroutine(_storyDialog.PlayCustomSequenceCoroutine(fallback));
+                }
+            }
+            _isBusyAnimating = false;
+        }
+
+        public void StartArenaMode()
+        {
+            StopAllCoroutines();
+            _isArenaMode = true;
+            _sphinxRiddleActive = false;
+            _isBusyAnimating = true;
+            _arenaWaveIdx = 0;
+            _arenaScore = 0;
+            _arenaTimeMax = 120f;
+            _arenaTimeLeft = 120f;
+            _arenaElapsed = 0f;
+            _chEnemiesDefeated = 0;
+            _chWordsSpelled = 0;
+            _chXpEarned = 0;
+            _chLongestWord = "";
+            _lexAnimX = _lexAnimY = _enemyAnimX = _enemyAnimY = 0f;
+            _lex.CurrentHealth = _lex.MaxHealth;
+            _lex.StatusEffects.Clear();
+
+            // Build 10-champion timed survival gauntlet across Books 1-3!
+            _arenaRoster.Clear();
+            string[] championIds =
+            {
+                "TrojanWarrior", "Polyphemus", "SeaWitch", "Circe", "Minotaur",
+                "Hydra", "SphinxPuzzle", "Medusa", "Dracula", "Codex"
+            };
+            foreach (var cid in championIds)
+            {
+                var found = _db.Creatures.creatures != null
+                    ? System.Array.Find(_db.Creatures.creatures, c => c.id == cid)
+                    : null;
+                if (found != null) _arenaRoster.Add(found);
+            }
+            if (_arenaRoster.Count == 0 && _db.Creatures.creatures != null)
+            {
+                for (int i = 0; i < Mathf.Min(10, _db.Creatures.creatures.Length); i++)
+                    _arenaRoster.Add(_db.Creatures.creatures[i]);
+            }
+
+            if (_gravestoneImage != null) _gravestoneImage.enabled = false;
+            if (_gravestoneGlowImage != null) _gravestoneGlowImage.enabled = false;
+            if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
+            if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
+            if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
+            if (_lexStatsPopup != null) _lexStatsPopup.SetActive(false);
+            if (_enemyInfoPopup != null) _enemyInfoPopup.SetActive(false);
+            if (_lexHintBanner != null) _lexHintBanner.SetActive(false);
+            if (_milestoneBannerImage != null) _milestoneBannerImage.enabled = false;
+            if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
+            if (_chapterCompleteOverlay != null) _chapterCompleteOverlay.SetActive(false);
+            if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
+            if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
+            if (_enemySpriteImage != null) { _enemySpriteImage.enabled = true; _enemySpriteImage.color = Color.white; }
+            if (_lexSpriteImage != null)
+            {
+                _lexSpriteImage.enabled = true; _lexSpriteImage.color = Color.white;
+                if (_lexAnim != null) _lexAnim.LoadCharacter("Lex", _db, _db.GetLexPose("idle"), forceResetIdle: true);
+            }
+
+            _campaign.SelectChapter(0, 0);
+            var firstFoe = _arenaRoster[0];
+            _battle.StartEncounter(firstFoe);
+            _battle.Grid.FillFreshBoard();
+            if (_enemyAnim != null) _enemyAnim.LoadCharacter(firstFoe.id, _db, _db.GetEnemySprite(firstFoe), forceResetIdle: true);
+
+            ShowScreen(GameScreen.Battle);
+            _audio.PlayBgm("bgm_boss", 0.40f);
+            PlayBoardDropAnimation();
+            StartCoroutine(ArenaIntroCoroutine(firstFoe));
+        }
+
+        private IEnumerator ArenaIntroCoroutine(CreatureData firstFoe)
+        {
+            _isBusyAnimating = true;
+            if (_milestoneBannerImage != null)
+            {
+                var introSp = _db.GetSprite("Root/arenaintro_text");
+                if (introSp != null)
+                {
+                    _milestoneBannerImage.sprite = introSp;
+                    _milestoneBannerImage.enabled = true;
+                    _audio.PlaySfx("v_arena", 1.0f);
+                    yield return new WaitForSeconds(0.95f);
+                    _milestoneBannerImage.enabled = false;
+                }
+            }
+            SetCombatLog($"ARENA MODE! Defeat {firstFoe.name} before time runs out!");
+            RefreshBattleUI();
+            yield return StartCoroutine(SlideEnemyInCoroutine());
+            yield return StartCoroutine(CheckSpecialBossSplashCoroutine(firstFoe));
+            _isBusyAnimating = false;
+        }
+
+        private void EndArenaRun(bool clearedAll)
+        {
+            if (_isBusyAnimating && !clearedAll) return;
+            StopAllCoroutines();
+            _isBusyAnimating = false;
+            _hofStats.RecordArenaRun(_arenaScore, _chEnemiesDefeated, _arenaElapsed, clearedAll);
+            SaveProgress();
+
+            _audio.PlaySfx(clearedAll ? "crowdcheer" : "buzzer", 0.95f);
+            if (clearedAll) _audio.PlaySfx("firework1", 0.9f);
+
+            _chCompleteTitleText.text = clearedAll ? "ARENA GAUNTLET CONQUERED!" : "TIME UP — ARENA RUN COMPLETE!";
+            if (_chCompleteTreasureImg != null)
+                _chCompleteTreasureImg.sprite = _db.GetSprite(clearedAll ? "Board/arenamodecompleted" : "LevelUp/levelup_trophy");
+            _chCompleteStatsText.text =
+                $"Arena Score:  {_arenaScore:N0}\n" +
+                $"Champions Defeated:  {_chEnemiesDefeated} / {_arenaRoster.Count}\n" +
+                $"Elapsed Time:  {Mathf.FloorToInt(_arenaElapsed / 60f)}m {Mathf.FloorToInt(_arenaElapsed % 60f):00}s\n" +
+                $"Words Spelled:  {_chWordsSpelled}  (Longest: {(string.IsNullOrEmpty(_chLongestWord) ? "—" : _chLongestWord)})\n" +
+                $"All-Time Best Score:  {_hofStats.ArenaBestScore:N0}";
+            _pendingCompletedChAfterVictory = -1;
+            _chapterCompleteOverlay.SetActive(true);
+        }
+
+        private IEnumerator CheckSpecialBossSplashCoroutine(CreatureData enemy)
+        {
+            if (enemy == null || _bossSplashOverlay == null) yield break;
+            string low = (enemy.id ?? "").ToLowerInvariant();
+            string splashPath = null;
+            _sphinxRiddleActive = false;
+            if (low.Contains("sphinx"))
+            {
+                splashPath = "Characters/Sphinx_bossbattle";
+                _sphinxRiddleActive = true;
+            }
+            else if (low.Contains("hydra"))
+                splashPath = "Characters/hydra_bossbattle";
+            else if (low.Contains("codex"))
+                splashPath = "Characters/codex_bossbattle";
+
+            if (splashPath == null) yield break;
+            var sp = _db.GetSprite(splashPath);
+            if (sp == null) yield break;
+
+            _bossSplashImage.sprite = sp;
+            if (_sphinxRiddleOverlayImage != null)
+                _sphinxRiddleOverlayImage.gameObject.SetActive(_sphinxRiddleActive);
+            _bossSplashOverlay.transform.SetAsLastSibling();
+            _bossSplashOverlay.SetActive(true);
+            _audio.PlaySfx("v_bossbattle", 1.0f);
+            _audio.PlayBgm("bgm_boss", 0.42f);
+            StartCoroutine(PopBannerSlam(_bossSplashImage.rectTransform));
+            yield return new WaitForSeconds(1.45f);
+            _bossSplashOverlay.SetActive(false);
+
+            if (_sphinxRiddleActive)
+                SetCombatLog("SPHINX RIDDLE ACTIVE! Spell a 5+ letter word for +2.5 BONUS DAMAGE!");
+        }
+
+        private IEnumerator ShowTreasureUnlockCoroutine(int bookIdx, int chapterIdx)
+        {
+            if (_treasureUnlockOverlay == null) yield break;
+            int trIdx = bookIdx * 10 + chapterIdx;
+            if (_db.Treasures?.treasures == null || trIdx >= _db.Treasures.treasures.Length) yield break;
+            var tr = _db.Treasures.treasures[trIdx];
+            if (!_lex.UnlockedTreasures.Contains(tr.id))
+                _lex.UnlockedTreasures.Add(tr.id);
+
+            _treasureUnlockIcon.sprite = _db.GetTreasureSprite(trIdx);
+            _treasureUnlockTitle.text = tr.name;
+            _treasureUnlockDesc.text = $"{tr.description}\n\n(Equip it on the Chapter Map or Tome of Knowledge!)";
+            _treasureUnlockDismissed = false;
+            _treasureUnlockOverlay.transform.SetAsLastSibling();
+            _treasureUnlockOverlay.SetActive(true);
+            _audio.PlaySfx("newtreasure", 1.0f);
+            StartCoroutine(SpawnSparkleBurst(_treasureUnlockIcon.rectTransform.position, 12, "blue"));
+
+            float wait = 0f;
+            while (!_treasureUnlockDismissed && wait < 4.5f)
+            {
+                wait += Time.deltaTime;
+                yield return null;
+            }
+            _treasureUnlockOverlay.SetActive(false);
+        }
+
+        private string OnMiniGameFinishedReward(string modeName, int score, bool wonPrize)
+        {
+            _hofStats.RecordMiniGameScore(modeName, score);
+            if (!wonPrize) return "Score 40+ (or guess the word) to win a Bonus Potion!";
+            int pick = Random.Range(0, 3);
+            string rewardName;
+            if (pick == 0) { _lex.HealthPotions++; rewardName = "Health Potion"; }
+            else if (pick == 1) { _lex.AttackPotions++; rewardName = "Power Up Potion"; }
+            else { _lex.PurifyPotions++; rewardName = "Purify Potion"; }
+            SaveProgress();
+            _audio.PlaySfx("potionpickup", 0.95f);
+            return $"PRIZE WON: +1 {rewardName} added to Adventure Mode!";
         }
 
         private void PlayBoardDropAnimation()
@@ -689,7 +1036,8 @@ namespace BookwormAdventures.Unity
             {
                 float pitch = 0.88f + _battle.Grid.SelectedTiles.Count * 0.08f;
                 _audio.PlaySfxPitched("tile_select", pitch, 0.9f);
-                _tileViews[row, col].PlayPop(1.16f, 0.12f);
+                _tileViews[row, col].PlayPop(1.18f, 0.13f);
+                _tileViews[row, col].PlaySelectLightUp(new Color(1f, 0.94f, 0.35f, 1f));
 
                 // Animate a PopCap letter tile flying smoothly from the 4x4 grid up onto the Stone Altar!
                 StartCoroutine(FlyTileEffect(
@@ -807,6 +1155,16 @@ namespace BookwormAdventures.Unity
         private IEnumerator ExecuteAttackCoroutine()
         {
             _isBusyAnimating = true;
+            // Dismiss any poke speech bubbles / inspect popups / hint banners immediately when Lex attacks!
+            _enemyPopupTimer = 0f;
+            _lexPopupTimer = 0f;
+            _hintBannerTimer = 0f;
+            if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
+            if (_enemyInfoPopup != null) _enemyInfoPopup.SetActive(false);
+            if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
+            if (_lexStatsPopup != null) _lexStatsPopup.SetActive(false);
+            if (_lexHintBanner != null) _lexHintBanner.SetActive(false);
+
             var preview = _battle.PreviewCurrentWord();
             int usedTileCount = _battle.Grid.SelectedTiles.Count;
 
@@ -822,20 +1180,47 @@ namespace BookwormAdventures.Unity
                 yield break;
             }
             _chWordsSpelled++;
-            if (outcome.WordResult != null && outcome.WordResult.Word != null && outcome.WordResult.Word.Length > _chLongestWord.Length)
-                _chLongestWord = outcome.WordResult.Word;
+            if (outcome.WordResult != null && outcome.WordResult.Word != null)
+            {
+                if (outcome.WordResult.Word.Length > _chLongestWord.Length)
+                    _chLongestWord = outcome.WordResult.Word;
+                _hofStats.RecordWord(outcome.WordResult.Word, outcome.DamageDealtToEnemy);
 
-            // PHASE 1: Word Power Charge on Altar + Lex Word Power Voice!
+                // Sphinx Riddle Bonus Strike (+2.5 Hearts for spelling a 5+ letter riddle answer!)
+                if (_sphinxRiddleActive && outcome.WordResult.Word.Length >= 5 && _battle.CurrentEnemy != null && !_battle.CurrentEnemy.IsDead)
+                {
+                    _sphinxRiddleActive = false;
+                    _battle.CurrentEnemy.CurrentHealth = Mathf.Max(0f, _battle.CurrentEnemy.CurrentHealth - 2.5f);
+                    outcome.DamageDealtToEnemy += 2.5f;
+                    if (_battle.CurrentEnemy.IsDead) outcome.EnemyDefeated = true;
+                    _audio.PlaySfx("chaching", 1.0f);
+                    StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position + new Vector3(0f, 55f, 0f), "RIDDLE SOLVED! +2.5", new Color(0.45f, 1f, 0.95f)));
+                }
+            }
+
+            // PHASE 1: Iconic Left-to-Right Sequential Tile Light-Up Charge Wave on Stone Altar + Lex Word Power Voice!
             _audio.PlaySfx("word_power", 0.9f);
             if (WordPowerVoices.TryGetValue(outcome.WordResult.WordPowerLabel, out string wpVoice))
                 _audio.PlaySfx(wpVoice, 1.0f);
 
-            for (int i = 0; i < Mathf.Min(usedTileCount, MaxAltarTiles); i++)
+            int nLit = Mathf.Min(usedTileCount, MaxAltarTiles);
+            float perTileDelay = Mathf.Clamp(0.24f / Mathf.Max(1, nLit), 0.03f, 0.065f);
+            for (int i = 0; i < nLit; i++)
             {
-                if (_altarSlotImgs[i] != null) _altarSlotImgs[i].color = new Color(1f, 0.95f, 0.45f);
-                if (_altarSlotBtns[i] != null) _altarSlotBtns[i].transform.localScale = new Vector3(1.18f, 1.18f, 1f);
+                if (_altarSlotImgs[i] != null) _altarSlotImgs[i].color = new Color(1f, 0.98f, 0.55f);
+                if (_altarSlotGlows[i] != null)
+                {
+                    _altarSlotGlows[i].enabled = true;
+                    _altarSlotGlows[i].color = new Color(1f, 0.95f, 0.35f, 1f);
+                }
+                if (_altarSlotBtns[i] != null)
+                {
+                    _altarSlotBtns[i].transform.localScale = new Vector3(1.26f, 1.26f, 1f);
+                    StartCoroutine(SpawnSparkleBurst(_altarSlotBtns[i].transform.position, 2, "blue"));
+                }
+                yield return new WaitForSeconds(perTileDelay);
             }
-            yield return new WaitForSeconds(0.20f);
+            yield return new WaitForSeconds(0.10f);
 
             // PHASE 2: Real Multi-Frame PopCap Lex Attack Animation (normal attack1 OR epic backflip attack_big!) + Spinning Star Projectile!
             bool bigAttack = outcome.WordResult.Word.Length >= 5 || outcome.DamageDealtToEnemy >= 1.5f;
@@ -879,17 +1264,46 @@ namespace BookwormAdventures.Unity
             _lexAnimY = 0f;
 
             // PHASE 3: Enemy Real PopCap Flinch/Death + Impact Burst + Sparkle Explosion + Heart Shards + Screen Shake!
-            bool heavyHit = outcome.DamageDealtToEnemy >= 1.5f;
-            _audio.PlaySfx(outcome.DamageDealtToEnemy >= 2.0f ? "LargeImpact_01" : "SwordSpearImpact_WithWoosh", 1.0f);
-            StartCoroutine(PlayImpactBurst(_enemySpriteImage.rectTransform.position, heavyHit ? 1.85f : 1.35f));
-            StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position, bigAttack ? 10 : 6, bigAttack ? "red" : "blue"));
-            if (_enemyHearts[0] != null)
-                StartCoroutine(SpawnHeartShardsBurst(_enemyHearts[0].rectTransform.position, Mathf.Clamp(Mathf.CeilToInt(outcome.DamageDealtToEnemy * 2f), 2, 7)));
-            if (heavyHit)
-                StartCoroutine(PlayArenaShake(outcome.DamageDealtToEnemy >= 2.5f ? 14f : 8f, 0.28f));
+            if (outcome.EnemyBlockedShortWord)
+            {
+                _audio.PlaySfx("buzzer", 1.0f);
+                StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position, "IMMUNE! 4+ LETTERS!", new Color(0.95f, 0.72f, 1f)));
+                ShowFloatingBanner("IMMUNE TO 3-LETTER WORDS!", false);
+            }
+            else
+            {
+                bool heavyHit = outcome.DamageDealtToEnemy >= 1.5f;
+                _audio.PlaySfx(outcome.DamageDealtToEnemy >= 2.0f ? "LargeImpact_01" : "SwordSpearImpact_WithWoosh", 1.0f);
+                StartCoroutine(PlayImpactBurst(_enemySpriteImage.rectTransform.position, heavyHit ? 1.85f : 1.35f));
+                StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position, bigAttack ? 10 : 6, bigAttack ? "red" : "blue"));
+                if (_enemyHearts[0] != null)
+                    StartCoroutine(SpawnHeartShardsBurst(_enemyHearts[0].rectTransform.position, Mathf.Clamp(Mathf.CeilToInt(outcome.DamageDealtToEnemy * 2f), 2, 7)));
+                if (heavyHit)
+                    StartCoroutine(PlayArenaShake(outcome.DamageDealtToEnemy >= 2.5f ? 14f : 8f, 0.28f));
 
-            StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position,
-                $"-{outcome.DamageDealtToEnemy:0.##}", new Color(1f, 0.92f, 0.25f)));
+                StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position,
+                    $"-{outcome.DamageDealtToEnemy:0.##}", new Color(1f, 0.92f, 0.25f)));
+            }
+
+            // Trigger Unique Per-Gem Side Effect VFX/SFX!
+            if (outcome.GemEffectsTriggered != null && outcome.GemEffectsTriggered.Count > 0)
+            {
+                string gemMsg = string.Join(" • ", outcome.GemEffectsTriggered);
+                if (gemMsg.Contains("Emerald") || gemMsg.Contains("Diamond"))
+                    _audio.PlaySfx("heal2", 0.9f);
+                else if (gemMsg.Contains("Sapphire"))
+                    _audio.PlaySfx("BoardFrozen_01", 0.95f);
+                else if (gemMsg.Contains("Ruby"))
+                    _audio.PlaySfx("fire1", 0.9f);
+                else if (gemMsg.Contains("Crystal"))
+                    _audio.PlaySfx("purify2", 0.95f);
+                else if (gemMsg.Contains("Amethyst"))
+                    _audio.PlaySfx("weaken3", 0.9f);
+                else if (gemMsg.Contains("Garnet"))
+                    _audio.PlaySfx("PowerUpPotion_02", 0.85f);
+                StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position + new Vector3(0f, 52f, 0f), gemMsg, new Color(0.55f, 0.95f, 1f)));
+                StartCoroutine(SpawnSparkleBurst(_lexSpriteImage.rectTransform.position, 6, "blue"));
+            }
 
             // Select matching PopCap Overkill banner + announcer voice when defeating an enemy!
             int okIdx = Random.Range(0, OverkillPairs.Length);
@@ -899,7 +1313,8 @@ namespace BookwormAdventures.Unity
                 if (okSp != null) _overkillBannerImage.sprite = okSp;
                 StartCoroutine(PopBannerSlam(_overkillBannerImage.rectTransform));
             }
-            ShowFloatingBanner($"{outcome.WordResult.WordPowerLabel}", outcome.EnemyDefeated);
+            if (!outcome.EnemyBlockedShortWord)
+                ShowFloatingBanner($"{outcome.WordResult.WordPowerLabel}", outcome.EnemyDefeated);
 
             if (outcome.WasBonusWord && !outcome.EnemyDefeated)
             {
@@ -915,40 +1330,62 @@ namespace BookwormAdventures.Unity
             UpdateHeartRow(_enemyHearts, _battle.CurrentEnemy.CurrentHealth, _battle.CurrentEnemy.MaxHealth);
             _enemyNameLabelText.text = $"{_battle.CurrentEnemy.Data.name} ({_battle.CurrentEnemy.CurrentHealth:0.##}/{_battle.CurrentEnemy.MaxHealth:0.##})";
 
-            // Trigger enemy's REAL PopCap flinch/death animation + hit flash & knockback!
-            if (_enemyAnim != null)
-                _enemyAnim.PlayOnce(outcome.EnemyDefeated ? "death" : "flinch", fps: 12f, returnToIdle: !outcome.EnemyDefeated);
-
-            _enemySpriteImage.color = new Color(1f, 0.30f, 0.30f, 1f);
-            for (int i = 0; i < 6; i++)
+            if (!outcome.EnemyDefeated)
             {
-                _enemyAnimX = (i % 2 == 0) ? 0.024f : -0.014f;
-                yield return new WaitForSeconds(0.05f);
+                // Enemy survived -> play clean PopCap flinch animation + red flash & knockback shake
+                if (_enemyAnim != null)
+                    _enemyAnim.PlayOnce("flinch", fps: 12f, returnToIdle: true);
+
+                _enemySpriteImage.color = new Color(1f, 0.30f, 0.30f, 1f);
+                for (int i = 0; i < 6; i++)
+                {
+                    _enemyAnimX = (i % 2 == 0) ? 0.024f : -0.014f;
+                    yield return new WaitForSeconds(0.05f);
+                }
+                _enemyAnimX = 0f;
+                _enemySpriteImage.color = Color.white;
+
+                // Refill board with smooth gravity drop-in & gem spawn chime + sparkles!
+                RefreshBattleUI();
+                PlayBoardDropAnimation();
+                if (outcome.WordResult.SpawnedGem != GemType.None)
+                {
+                    _audio.PlaySfx("gemspawn", 0.95f);
+                    StartCoroutine(SpawnSparkleBurst(_altarTilesRowRect.position, 8, "blue"));
+                }
+
+                SetCombatLog(outcome.Message);
+                yield return new WaitForSeconds(0.32f);
             }
-            _enemyAnimX = 0f;
-            _enemySpriteImage.color = Color.white;
-
-            // Refill board with smooth gravity drop-in & gem spawn chime + sparkles!
-            RefreshBattleUI();
-            PlayBoardDropAnimation();
-            if (outcome.WordResult.SpawnedGem != GemType.None)
+            else
             {
-                _audio.PlaySfx("gemspawn", 0.95f);
-                StartCoroutine(SpawnSparkleBurst(_altarTilesRowRect.position, 8, "blue"));
-            }
+                // PHASE 4A: AUTHENTIC FULL POPCAP ENEMY DEATH ANIMATION!
+                // 1. Brief white/red impact shock flash (0.14s) so the hit lands with punch
+                _enemySpriteImage.color = new Color(1f, 0.55f, 0.45f, 1f);
+                _enemyAnimX = 0.022f;
+                yield return new WaitForSeconds(0.07f);
+                _enemySpriteImage.color = Color.white;
+                _enemyAnimX = -0.010f;
+                yield return new WaitForSeconds(0.07f);
+                _enemyAnimX = 0f;
 
-            SetCombatLog(outcome.Message);
-            yield return new WaitForSeconds(0.32f);
+                // 2. Refill board while enemy plays its FULL UNOBSTRUCTED 5-frame PopCap .pam death collapse!
+                RefreshBattleUI();
+                PlayBoardDropAnimation();
+                if (outcome.WordResult.SpawnedGem != GemType.None)
+                {
+                    _audio.PlaySfx("gemspawn", 0.95f);
+                    StartCoroutine(SpawnSparkleBurst(_altarTilesRowRect.position, 8, "blue"));
+                }
+                SetCombatLog(outcome.Message);
 
-            // PHASE 4A: Enemy Defeated -> Enemy Death SFX -> 10-Frame Rising Gravestone + Smoke + Glow + XP Bar Flash + Next Enemy!
-            if (outcome.EnemyDefeated)
-            {
                 _chEnemiesDefeated++;
                 if (_battle.CurrentEnemy != null && _battle.CurrentEnemy.Data != null)
                 {
                     _chXpEarned += _battle.CurrentEnemy.Data.xp;
+                    _hofStats.RecordEnemyDefeated(_battle.CurrentEnemy.Data.id);
                     string deathSfx = GetCreatureDeathSfx(_battle.CurrentEnemy.Data);
-                    if (!string.IsNullOrEmpty(deathSfx)) _audio.PlaySfx(deathSfx, 0.85f);
+                    if (!string.IsNullOrEmpty(deathSfx)) _audio.PlaySfx(deathSfx, 0.92f);
                 }
 
                 _audio.PlaySfx(OverkillPairs[okIdx].voice, 1.0f);
@@ -956,21 +1393,51 @@ namespace BookwormAdventures.Unity
                 StartCoroutine(PlayXpBarFlash(outcome.LeveledUp));
                 if (_lexAnim != null) _lexAnim.PlayOnce("victory", fps: 12f, returnToIdle: true);
 
-                yield return new WaitForSeconds(0.25f);
-                float dt = 0f;
-                while (dt < 0.28f)
+                // Play all 5 .pam death frames cleanly at crisp 7.5 FPS with natural backward tumble knockback!
+                const float deathFps = 7.5f;
+                float deathDur = _enemyAnim != null ? Mathf.Max(0.62f, _enemyAnim.GetClipDuration("death", deathFps)) : 0.65f;
+                if (_enemyAnim != null)
+                    _enemyAnim.PlayOnce("death", fps: deathFps, returnToIdle: false);
+
+                float elapsed = 0f;
+                bool groundThudFired = false;
+                while (elapsed < deathDur)
                 {
-                    dt += Time.deltaTime;
-                    float u = dt / 0.28f;
-                    _enemyAnimY = -0.14f * u;
-                    _enemySpriteImage.color = new Color(1f, 1f, 1f, 1f - u);
+                    elapsed += Time.deltaTime;
+                    float u = Mathf.Clamp01(elapsed / deathDur);
+                    // Natural backward knockback slide (stays planted on arena floor—never clips underground!)
+                    _enemyAnimX = Mathf.Lerp(0f, 0.042f, 1f - Mathf.Pow(1f - u, 2f));
+                    _enemyAnimY = Mathf.Sin(u * Mathf.PI) * 0.025f;
+
+                    // At frame 3-4 (~65% through collapse), enemy slams onto ground -> dust thud & sparkles!
+                    if (!groundThudFired && u >= 0.64f)
+                    {
+                        groundThudFired = true;
+                        StartCoroutine(PlayArenaShake(5f, 0.16f));
+                        StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position - new Vector3(0f, 40f, 0f), 5, "red"));
+                    }
                     yield return null;
                 }
                 _enemyAnimY = 0f;
-                _enemySpriteImage.enabled = false;
 
-                // Full 10-Frame PopCap Gravestone Rising Animation + Billowing Smoke + Ground Glow!
-                yield return StartCoroutine(PlayGravestoneRiseCoroutine());
+                // Brief beat on the fallen pose so player clearly sees the defeated enemy lying on the ground!
+                yield return new WaitForSeconds(0.20f);
+
+                // Clean fade-out right on the ground while the 10-frame PopCap Gravestone & smoke rise simultaneously!
+                StartCoroutine(PlayGravestoneRiseCoroutine());
+                float fadeDur = 0.26f;
+                float ft = 0f;
+                while (ft < fadeDur)
+                {
+                    ft += Time.deltaTime;
+                    float u = Mathf.Clamp01(ft / fadeDur);
+                    _enemySpriteImage.color = new Color(1f, 1f, 1f, 1f - u);
+                    yield return null;
+                }
+                _enemyAnimX = 0f;
+                _enemyAnimY = 0f;
+                _enemySpriteImage.enabled = false;
+                yield return new WaitForSeconds(0.20f);
 
                 if (outcome.DroppedPotion.HasValue)
                 {
@@ -996,12 +1463,43 @@ namespace BookwormAdventures.Unity
                 }
                 else
                 {
-                    yield return new WaitForSeconds(0.55f);
+                    yield return new WaitForSeconds(0.50f);
                 }
 
                 if (_gravestoneImage != null) _gravestoneImage.enabled = false;
                 if (_gravestoneGlowImage != null) _gravestoneGlowImage.enabled = false;
                 if (_gravestoneSmokeImage != null) _gravestoneSmokeImage.enabled = false;
+
+                if (_isArenaMode)
+                {
+                    int speedBonus = 150 + Mathf.RoundToInt(_arenaTimeLeft * 5f);
+                    _arenaScore += speedBonus;
+                    _arenaTimeLeft = Mathf.Min(_arenaTimeMax, _arenaTimeLeft + 18f);
+                    _audio.PlaySfx("chaching", 0.95f);
+                    StartCoroutine(PlayFloatingDamage(_lexSpriteImage.rectTransform.position, $"+18s  +{speedBonus} PTS!", new Color(1f, 0.92f, 0.25f)));
+                    _arenaWaveIdx++;
+                    if (_arenaWaveIdx < _arenaRoster.Count)
+                    {
+                        var nextArena = _arenaRoster[_arenaWaveIdx];
+                        yield return StartCoroutine(AnimateMiniMapAndArenaAdvanceCoroutine(_arenaWaveIdx - 1, _arenaWaveIdx, _arenaRoster.Count, nextArena));
+                        _enemySpriteImage.enabled = true;
+                        _enemySpriteImage.color = Color.white;
+                        _battle.StartEncounter(nextArena);
+                        if (_enemyAnim != null)
+                            _enemyAnim.LoadCharacter(nextArena.id, _db, _db.GetEnemySprite(nextArena), forceResetIdle: true);
+                        SetCombatLog($"ARENA CHAMPION {_arenaWaveIdx + 1}/{_arenaRoster.Count} — Defeat {nextArena.name}!");
+                        RefreshBattleUI();
+                        yield return StartCoroutine(SlideEnemyInCoroutine());
+                        yield return StartCoroutine(CheckSpecialBossSplashCoroutine(nextArena));
+                        _isBusyAnimating = false;
+                        yield break;
+                    }
+                    else
+                    {
+                        EndArenaRun(true);
+                        yield break;
+                    }
+                }
 
                 if (_campaign.AdvanceWave())
                 {
@@ -1018,9 +1516,19 @@ namespace BookwormAdventures.Unity
                     _enemySpriteImage.enabled = true;
                     _enemySpriteImage.color = Color.white;
                     _battle.StartEncounter(next);
+                    if (_enemyAnim != null)
+                        _enemyAnim.LoadCharacter(next.id, _db, _db.GetEnemySprite(next), forceResetIdle: true);
                     SetCombatLog($"Wave {currWave + 1}/{totalW} — Defeat {next.name}!");
                     RefreshBattleUI();
                     yield return StartCoroutine(SlideEnemyInCoroutine());
+                    yield return StartCoroutine(CheckSpecialBossSplashCoroutine(next));
+
+                    // Play Boss Story Dialog if this wave is the Chapter Boss!
+                    if (_storyDialog != null && (currWave == totalW - 1 || next.isBoss))
+                    {
+                        string bossDlgId = $"B{_campaign.CurrentBookIndex}_C{_campaign.CurrentChapterIndex}_BOSS";
+                        yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine(bossDlgId));
+                    }
                 }
                 else
                 {
@@ -1040,7 +1548,12 @@ namespace BookwormAdventures.Unity
                     _audio.PlaySfx("crowdcheer", 0.9f);
                     _audio.PlaySfx("firework1", 0.85f);
                     ShowFloatingBanner("CHAPTER COMPLETE!", true);
-                    yield return new WaitForSeconds(1.1f);
+                    yield return new WaitForSeconds(1.0f);
+
+                    // Play PopCap Chapter Victory Story Dialog & Treasure Chest Unlock Celebration!
+                    if (_storyDialog != null)
+                        yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine($"B{completedBk}_C{completedCh}_WIN"));
+                    yield return StartCoroutine(ShowTreasureUnlockCoroutine(completedBk, completedCh));
 
                     int nextCh = (completedCh + 1) % _campaign.CurrentBook.chapters.Length;
                     int nextBk = completedBk + (nextCh == 0 ? 1 : 0);
@@ -1059,17 +1572,38 @@ namespace BookwormAdventures.Unity
                 yield break;
             }
 
-            // PHASE 4B: Enemy Counter-Attack Sequence!
-            if (outcome.DamageDealtToLex > 0 || !string.IsNullOrEmpty(outcome.EnemyAttackName))
+            // PHASE 4B: Enemy Counter-Attack Sequence (or Frozen/Stunned Skip + Burn/Regen feedback!)
+            if (outcome.EnemySkippedTurnFrozen)
+            {
+                _audio.PlaySfx("BoardFrozen_01", 0.9f);
+                StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position, "STUNNED / FROZEN!", new Color(0.45f, 0.90f, 1f)));
+                yield return new WaitForSeconds(0.55f);
+            }
+            else if (outcome.DamageDealtToLex > 0 || !string.IsNullOrEmpty(outcome.EnemyAttackName))
             {
                 yield return StartCoroutine(PlayEnemyCounterAttackCoroutine(outcome));
+            }
+
+            if (outcome.EnemyBurnDamageTaken > 0f && _battle.CurrentEnemy != null)
+            {
+                _audio.PlaySfx("fire1", 0.75f);
+                StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position, 5, "red"));
+                StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position, $"-{outcome.EnemyBurnDamageTaken:0.##} BURN!", new Color(1f, 0.50f, 0.15f)));
+            }
+            if (outcome.EnemyPassiveRegenAmount > 0f && _battle.CurrentEnemy != null && !_battle.CurrentEnemy.IsDead)
+            {
+                _audio.PlaySfx("heal2", 0.7f);
+                StartCoroutine(SpawnSparkleBurst(_enemySpriteImage.rectTransform.position, 5, "blue"));
+                StartCoroutine(PlayFloatingDamage(_enemySpriteImage.rectTransform.position, $"+{outcome.EnemyPassiveRegenAmount:0.##} REGEN!", new Color(0.42f, 1f, 0.55f)));
             }
 
             if (outcome.LexDefeated)
             {
                 _audio.PlaySfx("buzzer", 0.95f);
                 SetCombatLog("Lex fell! Returning to Chapter Map (XP preserved).");
-                yield return new WaitForSeconds(1.2f);
+                yield return new WaitForSeconds(0.8f);
+                if (_storyDialog != null)
+                    yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine("LEX_DEFEATED"));
                 _isBusyAnimating = false;
                 ShowScreen(GameScreen.BookMap);
                 yield break;
@@ -1173,6 +1707,16 @@ namespace BookwormAdventures.Unity
                             break;
                         case "DamageMultiplierEffect":
                             _audio.PlaySfx("PowerDown_01", 0.95f);
+                            break;
+                        case "StealTileEffect":
+                            _audio.PlaySfx("warpout", 0.95f);
+                            StartCoroutine(PlayElementalFlash(new Color(0.75f, 0.25f, 0.95f, 0.36f)));
+                            StartCoroutine(PlayFloatingDamage(_altarTilesRowRect.position, "GEM HEIST!", new Color(1f, 0.45f, 0.95f)));
+                            break;
+                        case "VowelToConsonantEffect":
+                            _audio.PlaySfx("weaken3", 0.95f);
+                            StartCoroutine(PlayElementalFlash(new Color(0.65f, 0.25f, 0.85f, 0.36f)));
+                            StartCoroutine(PlayFloatingDamage(_altarTilesRowRect.position, "CURSED TILE!", new Color(0.95f, 0.55f, 1f)));
                             break;
                     }
                 }
@@ -1624,6 +2168,13 @@ namespace BookwormAdventures.Unity
         {
             _audio.PlaySfx("click1", 0.9f);
             if (_chapterCompleteOverlay != null) _chapterCompleteOverlay.SetActive(false);
+            if (_isArenaMode)
+            {
+                _isArenaMode = false;
+                ShowScreen(GameScreen.MainMenu);
+                if (_hofOverlay != null) _hofOverlay.Open();
+                return;
+            }
             _selectedBookIdx = _pendingNextBookAfterVictory;
             _selectedChapterIdx = _pendingNextChAfterVictory;
             if (_pendingNextBookAfterVictory == _pendingCompletedBookAfterVictory && _pendingCompletedChAfterVictory >= 0)
@@ -1981,7 +2532,7 @@ namespace BookwormAdventures.Unity
                 _enemyInfoTitleText.text = $"{d.name}{tags}";
 
                 var sb = new System.Text.StringBuilder();
-                sb.AppendLine($"HP: {e.CurrentHealth:0.##} / {e.MaxHealth:0.##}   |   Reward: +{d.xp} XP");
+                sb.AppendLine($"HP: {e.CurrentHealth:0.##} / {e.MaxHealth:0.##}   |   Reward: +{Mathf.Max(1, d.xp)} XP");
                 if (d.traits != null && d.traits.Length > 0)
                     sb.AppendLine($"Traits: {string.Join(", ", d.traits)}");
                 if (e.StatusEffects.Count > 0)
@@ -2053,9 +2604,9 @@ namespace BookwormAdventures.Unity
                     : "Standard Strike";
                 _pauseEnemyInfoText.text =
                     $"CURRENT FOE: {e.name}\n" +
-                    $"HP: {_battle.CurrentEnemy.CurrentHealth:0.##}/{e.maxHealth:0.##}   |   XP Reward: {e.xp}\n" +
+                    $"HP: {_battle.CurrentEnemy.CurrentHealth:0.##}/{e.maxHealth:0.##}   |   XP Reward: {Mathf.Max(1, e.xp)}\n" +
                     $"Attacks: {atkNames}";
-                _pauseAudioBtnText.text = _audio.IsMuted ? "SOUND & MUSIC: OFF" : "SOUND & MUSIC: ON";
+                if (_pauseAudioBtnText != null) _pauseAudioBtnText.text = "OPTIONS & VOLUME";
             }
         }
 
@@ -2096,72 +2647,340 @@ namespace BookwormAdventures.Unity
             BuildPauseMenuDialog(_safeAreaRoot);
             BuildLevelUpOverlay(_safeAreaRoot);
             BuildChapterCompleteOverlay(_safeAreaRoot);
+            BuildBossSplashOverlay(_safeAreaRoot);
+            BuildTreasureUnlockOverlay(_safeAreaRoot);
+
             _mini = gameObject.AddComponent<MiniGames>();
-            _mini.Build(_safeAreaRoot, _db, _audio, _font, () => ShowScreen(GameScreen.MainMenu));
+            _mini.Build(_safeAreaRoot, _db, _audio, _font, () =>
+            {
+                if (_mapScreen != null && _mapScreen.activeSelf)
+                {
+                    _audio.PlayBgm("bgm_map", 0.36f);
+                    RefreshMapUI();
+                }
+                else ShowScreen(GameScreen.MainMenu);
+            }, OnMiniGameFinishedReward);
+
+            _storyDialog = gameObject.AddComponent<StoryDialogOverlay>();
+            _storyDialog.Build(_safeAreaRoot, _db, _audio, _font);
+
+            _tome = gameObject.AddComponent<TomeOfKnowledgeOverlay>();
+            _tome.Build(_safeAreaRoot, _db, _audio, _font, _lex, _campaign, _hofStats, _storyDialog,
+                () => _completedChapters.Count, () => ShowScreen(GameScreen.MainMenu));
+
+            _hofOverlay = gameObject.AddComponent<HallOfFameOverlay>();
+            _hofOverlay.Build(_safeAreaRoot, _db, _audio, _font, _lex, _hofStats,
+                () => _completedChapters.Count,
+                () => ShowScreen(GameScreen.MainMenu),
+                StartArenaMode,
+                () => _mini.Open());
+
+            _optionsOverlay = gameObject.AddComponent<OptionsAndHelpOverlay>();
+            _optionsOverlay.Build(_safeAreaRoot, _db, _audio, _font);
+
+            var curtainHost = new GameObject("CurtainTransitionController");
+            curtainHost.transform.SetParent(transform, false);
+            _curtains = curtainHost.AddComponent<CurtainTransitionOverlay>();
+            _curtains.Build(_safeAreaRoot, _db, _font);
+
+            _loadingScreen = gameObject.AddComponent<LoadingScreenOverlay>();
+            _loadingScreen.Build(_safeAreaRoot, _db, _audio, _font, _curtains, () => { });
+            BuildReallyQuitOverlay(_safeAreaRoot);
+            BuildChangeUserOverlay(_safeAreaRoot);
+        }
+
+        private void DismissTitleSplash()
+        {
+            if (_loadingScreen != null) _loadingScreen.ForceClose();
+        }
+
+        private void BuildReallyQuitOverlay(Transform root)
+        {
+            _reallyQuitOverlay = CreatePanel("ReallyQuitOverlay", root, new Color(0f, 0f, 0f, 0.72f));
+            StretchFull(_reallyQuitOverlay.GetComponent<RectTransform>());
+
+            var box = CreatePanel("QuitBox", _reallyQuitOverlay.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            SetRect(box.GetComponent<RectTransform>(), new Vector2(0.22f, 0.12f), new Vector2(0.78f, 0.88f));
+
+            var qBanner = CreatePanel("QuitBanner", _reallyQuitOverlay.transform, Color.white, _db.GetSprite("MainMenu/reallyquit_banner"));
+            qBanner.GetComponent<Image>().preserveAspect = true;
+            SetRect(qBanner.GetComponent<RectTransform>(), new Vector2(0.32f, 0.72f), new Vector2(0.68f, 0.90f));
+
+            var weepy = CreatePanel("WeepyLex", box.transform, Color.white, _db.GetSprite("MainMenu/reallyquit_weepy"));
+            weepy.GetComponent<Image>().preserveAspect = true;
+            SetRect(weepy.GetComponent<RectTransform>(), new Vector2(0.14f, 0.30f), new Vector2(0.46f, 0.76f));
+
+            var msg = CreateText("QuitMsg", box.transform, 19, TextAnchor.MiddleLeft, new Color(0.18f, 0.07f, 0.02f));
+            msg.fontStyle = FontStyle.Bold;
+            msg.text = "Are you sure you want to leave the Great Library?\n\nLex will miss you!";
+            SetRect(msg.rectTransform, new Vector2(0.48f, 0.32f), new Vector2(0.86f, 0.74f));
+
+            var btnSp = _db.GetSprite("Sliced/dialog_btn_normal");
+            var stayBtn = CreateStyledButton("StayBtn", box.transform, "KEEP PLAYING!", () =>
+            {
+                _audio.PlaySfx("v_giggle1", 0.9f);
+                _reallyQuitOverlay.SetActive(false);
+            }, btnSp, new Color(0.20f, 0.58f, 0.22f), 18);
+            SetRect(stayBtn.GetComponent<RectTransform>(), new Vector2(0.15f, 0.14f), new Vector2(0.49f, 0.26f));
+
+            var quitBtn = CreateStyledButton("ConfirmQuitBtn", box.transform, "QUIT GAME", () =>
+            {
+                _audio.PlaySfx("v_quit", 0.9f);
+                SaveProgress();
+                Application.Quit();
+                _reallyQuitOverlay.SetActive(false);
+            }, btnSp, new Color(0.58f, 0.18f, 0.16f), 18);
+            SetRect(quitBtn.GetComponent<RectTransform>(), new Vector2(0.51f, 0.14f), new Vector2(0.85f, 0.26f));
+
+            _reallyQuitOverlay.SetActive(false);
+        }
+
+        private void BuildChangeUserOverlay(Transform root)
+        {
+            _changeUserOverlay = CreatePanel("ChangeUserOverlay", root, new Color(0f, 0f, 0f, 0.72f));
+            StretchFull(_changeUserOverlay.GetComponent<RectTransform>());
+
+            var box = CreatePanel("UserBox", _changeUserOverlay.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            SetRect(box.GetComponent<RectTransform>(), new Vector2(0.25f, 0.20f), new Vector2(0.75f, 0.80f));
+
+            var hdr = CreateText("UserHdr", box.transform, 20, TextAnchor.MiddleCenter, new Color(0.22f, 0.08f, 0.02f));
+            hdr.fontStyle = FontStyle.Bold;
+            hdr.text = "WHO ARE YOU?";
+            SetRect(hdr.rectTransform, new Vector2(0.18f, 0.80f), new Vector2(0.82f, 0.95f));
+
+            var prompt = CreateText("UserPrompt", box.transform, 17, TextAnchor.MiddleCenter, new Color(0.18f, 0.07f, 0.02f));
+            prompt.fontStyle = FontStyle.Bold;
+            prompt.text = "Enter your Adventurer Name:";
+            SetRect(prompt.rectTransform, new Vector2(0.16f, 0.58f), new Vector2(0.84f, 0.72f));
+
+            var entryGo = CreatePanel("UserEntry", box.transform, Color.white, _db.GetSprite("Root/dialog_userentry"));
+            SetRect(entryGo.GetComponent<RectTransform>(), new Vector2(0.18f, 0.38f), new Vector2(0.82f, 0.54f));
+            var entryTxt = CreateText("EntryText", entryGo.transform, 22, TextAnchor.MiddleCenter, new Color(0.12f, 0.05f, 0.02f));
+            entryTxt.fontStyle = FontStyle.Bold;
+            SetRect(entryTxt.rectTransform, new Vector2(0.06f, 0.10f), new Vector2(0.94f, 0.90f));
+            _userNameInput = entryGo.AddComponent<InputField>();
+            _userNameInput.textComponent = entryTxt;
+            _userNameInput.characterLimit = 16;
+            _userNameInput.text = PlayerPrefs.GetString("BWA_PlayerName", "Player");
+
+            var btnSp = _db.GetSprite("Sliced/dialog_btn_normal");
+            var okBtn = CreateStyledButton("UserOkBtn", box.transform, "SAVE NAME", () =>
+            {
+                string nm = string.IsNullOrWhiteSpace(_userNameInput.text) ? "Player" : _userNameInput.text.Trim();
+                PlayerPrefs.SetString("BWA_PlayerName", nm);
+                PlayerPrefs.Save();
+                if (_menuPlayerNameText != null) _menuPlayerNameText.text = nm;
+                _audio.PlaySfx("click1", 0.85f);
+                _changeUserOverlay.SetActive(false);
+            }, btnSp, new Color(0.18f, 0.56f, 0.22f), 17);
+            SetRect(okBtn.GetComponent<RectTransform>(), new Vector2(0.18f, 0.15f), new Vector2(0.49f, 0.29f));
+
+            var cancelBtn = CreateStyledButton("UserCancelBtn", box.transform, "CANCEL", () =>
+            {
+                _audio.PlaySfx("click2", 0.8f);
+                _changeUserOverlay.SetActive(false);
+            }, btnSp, new Color(0.54f, 0.22f, 0.16f), 17);
+            SetRect(cancelBtn.GetComponent<RectTransform>(), new Vector2(0.51f, 0.15f), new Vector2(0.82f, 0.29f));
+
+            _changeUserOverlay.SetActive(false);
         }
 
         private void BuildMainMenuScreen(Transform root)
         {
-            _menuScreen = CreatePanel("MainMenuScreen", root, Color.white, _db.GetArenaSprite(0, 0));
+            _menuScreen = CreatePanel("MainMenuScreen", root, new Color(0.14f, 0.03f, 0.03f));
             StretchFull(_menuScreen.GetComponent<RectTransform>());
 
-            var scrollBack = CreatePanel("ScrollBack", _menuScreen.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_scrollback"));
-            SetRect(scrollBack.GetComponent<RectTransform>(), new Vector2(0.18f, 0.06f), new Vector2(0.84f, 0.96f));
-            scrollBack.GetComponent<Image>().preserveAspect = true;
+            // Official PopCap Widescreen Crimson Velvet Side Curtains seamlessly meeting the 4:3 village across 16:9 & 20:9!
+            var curtainL = CreatePanel("MenuCurtainL", _menuScreen.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
+            SetRect(curtainL.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(0.28f, 1f));
+            var curtainR = CreatePanel("MenuCurtainR", _menuScreen.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
+            SetRect(curtainR.GetComponent<RectTransform>(), new Vector2(0.72f, 0f), new Vector2(1f, 1f));
 
-            var scroll = CreatePanel("Scroll", _menuScreen.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_scroll"));
-            SetRect(scroll.GetComponent<RectTransform>(), new Vector2(0.22f, 0.12f), new Vector2(0.80f, 0.92f));
-            scroll.GetComponent<Image>().preserveAspect = true;
+            // Authentic 4:3 PopCap Starting Screen Village Stage (`MainMenu/mainmenu_bg`, 800x600!)
+            var village = CreatePanel("MainMenuVillage", _menuScreen.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_bg"));
+            var vRt = village.GetComponent<RectTransform>();
+            vRt.anchorMin = new Vector2(0.5f, 0f);
+            vRt.anchorMax = new Vector2(0.5f, 1f);
+            vRt.pivot = new Vector2(0.5f, 0.5f);
+            vRt.offsetMin = Vector2.zero;
+            vRt.offsetMax = Vector2.zero;
+            var arf = village.AddComponent<AspectRatioFitter>();
+            arf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            arf.aspectRatio = 800f / 600f;
 
-            var title = CreateText("Title", _menuScreen.transform, 46, TextAnchor.MiddleCenter, new Color(1f, 0.88f, 0.22f));
-            title.fontStyle = FontStyle.Bold;
-            title.text = "BOOKWORM ADVENTURES";
-            AddOutline(title.gameObject, new Color(0.25f, 0.09f, 0.02f));
-            SetRect(title.rectTransform, new Vector2(0.14f, 0.74f), new Vector2(0.86f, 0.88f));
+            // Official PopCap "BOOKWORM ADVENTURES" Title Logo + "Deluxe" Badge!
+            var titleArt = CreatePanel("MainTitleArt", village.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_title"));
+            titleArt.GetComponent<Image>().preserveAspect = true;
+            titleArt.GetComponent<Image>().raycastTarget = false;
+            SetRect(titleArt.GetComponent<RectTransform>(), new Vector2(0.11f, 0.72f), new Vector2(0.89f, 0.99f));
 
-            var deluxe = CreatePanel("DeluxeBadge", _menuScreen.transform, Color.white, _db.GetSprite("MainMenu/deluxe"));
+            var deluxe = CreatePanel("DeluxeBadge", village.transform, Color.white, _db.GetSprite("MainMenu/deluxe"));
             deluxe.GetComponent<Image>().preserveAspect = true;
-            SetRect(deluxe.GetComponent<RectTransform>(), new Vector2(0.38f, 0.65f), new Vector2(0.62f, 0.75f));
+            deluxe.GetComponent<Image>().raycastTarget = false;
+            SetRect(deluxe.GetComponent<RectTransform>(), new Vector2(0.67f, 0.695f), new Vector2(0.87f, 0.785f));
 
-            var lexMenu = CreatePanel("LexMascot", _menuScreen.transform, Color.white, _db.GetLexPose("victory"));
+            // Player Name inside the painted "Welcome Back," speech bubble + "If this is not you, click here." button!
+            _menuPlayerNameText = CreateText("PlayerNameText", village.transform, 19, TextAnchor.MiddleCenter, new Color(0.10f, 0.22f, 0.52f));
+            _menuPlayerNameText.fontStyle = FontStyle.Bold;
+            _menuPlayerNameText.text = PlayerPrefs.GetString("BWA_PlayerName", "Player");
+            _menuPlayerNameText.raycastTarget = false;
+            SetRect(_menuPlayerNameText.rectTransform, new Vector2(0.36f, 0.635f), new Vector2(0.64f, 0.698f));
+
+            var clickHereGo = CreatePanel("ChangeUserBtn", village.transform, Color.white, _db.GetSprite("Sliced/mm_clickhere_0"));
+            var chImg = clickHereGo.GetComponent<Image>();
+            chImg.preserveAspect = true;
+            SetRect(chImg.rectTransform, new Vector2(0.365f, 0.598f), new Vector2(0.635f, 0.635f));
+            var chBtn = clickHereGo.AddComponent<Button>();
+            chBtn.targetGraphic = chImg;
+            chBtn.transition = Selectable.Transition.SpriteSwap;
+            chBtn.spriteState = new SpriteState { highlightedSprite = _db.GetSprite("Sliced/mm_clickhere_1"), pressedSprite = _db.GetSprite("Sliced/mm_clickhere_2") };
+            chBtn.onClick.AddListener(() =>
+            {
+                _audio.PlaySfx("click1", 0.8f);
+                if (_userNameInput != null) _userNameInput.text = PlayerPrefs.GetString("BWA_PlayerName", "Player");
+                if (_changeUserOverlay != null) { _changeUserOverlay.transform.SetAsLastSibling(); _changeUserOverlay.SetActive(true); }
+            });
+
+            // Animated Lex standing center lawn right below the Welcome Back speech bubble!
+            var lexMenu = CreatePanel("LexMascot", village.transform, Color.white, _db.GetLexPose("idle"));
             lexMenu.GetComponent<Image>().preserveAspect = true;
-            SetRect(lexMenu.GetComponent<RectTransform>(), new Vector2(0.02f, 0.08f), new Vector2(0.30f, 0.68f));
+            SetRect(lexMenu.GetComponent<RectTransform>(), new Vector2(0.415f, 0.32f), new Vector2(0.585f, 0.56f));
             var menuLexAnim = lexMenu.AddComponent<PopCapSpriteAnimator>();
             menuLexAnim.Initialize(lexMenu.GetComponent<Image>());
-            menuLexAnim.LoadCharacter("Lex", _db, _db.GetLexPose("victory"));
-
-            var medusaMenu = CreatePanel("MedusaMascot", _menuScreen.transform, Color.white, _db.GetSprite("AssembledCharacters/Medusa"));
-            medusaMenu.GetComponent<Image>().preserveAspect = true;
-            SetRect(medusaMenu.GetComponent<RectTransform>(), new Vector2(0.70f, 0.08f), new Vector2(0.98f, 0.72f));
-            var menuMedusaAnim = medusaMenu.AddComponent<PopCapSpriteAnimator>();
-            menuMedusaAnim.Initialize(medusaMenu.GetComponent<Image>());
-            menuMedusaAnim.LoadCharacter("Medusa", _db, _db.GetSprite("AssembledCharacters/Medusa"));
-
-            var advBtn = CreateStyledButton("AdventureBtn", _menuScreen.transform, "ADVENTURE MODE", () =>
+            menuLexAnim.LoadCharacter("Lex", _db, _db.GetLexPose("idle"), forceResetIdle: true);
+            var lexMenuBtn = lexMenu.AddComponent<Button>();
+            lexMenuBtn.transition = Selectable.Transition.None;
+            lexMenuBtn.onClick.AddListener(() =>
             {
-                _audio.PlaySfx("v_adventure", 1.0f);
-                ShowScreen(GameScreen.BookMap);
-            }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.75f, 0.22f, 0.12f), 24);
-            SetRect(advBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.45f), new Vector2(0.68f, 0.58f));
+                _audio.PlaySfx("v_giggle1", 0.95f);
+                menuLexAnim.PlayOnce("victory", 12f, true);
+            });
 
-            var quickBtn = CreateStyledButton("QuickBattleBtn", _menuScreen.transform, "PLAY CHAPTER 1 NOW", () =>
+            // === ALL 8 AUTHENTIC POPCAP VILLAGE LANDMARKS (PIXEL-EXACT COORDINATES ON 800x600!) ===
+            // 1. ADVENTURE (Great Library, upper-left)
+            CreateVillageLandmark(village.transform, "AdventureBtn",
+                "MainMenu/mainmenu_adv_over", new Vector2(0.1663f, 0.3533f), new Vector2(0.4062f, 0.6200f),
+                "MainMenu/mainmenu_adventure", new Vector2(0.195f, 0.335f), new Vector2(0.390f, 0.382f),
+                () =>
+                {
+                    if (_curtains != null && _curtains.IsTransitioning) return;
+                    _audio.PlaySfx("v_adventure", 1.0f);
+                    if (_curtains != null) _curtains.PlayTransition(() => ShowScreen(GameScreen.BookMap), false);
+                    else ShowScreen(GameScreen.BookMap);
+                });
+
+            // 2. ARENA (Golden Colosseum, upper-right)
+            CreateVillageLandmark(village.transform, "ArenaModeBtn",
+                "MainMenu/mainmenu_arena_over", new Vector2(0.6050f, 0.3600f), new Vector2(0.8438f, 0.6200f),
+                "MainMenu/mainmenu_arena", new Vector2(0.655f, 0.338f), new Vector2(0.790f, 0.385f),
+                () =>
+                {
+                    if (_curtains != null && _curtains.IsTransitioning) return;
+                    _audio.PlaySfx("v_arena", 1.0f);
+                    if (_curtains != null)
+                        _curtains.PlayTransition(StartArenaMode, true, $"Entering the Timed Arena...\n\n{CurtainTransitionOverlay.GetRandomTip()}", 0.42f);
+                    else StartArenaMode();
+                });
+
+            // 3. MINI-GAMES (Moxie's Purple Tent, mid-left)
+            CreateVillageLandmark(village.transform, "MiniGamesBtn",
+                "MainMenu/mainmenu_mini_over", new Vector2(0.0563f, 0.2067f), new Vector2(0.2288f, 0.4783f),
+                "MainMenu/mainmenu_minigames", new Vector2(0.045f, 0.192f), new Vector2(0.240f, 0.242f),
+                () =>
+                {
+                    if (_curtains != null && _curtains.IsTransitioning) return;
+                    _audio.PlaySfx("click1", 0.9f);
+                    if (_curtains != null)
+                        _curtains.PlayTransition(() => _mini.Open(), true, "Entering Moxie's Tent...\n\nPlay Word Master, Letter Rip & Link 'n Spell to earn bonus potions!", 0.38f);
+                    else _mini.Open();
+                });
+
+            // 4. HALL OF FAME (Golden Trophy Podium, mid-right)
+            CreateVillageLandmark(village.transform, "HallOfFameBtn",
+                "MainMenu/mainmenu_hs_over", new Vector2(0.7262f, 0.1750f), new Vector2(0.9663f, 0.4067f),
+                "MainMenu/mainmenu_highscores", new Vector2(0.725f, 0.170f), new Vector2(0.965f, 0.225f),
+                () => { _hofOverlay.Open(); });
+
+            // 5. OPTIONS (Wooden Toolbox, bottom-left)
+            CreateVillageLandmark(village.transform, "OptionsBtn",
+                "MainMenu/mainmenu_options_over", new Vector2(0.0325f, 0.0133f), new Vector2(0.2263f, 0.2050f),
+                "MainMenu/mainmenu_options", new Vector2(0.055f, 0.015f), new Vector2(0.205f, 0.065f),
+                () => { _optionsOverlay.OpenOptions(); });
+
+            // 6. QUIT GAME (Old Boot, bottom-right -> opens Weepy Lex "Really Quit?" modal!)
+            CreateVillageLandmark(village.transform, "QuitBtn",
+                "MainMenu/mainmenu_quit_over", new Vector2(0.7863f, 0.0033f), new Vector2(0.9938f, 0.2050f),
+                "MainMenu/mainmenu_quitgame", new Vector2(0.790f, 0.015f), new Vector2(0.985f, 0.065f),
+                () =>
+                {
+                    _audio.PlaySfx("v_dontleaveme", 0.95f);
+                    if (_reallyQuitOverlay != null) { _reallyQuitOverlay.transform.SetAsLastSibling(); _reallyQuitOverlay.SetActive(true); }
+                });
+
+            // 7. TOME OF KNOWLEDGE (Glowing Open Golden Book — bottom center on cobblestone path!)
+            var tomeGo = CreatePanel("TomeBtn", village.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_tome"));
+            var tomeImg = tomeGo.GetComponent<Image>();
+            tomeImg.preserveAspect = true;
+            SetRect(tomeImg.rectTransform, new Vector2(0.395f, 0.055f), new Vector2(0.605f, 0.295f));
+            var tomeBtn = tomeGo.AddComponent<Button>();
+            tomeBtn.targetGraphic = tomeImg;
+            tomeBtn.transition = Selectable.Transition.SpriteSwap;
+            tomeBtn.spriteState = new SpriteState
             {
-                _audio.PlaySfx("v_go", 1.0f);
-                StartChapterBattle(0, 0);
-            }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.18f, 0.55f, 0.26f), 24);
-            SetRect(quickBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.29f), new Vector2(0.68f, 0.41f));
+                highlightedSprite = _db.GetSprite("MainMenu/mainmenu_tome_over"),
+                pressedSprite = _db.GetSprite("MainMenu/mainmenu_tome_over")
+            };
+            tomeBtn.onClick.AddListener(() => _tome.Open());
+            var tomeLbl = CreatePanel("TomeLbl", village.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_tomeofknowledge"));
+            tomeLbl.GetComponent<Image>().preserveAspect = true;
+            tomeLbl.GetComponent<Image>().raycastTarget = false;
+            SetRect(tomeLbl.GetComponent<RectTransform>(), new Vector2(0.415f, 0.012f), new Vector2(0.585f, 0.075f));
 
-            var miniBtn = CreateStyledButton("MiniGamesBtn", _menuScreen.transform, "MINI-GAMES", () =>
+            // 8. CLIPS & GIGGLES (Official PopCap Film Reel beside Tome -> jumps directly to Story Cutscene Theater!)
+            var reelGo = CreatePanel("ClipsReelBtn", village.transform, Color.white, _db.GetSprite("MainMenu/mm_filmreel_idle"));
+            var reelImg = reelGo.GetComponent<Image>();
+            reelImg.preserveAspect = true;
+            SetRect(reelImg.rectTransform, new Vector2(0.245f, 0.065f), new Vector2(0.380f, 0.220f));
+            var reelBtn = reelGo.AddComponent<Button>();
+            reelBtn.targetGraphic = reelImg;
+            reelBtn.transition = Selectable.Transition.SpriteSwap;
+            reelBtn.spriteState = new SpriteState
             {
-                _audio.PlaySfx("click1", 0.9f);
-                _mini.Open();
-            }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.20f, 0.35f, 0.62f), 24);
-            SetRect(miniBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.14f), new Vector2(0.68f, 0.26f));
+                highlightedSprite = _db.GetSprite("MainMenu/mm_filmreel_over"),
+                pressedSprite = _db.GetSprite("MainMenu/mm_filmreel_down")
+            };
+            reelBtn.onClick.AddListener(() => _tome.OpenToTab(4));
+            var reelLbl = CreatePanel("ClipsLbl", village.transform, Color.white, _db.GetSprite("MainMenu/clipsandgiggles"));
+            reelLbl.GetComponent<Image>().preserveAspect = true;
+            reelLbl.GetComponent<Image>().raycastTarget = false;
+            SetRect(reelLbl.GetComponent<RectTransform>(), new Vector2(0.240f, 0.014f), new Vector2(0.385f, 0.078f));
+        }
 
-            var touchNote = CreateText("TouchHint", _menuScreen.transform, 17, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.78f));
-            touchNote.text = "Tap OR Drag your finger across tiles to spell!  (167,624 Words | 3 Books | 155 Enemies)";
-            AddOutline(touchNote.gameObject, Color.black);
-            SetRect(touchNote.rectTransform, new Vector2(0.08f, 0.01f), new Vector2(0.92f, 0.09f));
+        private void CreateVillageLandmark(Transform parent, string name, string overSprite, Vector2 ovMin, Vector2 ovMax,
+            string labelSprite, Vector2 lblMin, Vector2 lblMax, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = CreatePanel(name, parent, Color.white, _db.GetSprite(overSprite));
+            var img = go.GetComponent<Image>();
+            SetRect(img.rectTransform, ovMin, ovMax);
+            var btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
+            btn.transition = Selectable.Transition.ColorTint;
+            btn.colors = new ColorBlock
+            {
+                normalColor = new Color(1f, 1f, 1f, 0.0f),
+                highlightedColor = new Color(1f, 1f, 1f, 1f),
+                pressedColor = new Color(1f, 0.94f, 0.72f, 1f),
+                selectedColor = new Color(1f, 1f, 1f, 0.85f),
+                disabledColor = new Color(1f, 1f, 1f, 0f),
+                colorMultiplier = 1f,
+                fadeDuration = 0.08f
+            };
+            btn.onClick.AddListener(onClick);
+
+            var lbl = CreatePanel(name + "_Lbl", parent, Color.white, _db.GetSprite(labelSprite));
+            lbl.GetComponent<Image>().preserveAspect = true;
+            lbl.GetComponent<Image>().raycastTarget = false;
+            SetRect(lbl.GetComponent<RectTransform>(), lblMin, lblMax);
         }
 
         private void BuildBookMapScreen(Transform root)
@@ -2175,8 +2994,10 @@ namespace BookwormAdventures.Unity
 
             var backBtn = CreateImageButton("BackToMenu", topBar.transform, _db.GetSprite("Sliced/btn_back_normal"), () =>
             {
+                if (_curtains != null && _curtains.IsTransitioning) return;
                 _audio.PlaySfx("click1", 0.8f);
-                ShowScreen(GameScreen.MainMenu);
+                if (_curtains != null) _curtains.PlayTransition(() => ShowScreen(GameScreen.MainMenu), false);
+                else ShowScreen(GameScreen.MainMenu);
             });
             SetRect(backBtn.GetComponent<RectTransform>(), new Vector2(0.015f, 0.14f), new Vector2(0.13f, 0.86f));
 
@@ -2199,12 +3020,26 @@ namespace BookwormAdventures.Unity
             _mapBgImage = mapCanvasGo.GetComponent<Image>();
             SetRect(mapCanvasGo.GetComponent<RectTransform>(), new Vector2(0.015f, 0.03f), new Vector2(0.645f, 0.855f));
 
-            // PopCap Book Title Banner at top of map
+            // PopCap Book Title Banner at top of map + Moxie's Bonus Mini-Game Tent (`MiniGames/bonustent.png`)!
             var bannerGo = CreatePanel("MapBanner", mapCanvasGo.transform, Color.white, _db.GetBookBannerSprite(0));
             _mapBannerImage = bannerGo.GetComponent<Image>();
             _mapBannerImage.preserveAspect = true;
             _mapBannerImage.raycastTarget = false;
             SetRect(_mapBannerImage.rectTransform, new Vector2(0.24f, 0.89f), new Vector2(0.76f, 0.99f));
+
+            var tentBtn = CreatePanel("MoxieTentBtn", mapCanvasGo.transform, new Color(0.26f, 0.10f, 0.32f, 0.92f));
+            SetRect(tentBtn.GetComponent<RectTransform>(), new Vector2(0.79f, 0.87f), new Vector2(0.985f, 0.985f));
+            AddOutline(tentBtn, new Color(1f, 0.86f, 0.25f, 0.95f));
+            tentBtn.AddComponent<Button>().onClick.AddListener(() => { _audio.PlaySfx("click1", 0.9f); _mini.Open(); });
+            var tentIcon = CreatePanel("TentIc", tentBtn.transform, Color.white, _db.GetSprite("MiniGames/bonustent"));
+            tentIcon.GetComponent<Image>().preserveAspect = true;
+            tentIcon.GetComponent<Image>().raycastTarget = false;
+            SetRect(tentIcon.GetComponent<RectTransform>(), new Vector2(0.05f, 0.12f), new Vector2(0.36f, 0.88f));
+            var tentLbl = CreateText("TentLbl", tentBtn.transform, 12, TextAnchor.MiddleCenter, new Color(1f, 0.94f, 0.45f));
+            tentLbl.fontStyle = FontStyle.Bold;
+            tentLbl.text = "MOXIE\nPRIZES!";
+            tentLbl.raycastTarget = false;
+            SetRect(tentLbl.rectTransform, new Vector2(0.36f, 0.05f), new Vector2(0.96f, 0.95f));
 
             // Dotted Adventure Trail connecting Chapter 1 -> 2 -> ... -> 10 (6 dots per segment = 54 dots)
             _mapTrailDots.Clear();
@@ -2285,22 +3120,22 @@ namespace BookwormAdventures.Unity
             AddOutline(_mapChapterTitleText.gameObject, Color.black);
             SetRect(_mapChapterTitleText.rectTransform, new Vector2(0.06f, 0.86f), new Vector2(0.94f, 0.96f));
 
-            // Animated Boss Preview on top-right of panel
+            // Animated Boss Preview cleanly below top scroll ribbon of dialogbox!
             var bossPrevGo = CreatePanel("MapBossPreview", rightPanel.transform, Color.white);
             _mapBossPreviewImage = bossPrevGo.GetComponent<Image>();
             _mapBossPreviewImage.preserveAspect = true;
-            SetRect(_mapBossPreviewImage.rectTransform, new Vector2(0.62f, 0.54f), new Vector2(0.93f, 0.84f));
+            SetRect(_mapBossPreviewImage.rectTransform, new Vector2(0.62f, 0.50f), new Vector2(0.88f, 0.77f));
             _mapBossAnim = bossPrevGo.AddComponent<PopCapSpriteAnimator>();
             _mapBossAnim.Initialize(_mapBossPreviewImage);
 
             _mapChapterInfoText = CreateText("ChapterInfo", rightPanel.transform, 14, TextAnchor.UpperLeft, new Color(0.16f, 0.07f, 0.02f));
             _mapChapterInfoText.fontStyle = FontStyle.Bold;
-            SetRect(_mapChapterInfoText.rectTransform, new Vector2(0.135f, 0.50f), new Vector2(0.62f, 0.84f));
+            SetRect(_mapChapterInfoText.rectTransform, new Vector2(0.145f, 0.49f), new Vector2(0.62f, 0.77f));
 
             // Treasure Armory Header + Page Controls
             _mapTreasuresText = CreateText("EquippedTreasures", rightPanel.transform, 13, TextAnchor.MiddleLeft, new Color(0.16f, 0.07f, 0.02f));
             _mapTreasuresText.fontStyle = FontStyle.Bold;
-            SetRect(_mapTreasuresText.rectTransform, new Vector2(0.135f, 0.40f), new Vector2(0.75f, 0.50f));
+            SetRect(_mapTreasuresText.rectTransform, new Vector2(0.145f, 0.40f), new Vector2(0.74f, 0.49f));
 
             var prevTrBtn = CreateStyledButton("PrevTr", rightPanel.transform, "<", () =>
             {
@@ -2345,8 +3180,22 @@ namespace BookwormAdventures.Unity
             // Big PopCap ENTER BATTLE! Button
             var enterBtn = CreateImageButton("EnterBattleBtn", rightPanel.transform, _db.GetSprite("Sliced/btn_enter_normal"), () =>
             {
+                if (_curtains != null && _curtains.IsTransitioning) return;
                 _audio.PlaySfx("v_go", 1.0f);
-                StartChapterBattle(_selectedBookIdx, _selectedChapterIdx);
+                if (_curtains != null)
+                {
+                    int b = _selectedBookIdx;
+                    int c = _selectedChapterIdx;
+                    string chTitle = (_db.Books.books != null && b < _db.Books.books.Length && c < _db.Books.books[b].chapters.Length)
+                        ? $"Book {b + 1}, Chapter {c + 1}: {_db.Books.books[b].chapters[c].title}"
+                        : $"Book {b + 1}, Chapter {c + 1}";
+                    _curtains.PlayTransition(() => StartChapterBattle(b, c), true,
+                        $"{chTitle}\n\n{CurtainTransitionOverlay.GetRandomTip()}", 0.48f);
+                }
+                else
+                {
+                    StartChapterBattle(_selectedBookIdx, _selectedChapterIdx);
+                }
             });
             SetRect(enterBtn.GetComponent<RectTransform>(), new Vector2(0.12f, 0.04f), new Vector2(0.88f, 0.15f));
         }
@@ -2503,12 +3352,18 @@ namespace BookwormAdventures.Unity
             SetRect(_enemyInfoBodyText.rectTransform, new Vector2(0.06f, 0.06f), new Vector2(0.94f, 0.75f));
             _enemyInfoPopup.SetActive(false);
 
-            // Boss Banner
+            // Boss Banner (with crisp PopCap label inside the golden scroll ribbon!)
             var bossGo = CreatePanel("BossBanner", arenaContainer.transform, Color.white, _db.GetSprite("Board/bossbanner"));
             _bossBannerImage = bossGo.GetComponent<Image>();
             _bossBannerImage.preserveAspect = true;
             _bossBannerImage.raycastTarget = false;
             SetRect(_bossBannerImage.rectTransform, new Vector2(0.36f, 0.76f), new Vector2(0.64f, 0.96f));
+            var bossLbl = CreateText("BossLbl", bossGo.transform, 15, TextAnchor.MiddleCenter, new Color(0.45f, 0.04f, 0.02f));
+            bossLbl.fontStyle = FontStyle.Bold;
+            bossLbl.text = "★  BOSS BATTLE  ★";
+            bossLbl.raycastTarget = false;
+            SetRect(bossLbl.rectTransform, new Vector2(0.14f, 0.24f), new Vector2(0.86f, 0.80f));
+            bossGo.SetActive(false);
 
             _lexStatusText = CreateText("LexStatus", arenaContainer.transform, 13, TextAnchor.MiddleLeft, new Color(0.65f, 1f, 0.65f));
             _lexStatusText.raycastTarget = false;
@@ -2561,8 +3416,9 @@ namespace BookwormAdventures.Unity
             _floatingBannerText.enabled = false;
             SetRect(_floatingBannerText.rectTransform, new Vector2(0.26f, 0.12f), new Vector2(0.74f, 0.56f));
 
-            // 2. TOP POPCAP HEADER BAR (`ui_top.png`)
+            // 2. TOP POPCAP HEADER BAR (`ui_top.png` in Adventure, `ui_top_arena.png` in Arena Mode!)
             var topHeader = CreatePanel("UITopHeader", _battleScreen.transform, Color.white, _db.GetSprite("Board/ui_top"));
+            _topHeaderBgImage = topHeader.GetComponent<Image>();
             SetRect(topHeader.GetComponent<RectTransform>(), new Vector2(0f, 0.878f), new Vector2(1f, 1f));
 
             var lexHeartsRow = new GameObject("LexHearts");
@@ -2653,6 +3509,26 @@ namespace BookwormAdventures.Unity
             _miniMapLexPin = lexMini.GetComponent<RectTransform>();
             _miniMapLexPin.sizeDelta = new Vector2(32, 32);
 
+            // Authentic PopCap Timed Arena Mode Countdown Bar (`timerbar_arena.png` + `timerbarfill_arena.png`)!
+            _arenaTimerContainer = CreatePanel("ArenaTimerBar", topHeader.transform, Color.white, _db.GetSprite("Board/timerbar_arena"));
+            _arenaTimerContainer.GetComponent<Image>().raycastTarget = false;
+            SetRect(_arenaTimerContainer.GetComponent<RectTransform>(), new Vector2(0.356f, 0.06f), new Vector2(0.648f, 0.44f));
+
+            var tFillGo = CreatePanel("ArenaTimerFill", _arenaTimerContainer.transform, Color.white, _db.GetSprite("Board/timerbarfill_arena"));
+            _arenaTimerFillImage = tFillGo.GetComponent<Image>();
+            _arenaTimerFillImage.type = Image.Type.Filled;
+            _arenaTimerFillImage.fillMethod = Image.FillMethod.Horizontal;
+            _arenaTimerFillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
+            _arenaTimerFillImage.raycastTarget = false;
+            SetRect(_arenaTimerFillImage.rectTransform, new Vector2(0.05f, 0.22f), new Vector2(0.95f, 0.78f));
+
+            _arenaTimerText = CreateText("ArenaTimerTxt", _arenaTimerContainer.transform, 14, TextAnchor.MiddleCenter, Color.white);
+            _arenaTimerText.fontStyle = FontStyle.Bold;
+            _arenaTimerText.raycastTarget = false;
+            AddOutline(_arenaTimerText.gameObject, Color.black);
+            StretchFull(_arenaTimerText.rectTransform);
+            _arenaTimerContainer.SetActive(false);
+
             _enemyNameLabelText = CreateText("EnemyName", topHeader.transform, 15, TextAnchor.MiddleRight, new Color(1f, 0.90f, 0.55f));
             _enemyNameLabelText.fontStyle = FontStyle.Bold;
             AddOutline(_enemyNameLabelText.gameObject, Color.black);
@@ -2734,6 +3610,14 @@ namespace BookwormAdventures.Unity
                 le.preferredHeight = 46;
                 var btn = st.AddComponent<Button>();
                 btn.onClick.AddListener(() => OnAltarTileClicked(slotIdx));
+
+                // Authentic PopCap Word-Power Light-Up Halo (`wordpower_glow_left/middle/right`) wrapping each valid spelled tile!
+                var wpGlowGo = CreatePanel("WordGlow", st.transform, Color.white, _db.GetSprite("Sliced/wordpower_glow_middle"));
+                var wpGlowImg = wpGlowGo.GetComponent<Image>();
+                wpGlowImg.raycastTarget = false;
+                wpGlowImg.enabled = false;
+                SetRect(wpGlowGo.GetComponent<RectTransform>(), new Vector2(-0.34f, -0.34f), new Vector2(1.34f, 1.34f));
+
                 var txt = CreateText("Char", st.transform, 24, TextAnchor.MiddleCenter, new Color(0.18f, 0.08f, 0.02f));
                 txt.fontStyle = FontStyle.Bold;
                 txt.raycastTarget = false;
@@ -2741,6 +3625,7 @@ namespace BookwormAdventures.Unity
 
                 _altarSlotBtns[i] = btn;
                 _altarSlotImgs[i] = st.GetComponent<Image>();
+                _altarSlotGlows[i] = wpGlowImg;
                 _altarSlotTexts[i] = txt;
                 st.SetActive(false);
             }
@@ -2781,6 +3666,12 @@ namespace BookwormAdventures.Unity
             for (int r = 0; r < TileGrid.Rows; r++)
                 for (int c = 0; c < TileGrid.Cols; c++)
                     _tileViews[r, c] = CreateTileView(gridContainer.transform, r, c);
+
+            var lowHpGo = CreatePanel("GridLowHealth", boardBg.transform, Color.white, _db.GetSprite("Board/grid_lowhealth"));
+            _gridLowHealthImage = lowHpGo.GetComponent<Image>();
+            _gridLowHealthImage.raycastTarget = false;
+            _gridLowHealthImage.enabled = false;
+            SetRect(_gridLowHealthImage.rectTransform, new Vector2(0.352f, 0.20f), new Vector2(0.648f, 0.99f));
 
             var atkBtn = CreateImageButton("AttackBtn", boardBg.transform, _db.GetSprite("Sliced/btn_attack_normal"), OnAttackClicked);
             _attackBtnImage = atkBtn.GetComponent<Image>();
@@ -2916,38 +3807,44 @@ namespace BookwormAdventures.Unity
             SetRect(_pauseEnemyInfoText.rectTransform, new Vector2(0.08f, 0.65f), new Vector2(0.92f, 0.83f));
 
             var btnSp = _db.GetSprite("Sliced/dialog_btn_normal");
-            var resumeBtn = CreateStyledButton("ResumeBtn", box.transform, "RESUME GAME", TogglePauseMenu, btnSp, new Color(0.2f, 0.55f, 0.25f), 20);
-            SetRect(resumeBtn.GetComponent<RectTransform>(), new Vector2(0.14f, 0.52f), new Vector2(0.86f, 0.63f));
+            var resumeBtn = CreateStyledButton("ResumeBtn", box.transform, "RESUME GAME", TogglePauseMenu, btnSp, new Color(0.2f, 0.55f, 0.25f), 18);
+            SetRect(resumeBtn.GetComponent<RectTransform>(), new Vector2(0.16f, 0.55f), new Vector2(0.84f, 0.638f));
 
-            var audioBtn = CreateStyledButton("PauseAudioBtn", box.transform, "SOUND & MUSIC: ON", () =>
+            var audioBtn = CreateStyledButton("PauseAudioBtn", box.transform, "OPTIONS & VOLUME", () =>
             {
-                _audio.ToggleMute();
-                _pauseAudioBtnText.text = _audio.IsMuted ? "SOUND & MUSIC: OFF" : "SOUND & MUSIC: ON";
-                if (_muteBtnText != null) _muteBtnText.text = _audio.IsMuted ? "SFX: OFF" : "SFX: ON";
-            }, btnSp, new Color(0.32f, 0.25f, 0.45f), 19);
+                _pauseDialogOverlay.SetActive(false);
+                _optionsOverlay.OpenOptions();
+            }, btnSp, new Color(0.32f, 0.25f, 0.45f), 17);
             _pauseAudioBtnText = audioBtn.GetComponentInChildren<Text>();
-            SetRect(audioBtn.GetComponent<RectTransform>(), new Vector2(0.14f, 0.39f), new Vector2(0.86f, 0.50f));
+            SetRect(audioBtn.GetComponent<RectTransform>(), new Vector2(0.16f, 0.448f), new Vector2(0.84f, 0.536f));
 
-            var restartBtn = CreateStyledButton("RestartChBtn", box.transform, "RESTART CHAPTER", () =>
+            var restartBtn = CreateStyledButton("RestartChBtn", box.transform, "RESTART BATTLE", () =>
             {
                 _audio.PlaySfx("click1", 0.85f);
-                StartChapterBattle(_selectedBookIdx, _selectedChapterIdx);
-            }, btnSp, new Color(0.55f, 0.35f, 0.14f), 19);
-            SetRect(restartBtn.GetComponent<RectTransform>(), new Vector2(0.14f, 0.26f), new Vector2(0.86f, 0.37f));
+                if (_isArenaMode) StartArenaMode();
+                else StartChapterBattle(_selectedBookIdx, _selectedChapterIdx);
+            }, btnSp, new Color(0.55f, 0.35f, 0.14f), 17);
+            SetRect(restartBtn.GetComponent<RectTransform>(), new Vector2(0.16f, 0.346f), new Vector2(0.84f, 0.434f));
 
-            var mapBtn = CreateStyledButton("MapMenuBtn", box.transform, "CHAPTER MAP & TREASURES", () =>
+            var mapBtn = CreateStyledButton("MapMenuBtn", box.transform, "CHAPTER MAP", () =>
             {
+                if (_curtains != null && _curtains.IsTransitioning) return;
                 _audio.PlaySfx("click1", 0.85f);
-                ShowScreen(GameScreen.BookMap);
-            }, btnSp, new Color(0.28f, 0.38f, 0.55f), 19);
-            SetRect(mapBtn.GetComponent<RectTransform>(), new Vector2(0.14f, 0.13f), new Vector2(0.86f, 0.24f));
+                _pauseDialogOverlay.SetActive(false);
+                if (_curtains != null) _curtains.PlayTransition(() => ShowScreen(GameScreen.BookMap), false);
+                else ShowScreen(GameScreen.BookMap);
+            }, btnSp, new Color(0.28f, 0.38f, 0.55f), 17);
+            SetRect(mapBtn.GetComponent<RectTransform>(), new Vector2(0.16f, 0.244f), new Vector2(0.84f, 0.332f));
 
             var mainBtn = CreateStyledButton("QuitMainBtn", box.transform, "MAIN MENU", () =>
             {
+                if (_curtains != null && _curtains.IsTransitioning) return;
                 _audio.PlaySfx("click2", 0.85f);
-                ShowScreen(GameScreen.MainMenu);
-            }, btnSp, new Color(0.58f, 0.18f, 0.18f), 18);
-            SetRect(mainBtn.GetComponent<RectTransform>(), new Vector2(0.24f, 0.03f), new Vector2(0.76f, 0.11f));
+                _pauseDialogOverlay.SetActive(false);
+                if (_curtains != null) _curtains.PlayTransition(() => ShowScreen(GameScreen.MainMenu), false);
+                else ShowScreen(GameScreen.MainMenu);
+            }, btnSp, new Color(0.58f, 0.18f, 0.18f), 17);
+            SetRect(mainBtn.GetComponent<RectTransform>(), new Vector2(0.22f, 0.142f), new Vector2(0.78f, 0.230f));
 
             _pauseDialogOverlay.SetActive(false);
         }
@@ -3033,6 +3930,71 @@ namespace BookwormAdventures.Unity
             _chapterCompleteOverlay.SetActive(false);
         }
 
+        private void BuildBossSplashOverlay(Transform root)
+        {
+            _bossSplashOverlay = CreatePanel("BossSplashOverlay", root, new Color(0f, 0f, 0f, 0.68f));
+            StretchFull(_bossSplashOverlay.GetComponent<RectTransform>());
+
+            var imgGo = CreatePanel("BossSplashImg", _bossSplashOverlay.transform, Color.white);
+            _bossSplashImage = imgGo.GetComponent<Image>();
+            _bossSplashImage.preserveAspect = true;
+            _bossSplashImage.raycastTarget = false;
+            SetRect(_bossSplashImage.rectTransform, new Vector2(0.22f, 0.20f), new Vector2(0.78f, 0.88f));
+
+            var ridGo = CreatePanel("SphinxRiddleBanner", _bossSplashOverlay.transform, Color.white, _db.GetSprite("Board/bossbanner"));
+            _sphinxRiddleOverlayImage = ridGo.GetComponent<Image>();
+            _sphinxRiddleOverlayImage.preserveAspect = true;
+            _sphinxRiddleOverlayImage.raycastTarget = false;
+            SetRect(_sphinxRiddleOverlayImage.rectTransform, new Vector2(0.18f, 0.05f), new Vector2(0.82f, 0.24f));
+            var ridTxt = CreateText("SphinxRiddleTxt", ridGo.transform, 18, TextAnchor.MiddleCenter, new Color(0.32f, 0.05f, 0.02f));
+            ridTxt.fontStyle = FontStyle.Bold;
+            ridTxt.text = "SPHINX RIDDLE! Spell 5+ letters for +2.5 BONUS DMG!";
+            ridTxt.raycastTarget = false;
+            SetRect(ridTxt.rectTransform, new Vector2(0.12f, 0.20f), new Vector2(0.88f, 0.82f));
+            ridGo.SetActive(false);
+
+            _bossSplashOverlay.SetActive(false);
+        }
+
+        private void BuildTreasureUnlockOverlay(Transform root)
+        {
+            _treasureUnlockOverlay = CreatePanel("TreasureUnlockOverlay", root, new Color(0f, 0f, 0f, 0.76f));
+            StretchFull(_treasureUnlockOverlay.GetComponent<RectTransform>());
+            var bgBtn = _treasureUnlockOverlay.AddComponent<Button>();
+            bgBtn.transition = Selectable.Transition.None;
+            bgBtn.onClick.AddListener(() => _treasureUnlockDismissed = true);
+
+            var card = CreatePanel("TrUnlockCard", _treasureUnlockOverlay.transform, Color.white, _db.GetSprite("Root/dialogbox"));
+            SetRect(card.GetComponent<RectTransform>(), new Vector2(0.20f, 0.10f), new Vector2(0.80f, 0.90f));
+
+            var titleImg = CreatePanel("TrRoomTitle", card.transform, Color.white, _db.GetSprite("Root/treasureroomtitle"));
+            titleImg.GetComponent<Image>().preserveAspect = true;
+            SetRect(titleImg.GetComponent<RectTransform>(), new Vector2(0.22f, 0.80f), new Vector2(0.78f, 0.94f));
+
+            var chestImg = CreatePanel("TrChest", card.transform, Color.white, _db.GetSprite("Root/sharedui_treasurebox"));
+            chestImg.GetComponent<Image>().preserveAspect = true;
+            SetRect(chestImg.GetComponent<RectTransform>(), new Vector2(0.26f, 0.42f), new Vector2(0.74f, 0.76f));
+
+            var relicGo = CreatePanel("TrRelic", card.transform, Color.white, _db.GetTreasureSprite(0));
+            _treasureUnlockIcon = relicGo.GetComponent<Image>();
+            _treasureUnlockIcon.preserveAspect = true;
+            SetRect(_treasureUnlockIcon.rectTransform, new Vector2(0.42f, 0.56f), new Vector2(0.58f, 0.78f));
+
+            _treasureUnlockTitle = CreateText("TrUTitle", card.transform, 21, TextAnchor.MiddleCenter, new Color(0.24f, 0.08f, 0.02f));
+            _treasureUnlockTitle.fontStyle = FontStyle.Bold;
+            SetRect(_treasureUnlockTitle.rectTransform, new Vector2(0.14f, 0.34f), new Vector2(0.86f, 0.44f));
+
+            _treasureUnlockDesc = CreateText("TrUDesc", card.transform, 15, TextAnchor.MiddleCenter, new Color(0.18f, 0.08f, 0.02f));
+            _treasureUnlockDesc.fontStyle = FontStyle.Bold;
+            SetRect(_treasureUnlockDesc.rectTransform, new Vector2(0.14f, 0.21f), new Vector2(0.86f, 0.34f));
+
+            var okBtn = CreateStyledButton("TrOkBtn", card.transform, "CLAIM TREASURE!", () => _treasureUnlockDismissed = true,
+                _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.18f, 0.55f, 0.24f), 18);
+            SetRect(okBtn.GetComponent<RectTransform>(), new Vector2(0.28f, 0.11f), new Vector2(0.72f, 0.20f));
+
+            _treasureUnlockOverlay.SetActive(false);
+        }
+
         private Text CreatePotionButton(Transform parent, string label, PotionType type, string spritePath, Vector2 min, Vector2 max, out RectTransform rtOut)
         {
             var go = CreatePanel($"Potion_{type}", parent, new Color(0.12f, 0.07f, 0.04f, 0.72f));
@@ -3096,6 +4058,12 @@ namespace BookwormAdventures.Unity
             hintImg.enabled = false;
             SetRect(hintGo.GetComponent<RectTransform>(), new Vector2(-0.22f, -0.26f), new Vector2(1.22f, 1.26f));
 
+            var selGlowGo = CreatePanel("SelectGlow", visGo.transform, new Color(1f, 0.88f, 0.28f, 0.75f), _db.GetSprite("Root/hintarrow_glow_add"));
+            var selGlowImg = selGlowGo.GetComponent<Image>();
+            selGlowImg.raycastTarget = false;
+            selGlowImg.enabled = false;
+            SetRect(selGlowGo.GetComponent<RectTransform>(), new Vector2(-0.18f, -0.22f), new Vector2(1.18f, 1.22f));
+
             var letterText = CreateText("Letter", visGo.transform, 30, TextAnchor.MiddleCenter, Color.black);
             letterText.fontStyle = FontStyle.Bold;
             letterText.raycastTarget = false;
@@ -3112,6 +4080,7 @@ namespace BookwormAdventures.Unity
             tv.GemGlowImage = glowImg;
             tv.GemGlintImage = glintImg;
             tv.HintGlowImage = hintImg;
+            tv.SelectGlowImage = selGlowImg;
             tv.BackgroundImage = bg;
             tv.HazardOverlayImage = hazImg;
             tv.LetterText = letterText;
@@ -3285,8 +4254,8 @@ namespace BookwormAdventures.Unity
             if (_mapBossAnim != null)
                 _mapBossAnim.LoadCharacter(bossId, _db, _db.GetSprite($"AssembledCharacters/{bossId}"));
 
-            string enemyList = ch.enemies != null ? string.Join(" -> ", ch.enemies) : "";
-            _mapChapterInfoText.text = $"{ch.description}\n\nWaves ({enemyCount}): {enemyList}";
+            string bossName = _campaign.CreaturesById.TryGetValue(bossId, out var bossData) ? bossData.name : bossId;
+            _mapChapterInfoText.text = $"{ch.description}\n\nWaves: {enemyCount}  •  Boss: {bossName}";
 
             string eqNames = _lex.EquippedTreasures.Count == 0
                 ? "None (tap icons below)"
@@ -3320,7 +4289,23 @@ namespace BookwormAdventures.Unity
                 if (_arenaBgImage2 != null) _arenaBgImage2.sprite = arenaSp;
             }
 
-            _battleHeaderText.text = $"{bk.title}  |  Ch.{ch.chapterNumber}  (Wave {_campaign.CurrentWaveIndex + 1}/{totalWaves})";
+            if (_topHeaderBgImage != null)
+                _topHeaderBgImage.sprite = _db.GetSprite(_isArenaMode ? "Board/ui_top_arena" : "Board/ui_top");
+            if (_arenaTimerContainer != null) _arenaTimerContainer.SetActive(_isArenaMode);
+            if (_battleMiniMapImage != null) _battleMiniMapImage.gameObject.SetActive(!_isArenaMode);
+
+            if (_isArenaMode)
+            {
+                _battleHeaderText.text = $"ARENA MODE  |  Champion {_arenaWaveIdx + 1}/{Mathf.Max(1, _arenaRoster.Count)}";
+                if (_arenaTimerText != null)
+                    _arenaTimerText.text = $"TIME: {Mathf.CeilToInt(Mathf.Max(0f, _arenaTimeLeft))}s  |  SCORE: {_arenaScore:N0}";
+                if (_arenaTimerFillImage != null)
+                    _arenaTimerFillImage.fillAmount = Mathf.Clamp01(_arenaTimeLeft / Mathf.Max(1f, _arenaTimeMax));
+            }
+            else
+            {
+                _battleHeaderText.text = $"{bk.title}  |  Ch.{ch.chapterNumber}  (Wave {_campaign.CurrentWaveIndex + 1}/{totalWaves})";
+            }
 
             // Refresh real PopCap Battle Mini-Map, Boss Medallion, & Lex wave progress medallion!
             if (_battleMiniMapImage != null)
@@ -3377,7 +4362,7 @@ namespace BookwormAdventures.Unity
                     _enemyAnim.LoadCharacter(e.Data.id, _db, _db.GetEnemySprite(e.Data));
                 else
                     _enemySpriteImage.sprite = _db.GetEnemySprite(e.Data);
-                _bossBannerImage.enabled = e.Data.isBoss;
+                _bossBannerImage.gameObject.SetActive(e.Data.isBoss);
                 RefreshStatusIcons(e.StatusEffects, e.IsArmored, _enemyStatusIcons, _enemyStatusCounts);
                 _enemyStatusText.text = e.StatusEffects.Count > 0
                     ? string.Join(" ", e.StatusEffects.ConvertAll(s => $"[{s.Type} {s.TurnsRemaining}t]"))
@@ -3404,6 +4389,35 @@ namespace BookwormAdventures.Unity
 
             var preview = _battle.PreviewCurrentWord();
             _isWordValid = preview.IsValid;
+            _currentValidWordLen = preview.IsValid ? preview.Word.Length : 0;
+
+            // Color-coded authentic PopCap Word-Power Tile Light-Up around every spelled tile on the Stone Altar!
+            _currentWordGlowColor = _currentValidWordLen switch
+            {
+                >= 7 => new Color(1f, 0.45f, 1f, 1f),
+                6 => new Color(1f, 0.62f, 0.14f, 1f),
+                5 => new Color(0.35f, 1f, 0.48f, 1f),
+                4 => new Color(0.35f, 0.90f, 1f, 1f),
+                _ => new Color(1f, 0.92f, 0.32f, 1f)
+            };
+            int activeAltarCount = Mathf.Min(sel.Count, MaxAltarTiles);
+            for (int i = 0; i < MaxAltarTiles; i++)
+            {
+                if (_altarSlotGlows[i] == null) continue;
+                bool lightUp = _isWordValid && i < activeAltarCount;
+                _altarSlotGlows[i].enabled = lightUp;
+                if (lightUp)
+                {
+                    string gp = (i == 0)
+                        ? "Sliced/wordpower_glow_left"
+                        : (i == activeAltarCount - 1 ? "Sliced/wordpower_glow_right" : "Sliced/wordpower_glow_middle");
+                    _altarSlotGlows[i].sprite = _db.GetSprite(gp);
+                    _altarSlotGlows[i].color = _currentWordGlowColor;
+                    if (sel[i].Gem == GemType.None)
+                        _altarSlotImgs[i].color = new Color(1f, 0.98f, 0.80f, 1f);
+                }
+            }
+
             if (string.IsNullOrEmpty(preview.Word))
             {
                 _wordPowerSubText.text = "Tap or drag tiles to spell a word";

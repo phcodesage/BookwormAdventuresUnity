@@ -19,8 +19,8 @@ namespace BookwormAdventures.Editor
                 BookwormProjectSetup.BuildCompleteGameScene();
             }
 
-            // Refresh scripts cleanly (all PopCap sprites & audio are already imported)
             AssetDatabase.Refresh();
+            AssetDatabase.SaveAssets();
 
             // Use external Android SDK & OpenJDK 17, plus Unity's embedded NDK r27c
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

@@ -273,7 +273,13 @@ namespace BookwormAdventures.Core
         public List<StatusEffectInstance> StatusEffects = new List<StatusEffectInstance>();
 
         public bool IsDead => CurrentHealth <= 0f;
-        public bool IsArmored => Data.traits != null && Array.Exists(Data.traits, t => t == "Armored");
+        public bool HasTrait(string trait) => Data != null && Data.traits != null && Array.Exists(Data.traits, t => t == trait);
+        public bool IsArmored => HasTrait("Armored");
+        public bool IsImmuneToShortWords => HasTrait("Immune");
+        public bool HasRegenerateTrait => HasTrait("Regenerate");
+        public bool IsFireElemental => HasTrait("Fire");
+        public bool IsPoisonElemental => HasTrait("Poison");
+        public bool IsFrozenOrStunned => StatusEffects.Exists(e => e.Type == AilmentType.Freeze || e.Type == AilmentType.Stun);
     }
 
     public class WordEvaluationResult
@@ -308,11 +314,38 @@ namespace BookwormAdventures.Core
 
         // Extended gameplay effect telemetry for authentic PopCap VFX/SFX
         public List<string> EnemyEffectsTriggered = new List<string>();
+        public List<string> GemEffectsTriggered = new List<string>();
         public bool EnemyDodged;
         public bool EnemyHealed;
+        public bool EnemyBlockedShortWord;
+        public bool EnemySkippedTurnFrozen;
+        public float EnemyPassiveRegenAmount;
+        public float EnemyBurnDamageTaken;
         public bool WasOverkill;
         public bool WasBonusWord;
         public string ResistedStatusBanner;
         public float LexHealAmount;
+    }
+
+    [Serializable]
+    public class StoryDialogLine
+    {
+        public string portrait;
+        public string side; // "left" or "right"
+        public string text;
+    }
+
+    [Serializable]
+    public class StoryDialogSequence
+    {
+        public string id;
+        public string title;
+        public StoryDialogLine[] lines;
+    }
+
+    [Serializable]
+    public class StoryDialogDatabase
+    {
+        public StoryDialogSequence[] dialogs;
     }
 }

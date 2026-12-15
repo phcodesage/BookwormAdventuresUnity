@@ -2,5 +2,10 @@ UnityProject/Library/
 UnityProject/Temp/
 UnityProject/Logs/
 UnityProject/UserSettings/
+UnityProject/.utmp/
+UnityProject/obj/
+Tests/bin/
+Tests/obj/
 Builds/
 *.log
+.DS_Store

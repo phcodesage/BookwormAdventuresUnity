@@ -102,16 +102,16 @@ public class SmokeDriver : MonoBehaviour
 
     private IEnumerator Shot(string name)
     {
-        yield return new WaitForEndOfFrame();
+        yield return null;
         Canvas.ForceUpdateCanvases();
         _cam.Render();
         var prev = RenderTexture.active;
-        var small = RenderTexture.GetTemporary(800, 360);
+        var small = RenderTexture.GetTemporary(1280, 576);
         Graphics.Blit(_rt, small);
         RenderTexture.active = small;
-        var tex = new Texture2D(800, 360, TextureFormat.RGB24, false);
-        tex.ReadPixels(new Rect(0, 0, 800, 360), 0, 0);
-        File.WriteAllBytes(Path.Combine(_out, name + ".jpg"), tex.EncodeToJPG(80));
+        var tex = new Texture2D(1280, 576, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1280, 576), 0, 0);
+        File.WriteAllBytes(Path.Combine(_out, name + ".jpg"), tex.EncodeToJPG(85));
         RenderTexture.active = prev;
         RenderTexture.ReleaseTemporary(small);
         Destroy(tex);
@@ -145,7 +145,246 @@ public class SmokeDriver : MonoBehaviour
         }
     }
 
-    private IEnumerator Play() => Environment.GetEnvironmentVariable("BWA_ONLY") == "mini" ? Flat(MiniScript()) : Flat(Script());
+    private IEnumerator Play()
+    {
+        string mode = Environment.GetEnvironmentVariable("BWA_ONLY");
+        if (mode == "mini") return Flat(MiniScript());
+        if (mode == "all_modes") return Flat(AllModesScript());
+        if (mode == "title") return Flat(TitleScript());
+        return Flat(Script());
+    }
+
+    private IEnumerator TitleScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        var curtains = (CurtainTransitionOverlay)Get("_curtains");
+
+        // Phase 1: PopCap circular badge on black
+        yield return Sleep(0.42f);
+        yield return Shot("l01_popcap_splash");
+
+        // Phase 2: 4-Quadrant Crimson Velvet Curtains sweeping shut!
+        float w = 0f;
+        while (load.PhaseName != "curtains_closing" && w < 3f) { w += Time.unscaledDeltaTime; yield return null; }
+        yield return Sleep(0.22f);
+        yield return Shot("l02_curtains_closing");
+
+        // Phase 3: CLOSED 4-Quadrant Velvet Curtains + BOOKWORM ADVENTURES Deluxe + Lex eating L-O-A-D-I-N-G!
+        w = 0f;
+        while ((load.PhaseName != "eating_loading" || load.Progress < 0.45f) && w < 5f) { w += Time.unscaledDeltaTime; yield return null; }
+        yield return Shot("l03_lex_eating_loading");
+
+        // Phase 4: 4-Quadrant Crimson Velvet Curtains sweeping OPEN in hourglass reveal over Village Main Menu!
+        w = 0f;
+        while (load.PhaseName != "curtains_opening" && w < 5f) { w += Time.unscaledDeltaTime; yield return null; }
+        yield return Sleep(0.22f);
+        yield return Shot("l04_curtains_parting");
+
+        // Phase 5: Main Menu Village fully revealed!
+        w = 0f;
+        while (!load.IsLoadingDone && w < 3f) { w += Time.unscaledDeltaTime; yield return null; }
+        yield return Sleep(0.20f);
+        yield return Shot("l05_main_menu_village");
+
+        // Phase 6: PopCap CurtainTransition Loading Dialog Card (closed 4-quadrant curtains + dialogbox + "Loading" banner!)
+        curtains.PlayTransition(() => { }, true,
+            "Book 1, Chapter 1: Ancient Greece\n\nLonger words deal dramatically more damage and forge powerful Gem Tiles!", 0.80f);
+        yield return Sleep(0.55f);
+        yield return Shot("l06_curtain_loading_dialog");
+
+        Note("Full 6-shot PopCap Curtain Loading Screen & Transition Dialog captured!");
+    }
+
+    private object ObjCall(object target, string method, params object[] args)
+    {
+        return target.GetType().GetMethod(method, F).Invoke(target, args);
+    }
+
+    private object ObjGet(object target, string field)
+    {
+        return target.GetType().GetField(field, F).GetValue(target);
+    }
+
+    private IEnumerator AllModesScript()
+    {
+        var db = (GameDatabase)Get("_db");
+        var lex = (LexState)Get("_lex");
+        var battle = (BattleEngine)Get("_battle");
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var tome = (TomeOfKnowledgeOverlay)Get("_tome");
+        var hof = (HallOfFameOverlay)Get("_hofOverlay");
+        var opts = (OptionsAndHelpOverlay)Get("_optionsOverlay");
+        var showScreen = _game.GetType().GetMethod("ShowScreen", F);
+        var screenEnum = showScreen.GetParameters()[0].ParameterType;
+
+        yield return Sleep(0.6f);
+        // 1. Main Menu
+        yield return Shot("01_main_menu");
+        Note("01 Main Menu captured");
+
+        // 2. Options & How To Play
+        opts.OpenOptions(); yield return Sleep(0.25f);
+        yield return Shot("02_options");
+        opts.HideAll();
+        opts.OpenHowToPlay(); yield return Sleep(0.25f);
+        yield return Shot("03_how_to_play");
+        opts.HideAll();
+        Note("02-03 Options & How To Play captured");
+
+        // 3. Tome of Knowledge — ALL 5 TABS + Credits + Live Clips & Giggles Story Replay!
+        tome.Open(); yield return Sleep(0.35f);
+        yield return Shot("04_tome_bestiary");
+        ObjCall(tome, "SelectTab", 1); yield return Sleep(0.25f);
+        yield return Shot("05_tome_treasures");
+        ObjCall(tome, "SelectTab", 2); yield return Sleep(0.25f);
+        yield return Shot("06_tome_gems");
+        ObjCall(tome, "SelectTab", 3); yield return Sleep(0.25f);
+        yield return Shot("07_tome_chronicle");
+        ObjCall(tome, "SelectTab", 4); yield return Sleep(0.25f);
+        yield return Shot("08_tome_clips");
+        var credCard = (GameObject)ObjGet(tome, "_creditsCard");
+        credCard.SetActive(true); yield return Sleep(0.2f);
+        yield return Shot("09_tome_credits");
+        credCard.SetActive(false);
+        // Live replay of a story dialog from Clips & Giggles!
+        story.PlaySequence("B0_C0_BOSS"); yield return Sleep(0.9f);
+        yield return Shot("10_clips_replay_dialog");
+        ObjCall(story, "OnSkipClicked"); yield return Sleep(0.2f);
+        tome.Close(); yield return Sleep(0.25f);
+        Note("04-10 Tome of Knowledge (all 5 tabs + Credits + Story Replay) captured");
+
+        // 4. Hall of Fame — ALL 3 TABS
+        hof.Open(); yield return Sleep(0.25f);
+        yield return Shot("11_hof_adventure");
+        ObjCall(hof, "SelectTab", 1); yield return Sleep(0.25f);
+        yield return Shot("12_hof_arena");
+        ObjCall(hof, "SelectTab", 2); yield return Sleep(0.25f);
+        yield return Shot("13_hof_minigames");
+        hof.Close(); yield return Sleep(0.25f);
+        Note("11-13 Hall of Fame (all 3 tabs) captured");
+
+        // 5. Overworld Map + Book 1 Story Dialog + Books 2 & 3 + Moxie Tent
+        showScreen.Invoke(_game, new[] { Enum.Parse(screenEnum, "BookMap") });
+        yield return Sleep(1.0f);
+        yield return Shot("14_map_story_dialog");
+        Note("14 Map Story Dialog open=" + story.IsOpen);
+        ObjCall(story, "OnSkipClicked"); yield return Sleep(0.3f);
+        yield return Shot("15_map_book1");
+        _game.GetType().GetField("_selectedBookIdx", F).SetValue(_game, 1);
+        _game.GetType().GetField("_selectedChapterIdx", F).SetValue(_game, 0);
+        Call("RefreshMapUI"); yield return Sleep(0.25f);
+        yield return Shot("16_map_book2");
+        _game.GetType().GetField("_selectedBookIdx", F).SetValue(_game, 2);
+        _game.GetType().GetField("_selectedChapterIdx", F).SetValue(_game, 0);
+        Call("RefreshMapUI"); yield return Sleep(0.25f);
+        yield return Shot("17_map_book3");
+        _game.GetType().GetField("_selectedBookIdx", F).SetValue(_game, 0);
+        _game.GetType().GetField("_selectedChapterIdx", F).SetValue(_game, 0);
+        Call("RefreshMapUI"); yield return Sleep(0.2f);
+
+        // 6. Mini-Games + Potion Reward verification!
+        int potsBefore = lex.HealthPotions + lex.AttackPotions + lex.PurifyPotions;
+        M("Open"); yield return Sleep(0.25f);
+        yield return Shot("18_minigames_picker");
+        var modeType = Get("_mini").GetType().GetNestedType("Mode", BindingFlags.NonPublic);
+        M("Begin", Enum.Parse(modeType, "WordMaster")); yield return Sleep(0.25f);
+        string secret = (string)MF("_secret");
+        foreach (char ch in secret) M("OnWmKey", ch);
+        M("WmSubmit"); yield return Sleep(0.35f);
+        yield return Shot("19_wordmaster_win");
+        int potsAfter = lex.HealthPotions + lex.AttackPotions + lex.PurifyPotions;
+        Note($"MiniGame WordMaster won! Potions: {potsBefore} -> {potsAfter}");
+        M("Begin", Enum.Parse(modeType, "LetterRip")); yield return Sleep(0.25f);
+        yield return Shot("20_letterrip");
+        M("Begin", Enum.Parse(modeType, "LinkNSpell")); yield return Sleep(0.25f);
+        yield return Shot("21_linknspell");
+        M("HideAll"); yield return Sleep(0.2f);
+
+        // 7. Adventure Battle: Story Intro -> Word Light-Up -> Touch Lex/Enemy -> Hint -> Gem Attack -> Death -> Zoom Progress -> Wave 2!
+        Call("StartChapterBattle", 0, 0);
+        yield return Sleep(1.4f);
+        yield return Shot("22_battle_story_intro");
+        Note("22 Battle Intro Story Dialog open=" + story.IsOpen);
+        ObjCall(story, "OnSkipClicked"); yield return Sleep(0.25f);
+        yield return WaitIdle("chapter intro finish", 10f);
+        yield return Sleep(0.25f);
+
+        // Put a Gem tile on board + spell a real 5+ letter word so Stone Altar glows!
+        battle.Grid.GetTile(0, 0).Gem = GemType.Emerald;
+        battle.Grid.GetTile(1, 1).Gem = GemType.Sapphire;
+        Call("RefreshBattleUI");
+        SpellBest(); yield return Sleep(0.45f);
+        yield return Shot("23_battle_word_lightup");
+
+        Call("OnLexTouched"); yield return Sleep(0.35f);
+        yield return Shot("24_battle_touch_lex");
+        Call("OnEnemyTouched"); yield return Sleep(0.35f);
+        yield return Shot("25_battle_touch_enemy");
+        Call("OnHintClicked"); yield return Sleep(0.55f);
+        yield return Shot("26_battle_hint");
+
+        // Attack and defeat Wave 1 enemy -> capture Death/Gravestone & Zoomed Progress Card & Wave 2!
+        battle.Grid.ClearSelection();
+        battle.CurrentEnemy.CurrentHealth = 0.25f;
+        SpellBest();
+        Call("OnAttackClicked");
+        yield return Sleep(1.45f);
+        yield return Shot("27_battle_enemy_death");
+        // Wait for Zoomed Progress Card during wave advance!
+        float zw = 0f;
+        bool shotZoom = false;
+        while (Busy && zw < 15f)
+        {
+            if (!shotZoom && Shown("_zoomProgressCard"))
+            {
+                shotZoom = true;
+                yield return Sleep(0.45f);
+                yield return Shot("28_battle_zoom_progress");
+            }
+            zw += Time.deltaTime;
+            yield return null;
+        }
+        yield return Sleep(0.35f);
+        yield return Shot("29_battle_wave2");
+        Note("27-29 Death, Zoom Progress (" + shotZoom + "), Wave 2 captured");
+
+        // Pause menu inside battle (verify Options + How To Play buttons)
+        Call("TogglePauseMenu"); yield return Sleep(0.25f);
+        yield return Shot("30_battle_pause");
+        Call("TogglePauseMenu"); yield return Sleep(0.2f);
+
+        // 8. Boss Splash Card (Sphinx) & Treasure Unlock Celebration!
+        var sphinx = Array.Find(db.Creatures.creatures, c => c.id == "SphinxPuzzle");
+        if (sphinx != null)
+        {
+            var splashCo = (IEnumerator)_game.GetType().GetMethod("CheckSpecialBossSplashCoroutine", F).Invoke(_game, new object[] { sphinx });
+            StartCoroutine(splashCo);
+            yield return Sleep(0.5f);
+            yield return Shot("31_boss_splash_sphinx");
+            yield return Sleep(2.3f);
+        }
+        var trCo = (IEnumerator)_game.GetType().GetMethod("ShowTreasureUnlockCoroutine", F).Invoke(_game, new object[] { 0, 0 });
+        StartCoroutine(trCo);
+        yield return Sleep(0.5f);
+        yield return Shot("32_treasure_unlock");
+        yield return Sleep(2.5f);
+
+        // 9. Timed Arena Mode!
+        Call("StartArenaMode");
+        yield return Sleep(1.5f);
+        yield return Shot("33_arena_mode");
+        yield return WaitIdle("arena intro", 10f);
+        SpellBest();
+        Call("OnAttackClicked");
+        yield return WaitIdle("arena first attack", 15f);
+        yield return Shot("34_arena_after_attack");
+        Note($"33-34 Arena Mode verified! score={Get("_arenaScore")}, timeLeft={Get("_arenaTimeLeft")}");
+
+        // Verify Hall of Fame now displays real recorded words & scores!
+        hof.Open(); yield return Sleep(0.3f);
+        yield return Shot("35_hof_populated");
+        hof.Close();
+    }
 
     private bool SpellBest()
     {
@@ -198,12 +437,13 @@ public class SmokeDriver : MonoBehaviour
 
         foreach (var name in new[] { "LetterRip", "LinkNSpell" })
         {
-            M("Begin", Enum.Parse(modeType, name)); yield return Sleep(0.3f);
+            M("Begin", Enum.Parse(modeType, name));
+            if (name == "LetterRip") { yield return Sleep(0.15f); yield return Shot("m03b_countdown"); }
+            yield return Sleep(1.35f);
             var letters = (List<char>)MF("_letters");
             int cols = (int)MF("_cols");
             // find a real word on the board by trying dictionary words as chains
             string found = null; List<int> path = null;
-            var words = new List<string>();
             for (int len = 3; len <= 5 && found == null; len++)
                 for (int tries = 0; tries < 4000 && found == null; tries++)
                 {
@@ -216,13 +456,12 @@ public class SmokeDriver : MonoBehaviour
             if (found == null) { letters[0] = 'C'; letters[1] = 'A'; letters[2] = 'T'; found = "CAT"; path = new List<int> { 0, 1, 2 }; M("RefreshBoard"); }
             foreach (int i in path) M("OnTimedTap", i);
             yield return Shot($"m04_{name}_chain");
-            M("TimedSubmit"); yield return Sleep(0.3f);
+            M("TimedSubmit"); yield return Sleep(0.35f);
             yield return Shot($"m05_{name}_scored");
             Note($"{name}: score={MF("_score")}");
             // let the timer expire
-            MF("_timeLeft").GetType();
             mt.GetField("_timeLeft", F).SetValue(Get("_mini"), 0.05f);
-            yield return Sleep(0.4f);
+            yield return Sleep(0.45f);
             yield return Shot($"m06_{name}_end");
             Note($"{name}: over={MF("_over")}");
             M("Close"); yield return Sleep(0.2f); M("Close"); M("Open");

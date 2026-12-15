@@ -4372,6 +4372,47 @@
           "count": 5
         }
       ]
+    },
+    {
+      "id": "Moxie",
+      "cellWidth": 219,
+      "cellHeight": 296,
+      "totalFrames": 24,
+      "clips": [
+        {
+          "name": "idle",
+          "start": 0,
+          "count": 8
+        },
+        {
+          "name": "attack",
+          "start": 8,
+          "count": 8
+        },
+        {
+          "name": "victory",
+          "start": 16,
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "LexLoading",
+      "cellWidth": 170,
+      "cellHeight": 173,
+      "totalFrames": 24,
+      "clips": [
+        {
+          "name": "eat",
+          "start": 0,
+          "count": 14
+        },
+        {
+          "name": "walk",
+          "start": 14,
+          "count": 10
+        }
+      ]
     }
   ]
 }

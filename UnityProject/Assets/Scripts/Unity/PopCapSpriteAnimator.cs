@@ -55,11 +55,15 @@ namespace BookwormAdventures.Unity
             _targetImage = targetImage;
         }
 
-        public bool LoadCharacter(string charId, GameDatabase db, Sprite fallbackSprite = null)
+        public bool LoadCharacter(string charId, GameDatabase db, Sprite fallbackSprite = null, bool forceResetIdle = false)
         {
             if (_targetImage == null) _targetImage = GetComponent<Image>();
             if (charId == _loadedCharId && _frames != null && _frames.Length > 0)
+            {
+                if (forceResetIdle)
+                    PlayLoop("idle", 8f);
                 return true;
+            }
 
             _loadedCharId = charId;
             _clips.Clear();
@@ -79,6 +83,13 @@ namespace BookwormAdventures.Unity
             if (fallbackSprite != null && _targetImage != null)
                 _targetImage.sprite = fallbackSprite;
             return false;
+        }
+
+        public float GetClipDuration(string clipName, float fps)
+        {
+            if (_clips.TryGetValue(clipName, out var clip) && clip.count > 0)
+                return clip.count / Mathf.Max(1f, fps);
+            return 0.4f;
         }
 
         public void PlayLoop(string clipName, float fps = 8f)

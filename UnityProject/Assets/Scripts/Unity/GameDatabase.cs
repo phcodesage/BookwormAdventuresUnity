@@ -15,11 +15,13 @@ namespace BookwormAdventures.Unity
         public BookDatabase Books { get; private set; }
         public CreatureDatabase Creatures { get; private set; }
         public TreasureDatabase Treasures { get; private set; }
+        public StoryDialogSequence[] AllStoryDialogs { get; private set; } = new StoryDialogSequence[0];
 
         private readonly Dictionary<string, Sprite> _spriteCache = new Dictionary<string, Sprite>();
         private readonly Dictionary<string, AudioClip> _audioCache = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, CharacterAnimData> _animMetaById = new Dictionary<string, CharacterAnimData>();
         private readonly Dictionary<string, Sprite[]> _animFramesCache = new Dictionary<string, Sprite[]>();
+        private readonly Dictionary<string, StoryDialogSequence> _storyDialogsById = new Dictionary<string, StoryDialogSequence>();
 
         public void LoadAll()
         {
@@ -51,7 +53,21 @@ namespace BookwormAdventures.Unity
                 }
             }
 
-            Debug.Log($"[GameDatabase] Loaded {Dictionary.Count} words, {Books.books.Length} books, {Creatures.creatures.Length} creatures, {Treasures.treasures.Length} treasures, {_animMetaById.Count} animated sheets.");
+            var storyAsset = Resources.Load<TextAsset>("Data/story_dialogs");
+            _storyDialogsById.Clear();
+            AllStoryDialogs = new StoryDialogSequence[0];
+            if (storyAsset != null)
+            {
+                var storyDb = JsonUtility.FromJson<StoryDialogDatabase>(storyAsset.text);
+                if (storyDb?.dialogs != null)
+                {
+                    AllStoryDialogs = storyDb.dialogs;
+                    foreach (var d in storyDb.dialogs)
+                        if (!string.IsNullOrEmpty(d.id)) _storyDialogsById[d.id] = d;
+                }
+            }
+
+            Debug.Log($"[GameDatabase] Loaded {Dictionary.Count} words, {Books.books.Length} books, {Creatures.creatures.Length} creatures, {Treasures.treasures.Length} treasures, {_animMetaById.Count} animated sheets, {_storyDialogsById.Count} story dialogs.");
         }
 
         public Sprite[] GetSlicedAnimFrames(string charId, out CharacterAnimData meta)
@@ -138,6 +154,18 @@ namespace BookwormAdventures.Unity
             int b = Mathf.Clamp(bookIndex, 0, 2);
             int c = Mathf.Clamp(chapterIndex, 0, 9);
             return GetSprite($"Sliced/minimap_boss_{b}_{c}");
+        }
+
+        public StoryDialogSequence GetStoryDialog(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            return _storyDialogsById.TryGetValue(id, out var seq) ? seq : null;
+        }
+
+        public Sprite GetStoryPortrait(string portraitName)
+        {
+            if (string.IsNullOrEmpty(portraitName)) return null;
+            return GetSprite($"Story/{portraitName}");
         }
 
         public Sprite GetLexPose(string pose = "idle")

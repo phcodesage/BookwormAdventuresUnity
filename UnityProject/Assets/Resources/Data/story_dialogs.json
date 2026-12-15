@@ -1,0 +1,683 @@
+{
+  "dialogs": [
+    {
+      "id": "B0_MAP_INTRO",
+      "title": "BOOK 1: OEDIPUS LEX",
+      "lines": [
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "Lex! Please help! I am being held far away in a locked chamber!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Cassandra! Hold on, I'm coming to rescue you!"
+        },
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Your quest has begun! Tap on 'Enter!' to move to the first location!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C0_INTRO",
+      "title": "CHAPTER 1: ANCIENT GREECE",
+      "lines": [
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Whoa! Where am I? That guy certainly looks ugly."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "I better do what I do best, and start spelling words to defeat him!"
+        },
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Defeat enemies by spelling words using the tiles below. The tiles do not need to connect!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C0_BOSS",
+      "title": "BOSS BATTLE: ALEXANDER",
+      "lines": [
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "Lex! Careful! This meanie is the last monster, or 'boss' of the chapter!"
+        },
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "His flaming arrow will set you on fire! You will take some damage for the next few turns!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Whoah! That really heats things up! Get it? Heats things up?"
+        }
+      ]
+    },
+    {
+      "id": "B0_C0_WIN",
+      "title": "CHAPTER 1 COMPLETE!",
+      "lines": [
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Wow! Good job! It's me, Cassandra! I am being held far away in a locked chamber. Please find me!"
+        },
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "Do hurry, there are evil things afoot. I will contact you again soon!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Wow-a-zow! What's this?"
+        },
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Every boss guards a special treasure! Treasures have effects that improve your fighting power automatically."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Woohoo! This spells certain doom for my enemies!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C1_INTRO",
+      "title": "CHAPTER 2: ISLAND OF THE CYCLOPES",
+      "lines": [
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Hey! I feel like I'm getting the hang of this whole thing."
+        },
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "You sure are! As you defeat monsters you fill up your level up bar. When it fills you will become more powerful!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C1_WIN",
+      "title": "CHAPTER 2 COMPLETE!",
+      "lines": [
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "That was a close one, Lex! Without leveling up, the Cyclopes may have bested you."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Oh yeah! I like cabbage, not damage."
+        }
+      ]
+    },
+    {
+      "id": "B0_C2_INTRO",
+      "title": "CHAPTER 3: THE WANDERING ROCKS",
+      "lines": [
+        {
+          "portrait": "portrait_moxie",
+          "side": "right",
+          "text": "Hello handsome! I've been watching you fight and want to test your skills!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Hey! You're not Cassandra!"
+        },
+        {
+          "portrait": "portrait_moxie",
+          "side": "right",
+          "text": "No, my name is Moxie and I'm a friend! Visit my mini-games to win prizes to aid you in your quest!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Oooh! Prize-a-licious!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C3_INTRO",
+      "title": "CHAPTER 4: ISLE OF CIRCE",
+      "lines": [
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Ouch! These monsters are hitting hard! It stings like bees!"
+        },
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "Well, it looks like Circe's enchanted beasts are powering up their attacks. Watch out!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C3_WIN",
+      "title": "CHAPTER 4 COMPLETE!",
+      "lines": [
+        {
+          "portrait": "portrait_circe_happy",
+          "side": "right",
+          "text": "No! Spare me great warrior! My magicks are nothing compared to your power."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Yeah! I totally vocabularized you!"
+        },
+        {
+          "portrait": "portrait_circe_happy",
+          "side": "right",
+          "text": "Alas! Spare me your wrath, and I will reveal to you the secret portal to the Underworld..."
+        }
+      ]
+    },
+    {
+      "id": "B0_C4_INTRO",
+      "title": "CHAPTER 5: THE UNDERWORLD",
+      "lines": [
+        {
+          "portrait": "portrait_codex",
+          "side": "right",
+          "text": "Lex, I have been watching your progress from the Library. Quite meritorious! Still, I advise caution. The Underworld is fraught with peril."
+        },
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Deep in the Underworld you shall find Hephaestus. He will be sure to help us defeat this evil!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Hephaestus himself? The god of smiting!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C4_WIN",
+      "title": "GIFT OF HEPHAESTUS!",
+      "lines": [
+        {
+          "portrait": "portrait_hephaestus",
+          "side": "right",
+          "text": "Hahah! You pack quite a punch, little worm! I bestow upon you the elemental power of gem tiles!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Yeah, and I don't even have fists!"
+        },
+        {
+          "portrait": "portrait_hephaestus",
+          "side": "right",
+          "text": "Henceforth--spelling words of great length will forge you a gem tile! Be off mighty worm! Use my gift for good!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C5_INTRO",
+      "title": "CHAPTER 6: LABYRINTH OF CRETE",
+      "lines": [
+        {
+          "portrait": "portrait_codex",
+          "side": "right",
+          "text": "You may take only 3 treasures into each chapter, so choose wisely!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Out with the old, in with the awesome!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C6_INTRO",
+      "title": "CHAPTER 7: LERNEAN SWAMP",
+      "lines": [
+        {
+          "portrait": "portrait_moxie",
+          "side": "right",
+          "text": "Careful, handsome! The Lernean Hydra ahead is a deadly foe with seven heads. You must fight them without rest!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "That sounds septuply dangerous!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C7_INTRO",
+      "title": "CHAPTER 8: NEMEAN FOREST",
+      "lines": [
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Check out the Lore for these monsters, Lex. Some beasts are weak to bonus word categories, and some resist short 3-letter words!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Gotcha! Conquer the dauntless feline utilizing polysyllabic verbiage!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C8_INTRO",
+      "title": "CHAPTER 9: RIVER EVENUS",
+      "lines": [
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "Nessus the Centaur will move for no man... or worm! His sword is tipped with a deadly plague!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Alright. Gotta be careful. Cassandra is around here somewhere..."
+        }
+      ]
+    },
+    {
+      "id": "B0_C9_INTRO",
+      "title": "CHAPTER 10: TEMPLE OF DELPHI",
+      "lines": [
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "You are very close now, Lex, but my power is all but spent. Something is outside my cell--I hear the hissing of a hundred snakes!"
+        },
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "Gasp! I am petrified with fright!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "*Gasp* Something tells me those statues weren't always statues... I'm not going to become another statue, no way!"
+        }
+      ]
+    },
+    {
+      "id": "B0_C9_WIN",
+      "title": "BOOK 1 COMPLETE!",
+      "lines": [
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "All right, I did it! I completely rescued you!"
+        },
+        {
+          "portrait": "portrait_cass_worried",
+          "side": "right",
+          "text": "The Gorgon is gone, yes. But I sense a deeper, darker enemy who drains essence. Heed my warning, Lex. I see your foe. He is--"
+        },
+        {
+          "portrait": "portrait_evilcodex",
+          "side": "right",
+          "text": "HOLD YOUR TONGUE ORACLE! My plans will not be thwarted by you!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Cassandra! Noooooooo!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C0_INTRO",
+      "title": "BOOK 2: ARABIAN KNIGHT",
+      "lines": [
+        {
+          "portrait": "portrait_scheherazade1",
+          "side": "right",
+          "text": "I will tell you a story. One day a young knight came from a distant land seeking answers."
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "What? Who said that? I seek answers!"
+        },
+        {
+          "portrait": "portrait_scheherazade1",
+          "side": "right",
+          "text": "His first steps would lead him through the great city of Alexandria and into the world of brigands and thieves."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Now, I must find the great weapon Codex spoke of, and quickity-split!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C0_WIN",
+      "title": "ENTER MALADIN!",
+      "lines": [
+        {
+          "portrait": "portrait_maladin",
+          "side": "right",
+          "text": "Greetings, friend! I have witnessed your troubles. You seek Cassandra, yes?"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Yes! Yes I do! Do you know anything?"
+        },
+        {
+          "portrait": "portrait_maladin",
+          "side": "right",
+          "text": "Maladin knows many things. A band of evil thieves has taken her captive! Only I know the password to their hideout!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C1_INTRO",
+      "title": "CHAPTER 2: LEX BABA & THE 14 THIEVES",
+      "lines": [
+        {
+          "portrait": "portrait_maladin",
+          "side": "right",
+          "text": "We are here, my friend. OPEN CAVE! Now--you defeat the 14 thieves and in the meantime, I will secure the treasure!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Treasure? Oh! You must mean Cassandra. I treasure her, too!"
+        },
+        {
+          "portrait": "portrait_maladin",
+          "side": "right",
+          "text": "Oh! Uh--why yes! But of course that is what I mean!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C2_INTRO",
+      "title": "CHAPTER 3: TOMB OF THE ANCIENTS",
+      "lines": [
+        {
+          "portrait": "portrait_scheherazade1",
+          "side": "right",
+          "text": "And so it was that the young knight entered the cursed tomb alone, fooled by Maladin's devious schemes."
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "That story telling voice again! I'm not alone, Maladin is right behind me... wait, he closed the door!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C3_INTRO",
+      "title": "CHAPTER 4: RIDDLE OF THE SPHINX",
+      "lines": [
+        {
+          "portrait": "portrait_scheherazade1",
+          "side": "right",
+          "text": "Before him was the Sphinx's challenge of riddles, lest he fail and be consumed by the sands of the desert."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Wait, there'll be dessert? Like chocolate fudge brownie tiles?"
+        },
+        {
+          "portrait": "portrait_scheherazade1",
+          "side": "right",
+          "text": "The brave knight jested, but no one laughed. The Sphinx calmly uttered its first riddle."
+        }
+      ]
+    },
+    {
+      "id": "B1_C4_INTRO",
+      "title": "CHAPTER 5: THAR BE PIRATES!",
+      "lines": [
+        {
+          "portrait": "portrait_sinbad",
+          "side": "right",
+          "text": "Welcome aboard my ship! Wait--who are all these people with swords and cannons and eye patches?"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "YAARRR! THAR BE PIRATES!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C7_INTRO",
+      "title": "CHAPTER 8: CRAZY MURRAY'S BAZAAR",
+      "lines": [
+        {
+          "portrait": "portrait_crazymurray",
+          "side": "right",
+          "text": "Hello customer, and welcome to Crazy Murray's exotic flying goods emporium. Feel free to browse."
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Wait a second! You're not Crazy Murray, you're Maladin! You ditched me back in that... that ditch!"
+        },
+        {
+          "portrait": "portrait_maladin",
+          "side": "right",
+          "text": "Ah yes! I knew I recognized you. Seize him, my flying followers! Eject this green menace!"
+        }
+      ]
+    },
+    {
+      "id": "B1_C9_WIN",
+      "title": "BOOK 2 COMPLETE!",
+      "lines": [
+        {
+          "portrait": "portrait_vizier",
+          "side": "right",
+          "text": "Vile impetuous slug! You have only stoked my temper! Prepare for oblivion!"
+        },
+        {
+          "portrait": "portrait_scheherazade2",
+          "side": "right",
+          "text": "STOP! You will not harm him. Brave knight, take the Scimitar of Justice. Your dark enemy is shrouded in a cloak of lies!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Could you be less specific? Onward to Book 3!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C0_INTRO",
+      "title": "BOOK 3: LEXONOMICON",
+      "lines": [
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Moles in holes! This is desperate stuff! How do I find Dracula?"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "I bet the local townsfolk can point me in the right direction!"
+        },
+        {
+          "portrait": "portrait_magistrate",
+          "side": "right",
+          "text": "Please, monster, have pity on us! Form a mob!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C2_INTRO",
+      "title": "CHAPTER 3: FRANKENSTEIN'S HOUSE",
+      "lines": [
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "Yoo hoo, Dracula! Vampire beat-down delivery! Hello?"
+        },
+        {
+          "portrait": "portrait_drfrank",
+          "side": "right",
+          "text": "Really, you could have asked first, instead of willy-nilly smashing up the place!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C3_INTRO",
+      "title": "CHAPTER 4: THE HAUNT",
+      "lines": [
+        {
+          "portrait": "portrait_wolfman",
+          "side": "right",
+          "text": "Dracula? Who's Dracula? Sorry, I've been a wolf. People don't tell you things."
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "Are you serious? C'mon... evil guy, drains essence... you know, Dracula!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C5_BOSS",
+      "title": "BOSS BATTLE: GRIM",
+      "lines": [
+        {
+          "portrait": "portrait_grim",
+          "side": "right",
+          "text": "Your quest is at an end, puny one. Your friends are gone. See their stones. Give in to despair."
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "No! I don't believe it!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C6_INTRO",
+      "title": "CHAPTER 7: TOMB OF HEROES",
+      "lines": [
+        {
+          "portrait": "portrait_warriorhero",
+          "side": "right",
+          "text": "The hero arrives to our tomb. Let us test this adventurer and see if he is truly a hero!"
+        },
+        {
+          "portrait": "portrait_wizardhero",
+          "side": "right",
+          "text": "Yes! Four tests then! We will discover if he has the elements of a true hero."
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "They're alive? For really reals?! Bring it on!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C8_BOSS",
+      "title": "BOSS BATTLE: DRACULA",
+      "lines": [
+        {
+          "portrait": "portrait_dracula",
+          "side": "right",
+          "text": "Come no further, Bookworm. You have been deceived. I am not your enemy. You must join with me and abandon Codex!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "'Join with you'? When does that EVER work? You're done, vampire!"
+        },
+        {
+          "portrait": "portrait_dracula",
+          "side": "right",
+          "text": "So be it."
+        }
+      ]
+    },
+    {
+      "id": "B2_C9_INTRO",
+      "title": "FINAL CHAPTER: THE GREAT LIBRARY",
+      "lines": [
+        {
+          "portrait": "portrait_evilcodex",
+          "side": "right",
+          "text": "No need to look for Cassandra. Dracula doesn't have her. I couldn't let her spoil my plans now, could I?"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "So PROFESSOR CODEX has been the evil bad guy all along?!"
+        },
+        {
+          "portrait": "portrait_evilcodex_pen",
+          "side": "right",
+          "text": "Letter by letter, word by word, you broke the chains of fiction that held the beasts within their books. And now they are mine to control!"
+        }
+      ]
+    },
+    {
+      "id": "B2_C9_BOSS",
+      "title": "FINAL SHOWDOWN: PROFESSOR CODEX",
+      "lines": [
+        {
+          "portrait": "portrait_evilcodex_pen",
+          "side": "right",
+          "text": "You can't win, Lex. In the world beyond, heroes fall and evil prevails. Now that world will be mine!"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "I don't think so, Codex! You forgot one thing!"
+        },
+        {
+          "portrait": "portrait_evilcodex",
+          "side": "right",
+          "text": "Indeed? And that would be...?"
+        },
+        {
+          "portrait": "portrait_lex_happy",
+          "side": "left",
+          "text": "We're still in a story, it's called Bookworm Adventures, and it ends with me kicking you in the cheese!"
+        }
+      ]
+    },
+    {
+      "id": "LEX_DEFEATED",
+      "title": "DON'T GIVE UP!",
+      "lines": [
+        {
+          "portrait": "portrait_cass_happy",
+          "side": "right",
+          "text": "Dying is only a minor setback. While you use up any potions, you keep any experience you have gained. Tap Enter! to try again!"
+        },
+        {
+          "portrait": "portrait_lex_worried",
+          "side": "left",
+          "text": "I'm down but not defeated! Lemme at 'em!"
+        }
+      ]
+    }
+  ]
+}

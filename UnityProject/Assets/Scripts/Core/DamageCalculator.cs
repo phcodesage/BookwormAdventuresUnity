@@ -125,6 +125,10 @@ namespace BookwormAdventures.Core
                         case "boss_slayer":
                             if (enemy != null && enemy.Data.isBoss) totalDmg *= (1f + tr.value);
                             break;
+                        case "bonus_word_boost":
+                            if (word.Length >= 6 || (word.Length >= 5 && word.IndexOfAny(new[] { 'Q', 'X', 'Z', 'J' }) >= 0))
+                                totalDmg *= (1f + tr.value * 0.5f);
+                            break;
                         case "crit_chance":
                             if (rng != null && rng.NextDouble() < tr.value)
                             {
@@ -140,7 +144,11 @@ namespace BookwormAdventures.Core
             if (enemy != null && enemy.IsArmored)
                 totalDmg *= 0.75f;
 
-            result.FinalDamage = Math.Max(0.25f, DecimalCeil(totalDmg, 0.25f));
+            // Enemy Immune trait (e.g. Nemean Lion): 3-letter words deal 0 damage!
+            if (enemy != null && enemy.IsImmuneToShortWords && word.Length <= 3)
+                result.FinalDamage = 0f;
+            else
+                result.FinalDamage = Math.Max(0.25f, DecimalCeil(totalDmg, 0.25f));
 
             // Word Power label (GOOD! .. ASTONISHING!)
             int wpIdx = Math.Max(0, Math.Min(constants.wordPowerText.Length - 1, effLen - 3));
