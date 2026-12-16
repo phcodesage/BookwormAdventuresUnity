@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace BookwormAdventures.Unity
@@ -6,7 +7,10 @@ namespace BookwormAdventures.Unity
     {
         private AudioSource _sfxSource;
         private AudioSource _pitchSource;
+        private AudioSource _loopingSfxSource;
         private AudioSource _bgmSource;
+        private Coroutine _loopingSfxFade;
+        private float _loopingSfxBaseVolume = 0.75f;
         private GameDatabase _db;
         private string _currentBgm;
         private float _bgmBaseVolume = 0.42f;
@@ -36,6 +40,12 @@ namespace BookwormAdventures.Unity
             _pitchSource.spatialBlend = 0f;
             _pitchSource.volume = 0.9f;
 
+            _loopingSfxSource = gameObject.AddComponent<AudioSource>();
+            _loopingSfxSource.playOnAwake = false;
+            _loopingSfxSource.spatialBlend = 0f;
+            _loopingSfxSource.loop = true;
+            _loopingSfxSource.volume = 0f;
+
             _bgmSource = gameObject.AddComponent<AudioSource>();
             _bgmSource.playOnAwake = false;
             _bgmSource.loop = true;
@@ -54,6 +64,8 @@ namespace BookwormAdventures.Unity
         {
             SfxVolume = Mathf.Clamp01(v);
             PlayerPrefs.SetFloat("BWA_SfxVol", SfxVolume);
+            if (_loopingSfxSource != null && _loopingSfxFade == null && _loopingSfxSource.isPlaying)
+                _loopingSfxSource.volume = _loopingSfxBaseVolume * SfxVolume;
         }
 
         public void ToggleMute()
@@ -82,6 +94,72 @@ namespace BookwormAdventures.Unity
                 clip.LoadAudioData();
             _pitchSource.pitch = Mathf.Clamp(pitch, 0.6f, 2.0f);
             _pitchSource.PlayOneShot(clip, volume * SfxVolume);
+        }
+
+        public void PlayLoopingSfx(string clipName, float volume = 0.75f)
+        {
+            if (_db == null || _loopingSfxSource == null || IsMuted || SfxVolume <= 0.001f) return;
+            var clip = _db.GetAudio(clipName);
+            if (clip == null) return;
+            if (clip.loadState == AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
+
+            if (_loopingSfxFade != null)
+            {
+                StopCoroutine(_loopingSfxFade);
+                _loopingSfxFade = null;
+            }
+
+            if (_loopingSfxSource.isPlaying && _loopingSfxSource.clip == clip)
+            {
+                _loopingSfxBaseVolume = volume;
+                _loopingSfxSource.volume = volume * SfxVolume;
+                return;
+            }
+
+            _loopingSfxSource.Stop();
+            _loopingSfxSource.clip = clip;
+            _loopingSfxBaseVolume = volume;
+            _loopingSfxSource.volume = volume * SfxVolume;
+            _loopingSfxSource.Play();
+        }
+
+        public void StopLoopingSfx(float fadeOutSeconds = 0.16f)
+        {
+            if (_loopingSfxSource == null || !_loopingSfxSource.isPlaying) return;
+            if (_loopingSfxFade != null)
+                StopCoroutine(_loopingSfxFade);
+
+            if (fadeOutSeconds <= 0.001f)
+            {
+                FinishLoopingSfxFade();
+                return;
+            }
+            _loopingSfxFade = StartCoroutine(FadeOutLoopingSfxCoroutine(fadeOutSeconds));
+        }
+
+        private IEnumerator FadeOutLoopingSfxCoroutine(float duration)
+        {
+            float startVolume = _loopingSfxSource.volume;
+            float elapsed = 0f;
+            while (elapsed < duration && _loopingSfxSource != null)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                _loopingSfxSource.volume = Mathf.Lerp(startVolume, 0f, Mathf.Clamp01(elapsed / duration));
+                yield return null;
+            }
+            FinishLoopingSfxFade();
+        }
+
+        private void FinishLoopingSfxFade()
+        {
+            if (_loopingSfxSource != null)
+            {
+                _loopingSfxSource.Stop();
+                _loopingSfxSource.clip = null;
+                _loopingSfxSource.volume = _loopingSfxBaseVolume * SfxVolume;
+            }
+            _loopingSfxFade = null;
         }
 
         public void PlayBgm(string clipName, float volume = 0.40f)

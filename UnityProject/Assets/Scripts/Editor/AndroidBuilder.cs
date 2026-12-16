@@ -21,11 +21,11 @@ namespace BookwormAdventures.Editor
                 useReleaseKeystore: true);
         }
 
-        [MenuItem("Bookworm Adventures/Build Universal Android APK (All Devices)")]
+        [MenuItem("Bookworm Adventures/Build Universal Android APK (ARM 32/64)")]
         public static void BuildUniversalApk()
         {
             BuildInternal(
-                architectures: AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64,
+                architectures: AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64,
                 outputFileName: "BookwormAdventures-Universal.apk",
                 useReleaseKeystore: true);
         }
@@ -75,7 +75,7 @@ namespace BookwormAdventures.Editor
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.Android.renderOutsideSafeArea = true;
 
-            // IL2CPP + selected ABIs (Universal = ARMv7 32-bit + ARM64 64-bit + x86_64 Emulators/Chromebooks!)
+            // IL2CPP + ARMv7 32-bit and ARM64 64-bit for Android phones and tablets.
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = architectures;
             PlayerSettings.Android.buildApkPerCpuArchitecture = false;

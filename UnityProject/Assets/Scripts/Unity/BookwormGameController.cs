@@ -46,6 +46,7 @@ namespace BookwormAdventures.Unity
         private GameObject _menuScreen;
         private GameObject _mapScreen;
         private GameObject _battleScreen;
+        private RectMask2D _arenaStageMask;
         private GameObject _pauseDialogOverlay;
         private GameObject _levelUpOverlay;
         private GameObject _chapterCompleteOverlay;
@@ -247,7 +248,7 @@ namespace BookwormAdventures.Unity
         private int _pendingCompletedBookAfterVictory = -1;
         private int _pendingCompletedChAfterVictory = -1;
 
-        // Battle Screen UI (4:3 PopCap 800x600 Stage + Widescreen Velvet Curtains)
+        // Battle screen UI (original 800x600 layout expanded to the full display)
         private GameObject _battleStage;
         private RectTransform _arenaStageRect;
         private Image _arenaBgImage;
@@ -993,18 +994,11 @@ namespace BookwormAdventures.Unity
 
         private void ApplySafeArea()
         {
-            if (_safeAreaRoot == null || Screen.width <= 0 || Screen.height <= 0) return;
+            if (_safeAreaRoot == null) return;
             _lastSafeArea = Screen.safeArea;
-            Vector2 anchorMin = _lastSafeArea.position;
-            Vector2 anchorMax = _lastSafeArea.position + _lastSafeArea.size;
-            anchorMin.x /= Screen.width;
-            anchorMin.y /= Screen.height;
-            anchorMax.x /= Screen.width;
-            anchorMax.y /= Screen.height;
-            _safeAreaRoot.anchorMin = anchorMin;
-            _safeAreaRoot.anchorMax = anchorMax;
-            _safeAreaRoot.offsetMin = Vector2.zero;
-            _safeAreaRoot.offsetMax = Vector2.zero;
+            // The app runs edge-to-edge in landscape. Keep the game canvas on the
+            // full display so wide phone screens do not get unused safe-area bars.
+            StretchFull(_safeAreaRoot);
         }
 
         private void HandleBattleKeyboardInput()
@@ -2075,7 +2069,12 @@ namespace BookwormAdventures.Unity
 
             // 2B. PLAY REAL UNCLIPPED POPCAP LEX PAM ATTACK + AUTHENTIC SOUND_LEX_ATTACK1..7!
             if (_lexAnim != null)
+            {
+                // Lex's leap and special-attack frames intentionally extend beyond the arena lane.
+                // Disable the arena viewport mask for the attack so those frames are not cropped.
+                if (_arenaStageMask != null) _arenaStageMask.enabled = false;
                 _lexAnim.PlayOnce(lexClip, fps: clipFps, returnToIdle: true);
+            }
 
             // Launch attack start SFX matching PopCap resources.xml SOUND_LEX_ATTACK1..7!
             if (lexClip == "attack5") _audio.PlaySfx("fire3", 0.95f);       // Torpedo rocket whoosh!
@@ -2191,7 +2190,7 @@ namespace BookwormAdventures.Unity
                 _enemyAnim.PlayOnce("flinch", fps: 12f, returnToIdle: true);
 
             float remWait = 0f;
-            while (_lexAnim != null && _lexAnim.IsPlayingOneShot && remWait < 0.9f)
+            while (_lexAnim != null && _lexAnim.IsPlayingOneShot && remWait < maxWait)
             {
                 remWait += Time.deltaTime;
                 yield return null;
@@ -2212,6 +2211,7 @@ namespace BookwormAdventures.Unity
             }
             _lexAnimX = 0f;
             _lexAnimY = 0f;
+            if (_arenaStageMask != null) _arenaStageMask.enabled = true;
 
             if (!outcome.EnemyDefeated)
             {
@@ -3123,7 +3123,7 @@ namespace BookwormAdventures.Unity
                         _xpBarGlowImage.enabled = true;
                         _xpBarGlowImage.color = new Color(0.65f, 1f, 1f, 0.35f);
                     }
-                    _audio.PlaySfx("XPGain4", 0.95f);
+                    _audio.PlayLoopingSfx("XPGain4", 0.72f);
                 }
 
                 tr.StreamElapsed += Time.deltaTime;
@@ -3170,6 +3170,7 @@ namespace BookwormAdventures.Unity
                 if (xpU >= 1.0f)
                 {
                     tr.StreamFinished = true;
+                    _audio.StopLoopingSfx(0.18f);
                     if (_xpBarFillImage != null) _xpBarFillImage.fillAmount = tr.TargetFrac;
                     if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
                     if (_gravestoneGlowImage != null && _gravestoneGlowImage.enabled)
@@ -3210,6 +3211,7 @@ namespace BookwormAdventures.Unity
         {
             if (tr != null && tr.HasXp)
             {
+                _audio.StopLoopingSfx(0.14f);
                 if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
                 if (_gravestoneXpText != null) _gravestoneXpText.enabled = false;
             }
@@ -4078,7 +4080,7 @@ namespace BookwormAdventures.Unity
             Vector2 a1 = _mapNodeBtns[toCh].GetComponent<RectTransform>().anchorMin;
             Vector2 p0 = new Vector2(Mathf.Clamp(a0.x - 0.055f, 0.05f, 0.95f), Mathf.Clamp(a0.y + 0.045f, 0.08f, 0.90f));
             Vector2 p1 = new Vector2(Mathf.Clamp(a1.x - 0.055f, 0.05f, 0.95f), Mathf.Clamp(a1.y + 0.045f, 0.08f, 0.90f));
-            _audio.PlaySfx("XPGain4", 0.95f);
+            _audio.PlayLoopingSfx("XPGain4", 0.72f);
             float dur = 1.2f;
             float t = 0f;
             while (t < dur)
@@ -4095,6 +4097,7 @@ namespace BookwormAdventures.Unity
                 yield return null;
             }
             _mapLexMarker.localScale = Vector3.one;
+            _audio.StopLoopingSfx(0.18f);
             RefreshMapUI();
         }
 
@@ -5106,23 +5109,10 @@ namespace BookwormAdventures.Unity
             _menuScreen = CreatePanel("MainMenuScreen", root, new Color(0.14f, 0.03f, 0.03f));
             StretchFull(_menuScreen.GetComponent<RectTransform>());
 
-            // Official PopCap Widescreen Crimson Velvet Side Curtains seamlessly meeting the 4:3 village across 16:9 & 20:9!
-            var curtainL = CreatePanel("MenuCurtainL", _menuScreen.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
-            SetRect(curtainL.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(0.28f, 1f));
-            var curtainR = CreatePanel("MenuCurtainR", _menuScreen.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
-            SetRect(curtainR.GetComponent<RectTransform>(), new Vector2(0.72f, 0f), new Vector2(1f, 1f));
-
-            // Authentic 4:3 PopCap Starting Screen Village Stage (`MainMenu/mainmenu_bg`, 800x600!)
+            // Fill the available landscape display; do not letterbox the village with curtain art.
             var village = CreatePanel("MainMenuVillage", _menuScreen.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_bg"));
             var vRt = village.GetComponent<RectTransform>();
-            vRt.anchorMin = new Vector2(0.5f, 0f);
-            vRt.anchorMax = new Vector2(0.5f, 1f);
-            vRt.pivot = new Vector2(0.5f, 0.5f);
-            vRt.offsetMin = Vector2.zero;
-            vRt.offsetMax = Vector2.zero;
-            var arf = village.AddComponent<AspectRatioFitter>();
-            arf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
-            arf.aspectRatio = 800f / 600f;
+            StretchFull(vRt);
 
             // Official PopCap "BOOKWORM ADVENTURES" Title Logo + "Deluxe" Badge!
             var titleArt = CreatePanel("MainTitleArt", village.transform, Color.white, _db.GetSprite("MainMenu/mainmenu_title"));
@@ -5325,24 +5315,9 @@ namespace BookwormAdventures.Unity
             _mapScreen = CreatePanel("BookMapScreen", root, new Color(0.10f, 0.02f, 0.02f));
             StretchFull(_mapScreen.GetComponent<RectTransform>());
 
-            // Official PopCap Widescreen Crimson Velvet Side Curtains flanking the 4:3 (800x600) Map Stage!
-            var wcL = CreatePanel("MapCurtainL", _mapScreen.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
-            wcL.GetComponent<Image>().raycastTarget = false;
-            SetRect(wcL.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(0.28f, 1f));
-            var wcR = CreatePanel("MapCurtainR", _mapScreen.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
-            wcR.GetComponent<Image>().raycastTarget = false;
-            SetRect(wcR.GetComponent<RectTransform>(), new Vector2(0.72f, 0f), new Vector2(1f, 1f));
-
             var mapStage = CreatePanel("MapStage800x600", _mapScreen.transform, new Color(0.09f, 0.06f, 0.04f));
             var msRt = mapStage.GetComponent<RectTransform>();
-            msRt.anchorMin = new Vector2(0.5f, 0f);
-            msRt.anchorMax = new Vector2(0.5f, 1f);
-            msRt.pivot = new Vector2(0.5f, 0.5f);
-            msRt.offsetMin = Vector2.zero;
-            msRt.offsetMax = Vector2.zero;
-            var msArf = mapStage.AddComponent<AspectRatioFitter>();
-            msArf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
-            msArf.aspectRatio = 800f / 600f;
+            StretchFull(msRt);
 
             // Top Bar: Menu Back + Book 1 / Book 2 / Book 3 Switcher
             var topBar = CreatePanel("MapTopBar", mapStage.transform, new Color(0.12f, 0.07f, 0.04f, 0.96f));
@@ -5648,15 +5623,7 @@ namespace BookwormAdventures.Unity
             _battleScreen = CreatePanel("BattleScreen", root, new Color(0.10f, 0.02f, 0.02f));
             StretchFull(_battleScreen.GetComponent<RectTransform>());
 
-            // Official PopCap Widescreen Crimson Velvet Side Curtains flanking the authentic 4:3 (800x600) Battle Stage!
-            var wcL = CreatePanel("BattleCurtainL", _battleScreen.transform, Color.white, _db.GetSprite("Root/widescreen_left"));
-            wcL.GetComponent<Image>().raycastTarget = false;
-            SetRect(wcL.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(0.28f, 1f));
-            var wcR = CreatePanel("BattleCurtainR", _battleScreen.transform, Color.white, _db.GetSprite("Root/widescreen_right"));
-            wcR.GetComponent<Image>().raycastTarget = false;
-            SetRect(wcR.GetComponent<RectTransform>(), new Vector2(0.72f, 0f), new Vector2(1f, 1f));
-
-            // Discreet Mobile Touch Utility Dock on the outer right crimson curtain (outside the 800x600 PopCap stage!)
+            // Mobile touch utility dock stays at the outer-right edge of the full-width view.
             var utilClr = CreateStyledButton("CurtainClearBtn", _battleScreen.transform, "CLEAR\nWORD", OnClearWordClicked,
                 _db.GetSprite("Board/lore_plate"), new Color(0.32f, 0.22f, 0.14f), 13);
             SetRect(utilClr.GetComponent<RectTransform>(), new Vector2(0.845f, 0.65f), new Vector2(0.975f, 0.76f));
@@ -5691,21 +5658,14 @@ namespace BookwormAdventures.Unity
             _combatLogText.raycastTarget = false;
             SetRect(_combatLogText.rectTransform, new Vector2(0.10f, 0.12f), new Vector2(0.90f, 0.88f));
 
-            // AUTHENTIC 4:3 (800x600) POPCAP BATTLE STAGE — pixel-exact proportions matching original PC Bookworm Adventures Deluxe!
+            // Fill the full landscape width so gameplay uses the whole display instead of showing side curtains.
             _battleStage = CreatePanel("BattleStage800x600", _battleScreen.transform, Color.black);
             var stageRt = _battleStage.GetComponent<RectTransform>();
-            stageRt.anchorMin = new Vector2(0.5f, 0f);
-            stageRt.anchorMax = new Vector2(0.5f, 1f);
-            stageRt.pivot = new Vector2(0.5f, 0.5f);
-            stageRt.offsetMin = Vector2.zero;
-            stageRt.offsetMax = Vector2.zero;
-            var stageArf = _battleStage.AddComponent<AspectRatioFitter>();
-            stageArf.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
-            stageArf.aspectRatio = 800f / 600f;
+            StretchFull(stageRt);
 
             // 1. SCROLLING ARENA STAGE (`y: 0.505 .. 0.992` inside 800x600 stage, behind ui_top & ui_bottom1!)
             var arenaContainer = CreatePanel("ArenaStage", _battleStage.transform, new Color(0.10f, 0.07f, 0.04f));
-            arenaContainer.AddComponent<RectMask2D>();
+            _arenaStageMask = arenaContainer.AddComponent<RectMask2D>();
             _arenaStageRect = arenaContainer.GetComponent<RectTransform>();
             SetRect(_arenaStageRect, new Vector2(0f, 0.505f), new Vector2(1f, 0.992f));
 
