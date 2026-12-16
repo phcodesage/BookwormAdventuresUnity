@@ -85,18 +85,22 @@ public class SmokeDriver : MonoBehaviour
     // The harness clears PlayerPrefs, so keep the editor's own save and put it back afterwards.
     private static readonly string[] IntKeys = { "BWA_Level", "BWA_XP", "BWA_HPLv", "BWA_ATKLv", "BWA_DEFLv", "BWA_PotHP", "BWA_PotATK", "BWA_PotPUR" };
     private readonly Dictionary<string, int> _saved = new Dictionary<string, int>();
-    private string _savedDone;
+    private string _savedDone, _savedTr, _savedEqTr;
     private void PlayerPrefsBackup(bool save)
     {
         if (save)
         {
             foreach (var k in IntKeys) if (PlayerPrefs.HasKey(k)) _saved[k] = PlayerPrefs.GetInt(k);
             _savedDone = PlayerPrefs.GetString("BWA_Completed", null);
+            _savedTr = PlayerPrefs.GetString("BWA_Treasures", null);
+            _savedEqTr = PlayerPrefs.GetString("BWA_EquippedTreasures", null);
             return;
         }
         PlayerPrefs.DeleteAll();
         foreach (var kv in _saved) PlayerPrefs.SetInt(kv.Key, kv.Value);
         if (!string.IsNullOrEmpty(_savedDone)) PlayerPrefs.SetString("BWA_Completed", _savedDone);
+        if (!string.IsNullOrEmpty(_savedTr)) PlayerPrefs.SetString("BWA_Treasures", _savedTr);
+        if (!string.IsNullOrEmpty(_savedEqTr)) PlayerPrefs.SetString("BWA_EquippedTreasures", _savedEqTr);
         PlayerPrefs.Save();
     }
 
@@ -157,7 +161,124 @@ public class SmokeDriver : MonoBehaviour
         if (mode == "xp_levelup") return Flat(XpLevelUpScript());
         if (mode == "style_fx") return Flat(StyleFxScript());
         if (mode == "word_glow") return Flat(WordGlowScript());
+        if (mode == "boss_treasure") return Flat(BossTreasureScript());
         return Flat(Script());
+    }
+
+    private IEnumerator BossTreasureScript()
+    {
+        var load = (LoadingScreenOverlay)Get("_loadingScreen");
+        if (load != null) load.ForceClose();
+        var story = (StoryDialogOverlay)Get("_storyDialog");
+        var completed = (HashSet<string>)Get("_completedChapters");
+        completed.Add("0-0"); // skip Wave 1 P-L-A-Y tutorial
+
+        var lex = (LexState)Get("_lex");
+        var db = (GameDatabase)Get("_db");
+        var battle = (BattleEngine)Get("_battle");
+        var campaign = (CampaignManager)Get("_campaign");
+        var enemyAnim = (PopCapSpriteAnimator)Get("_enemyAnim");
+
+        // Start Book 1 Chapter 1 at the wave right BEFORE the Boss (Polydamas!) so defeating it triggers:
+        //  1. Full PopCap BOSS BATTLE! Spotlight Intro (Polydamas engage roar + 24 golden stars + bossbattle_text + bossbanner!)
+        //  2. Defeating Polydamas -> End-of-Chapter Stone Treasure Altar (altar + altar_glow1..3 + altarfire + bubbled Bow of Zyx!)
+        //  3. Official PopCap "NEW TREASURE!" Celebration (newtreasure_title + calligraphy plate + fx_activetreasure + auto-equip!)
+        //  4. Official PopCap Treasure Room Selection Screen + Bow of Zyx gleaming inside Lex's Glass Dome Alcove!
+        lex.Level = 3; lex.XP = 10;
+        lex.HealthLevel = 5; lex.MaxHealth = 8f; lex.CurrentHealth = 8f;
+        lex.UnlockedTreasures.Clear();
+        lex.EquippedTreasures.Clear();
+        Call("StartChapterBattle", 0, 0);
+        yield return Sleep(0.40f);
+        if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+        yield return WaitIdle("bt setup", 8f);
+
+        // Advance campaign to wave right before Polydamas (index = totalWaves - 2)
+        int totalW = campaign.CurrentChapter.enemies.Length;
+        while (campaign.CurrentWaveIndex < totalW - 2) campaign.AdvanceWave();
+        var preBoss = campaign.GetCurrentWaveEnemy();
+        battle.StartEncounter(preBoss);
+        battle.CurrentEnemy.CurrentHealth = 0.25f;
+        enemyAnim.LoadCharacter(preBoss.id, db, db.GetEnemySprite(preBoss), forceResetIdle: true);
+        battle.Grid.SetExactLetters("PLAYSFUNRJDYTLIS");
+        Call("RefreshBattleUI");
+
+        // Defeat pre-boss -> triggers Lex walk into Boss Polydamas + FULL PopCap BOSS BATTLE! Spotlight Intro!
+        for (int c = 0; c < 4; c++) Call("OnTileInteracted", 0, c, false);
+        Call("OnAttackClicked");
+
+        bool shotBossIntro = false;
+        var bossIntroAnim = (PopCapSpriteAnimator)Get("_bossIntroBossAnim");
+        float t = 0f;
+        while (Busy && t < 18f)
+        {
+            t += Time.deltaTime;
+            if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+            if (!shotBossIntro && Shown("_bossIntroOverlay"))
+            {
+                yield return Sleep(0.78f); // mid-Polydamas engage sword-raise!
+                string bClip = bossIntroAnim != null ? bossIntroAnim.CurrentClipName : "";
+                yield return Shot("bt01_boss_battle_intro");
+                Note($"SHOT bt01_boss_battle_intro clip='{bClip}' name='{((Text)Get("_bossIntroNameText"))?.text}'");
+                if (bClip != "engage")
+                    throw new Exception($"Expected Boss intro to play 'engage', got '{bClip}'");
+                shotBossIntro = true;
+            }
+            yield return null;
+        }
+        if (!shotBossIntro) throw new Exception("Boss Battle Spotlight Intro never appeared!");
+
+        // Now defeat Boss Polydamas -> triggers End-of-Chapter Stone Treasure Altar + "NEW TREASURE!" + Auto-Equip!
+        battle.CurrentEnemy.CurrentHealth = 0.25f;
+        battle.Grid.SetExactLetters("PLAYSFUNRJDYTLIS");
+        Call("RefreshBattleUI");
+        for (int c = 0; c < 4; c++) Call("OnTileInteracted", 0, c, false);
+        Call("OnAttackClicked");
+
+        bool shotAltar = false, shotUnlock = false;
+        var endAltarRt = (RectTransform)Get("_endAltarRoot");
+        t = 0f;
+        while (Busy && t < 22f)
+        {
+            t += Time.deltaTime;
+            if (story != null && story.IsOpen) ObjCall(story, "OnSkipClicked");
+            if (!shotAltar && endAltarRt != null && endAltarRt.gameObject.activeSelf && endAltarRt.anchorMin.x <= 0.62f)
+            {
+                yield return Sleep(0.20f);
+                yield return Shot("bt02_end_chapter_stone_altar");
+                Note($"SHOT bt02_end_chapter_stone_altar altarX={endAltarRt.anchorMin.x:0.00}");
+                shotAltar = true;
+            }
+            if (!shotUnlock && Shown("_treasureUnlockOverlay"))
+            {
+                yield return Sleep(0.55f);
+                yield return Shot("bt03_new_treasure_unlock");
+                Note($"SHOT bt03_new_treasure_unlock unlocked={lex.UnlockedTreasures.Count} equipped={lex.EquippedTreasures.Count} firstEq='{(lex.EquippedTreasures.Count > 0 ? lex.EquippedTreasures[0].name : "")}'");
+                shotUnlock = true;
+                var f = _game.GetType().GetField("_treasureUnlockDismissed", F);
+                if (f != null) f.SetValue(_game, true);
+            }
+            yield return null;
+        }
+        if (!shotAltar) throw new Exception("End-of-Chapter Stone Treasure Altar never appeared!");
+        if (!shotUnlock) throw new Exception("New Treasure Unlock Celebration never appeared!");
+        if (lex.EquippedTreasures.Count < 1)
+            throw new Exception("Expected newly won Bow of Zyx to auto-equip into Lex's Glass Dome Alcove!");
+
+        // Dismiss Chapter Complete overlay so we also verify the equipped Bow of Zyx gleaming in the Battle Glass Dome & open the PopCap Treasure Room!
+        var chComp = (GameObject)Get("_chapterCompleteOverlay");
+        if (chComp != null) chComp.SetActive(false);
+        yield return Sleep(0.15f);
+        yield return Shot("bt04_equipped_treasure_in_dome");
+
+        // Also unlock 4 treasures and open the full PopCap Treasure Room screen to visually verify it!
+        for (int k = 0; k < 5 && k < db.Treasures.treasures.Length; k++)
+            if (!lex.UnlockedTreasures.Contains(db.Treasures.treasures[k].id))
+                lex.UnlockedTreasures.Add(db.Treasures.treasures[k].id);
+        Call("OpenTreasureRoom", new object[] { null });
+        yield return Sleep(0.25f);
+        yield return Shot("bt05_popcap_treasure_room");
+        Note($"TREASURE_ROOM_VERIFIED unlocked={lex.UnlockedTreasures.Count} equipped={lex.EquippedTreasures.Count}");
     }
 
     private IEnumerator WordGlowScript()
@@ -610,6 +731,7 @@ public class SmokeDriver : MonoBehaviour
         comic.ForceClose();
 
         // 2. IMAGE 2: Fresh Book 1 Ch 1 Wave 1 "How to Play" + Closed Velvet Side Curtains + Exact P-L-A-Y Board + Bouncing Golden Arrow!
+        ((HashSet<string>)Get("_completedChapters")).Clear();
         Call("StartChapterBattle", 0, 0);
         yield return WaitIdle("wave1 tutorial intro", 8f);
         yield return Sleep(0.25f);

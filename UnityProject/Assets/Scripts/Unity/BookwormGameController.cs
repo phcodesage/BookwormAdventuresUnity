@@ -90,16 +90,59 @@ namespace BookwormAdventures.Unity
         private Image _arenaTimerFillImage;
         private Text _arenaTimerText;
 
-        // Special Boss Splash (Sphinx / Hydra / Codex) + Sphinx Riddle + Treasure Chest Unlock Overlay
+        // Special Boss Splash (Sphinx / Hydra / Codex) + Full PopCap Boss Battle Intro + End-of-Chapter Stone Altar + Treasure Unlock & Room!
         private GameObject _bossSplashOverlay;
         private Image _bossSplashImage;
         private Image _sphinxRiddleOverlayImage;
         private bool _sphinxRiddleActive = false;
+
+        // Authentic PopCap BattleEngine.luc (protos 93-95) Full Boss Battle Spotlight Intro Overlay
+        private GameObject _bossIntroOverlay;
+        private Image _bossIntroDim;
+        private readonly Image[] _bossIntroStars = new Image[24];
+        private Image _bossIntroTextImg;
+        private Image _bossIntroSpecialPortrait;
+        private Image _bossIntroBossImg;
+        private PopCapSpriteAnimator _bossIntroBossAnim;
+        private Image _bossIntroBannerImg;
+        private Text _bossIntroNameText;
+        private Image _bossIntroWhiteFlash;
+
+        // Authentic PopCap BattleEngine.luc (protos 87-90) End-of-Chapter Stone Treasure Altar props inside arena
+        private RectTransform _endAltarRoot;
+        private Image _endAltarStoneImg;
+        private readonly Image[] _endAltarGlows = new Image[3];
+        private Image _endAltarFireImg;
+        private Image _endAltarBubbleImg;
+        private Image _endAltarTreasureImg;
+        private Image _endAltarWhiteFlash;
+
+        // Upgraded PopCap "NEW TREASURE!" Unlock Celebration Overlay
         private GameObject _treasureUnlockOverlay;
+        private readonly Image[] _treasureUnlockStars = new Image[20];
         private Image _treasureUnlockIcon;
+        private Image _treasureUnlockFxImg;
+        private Image _treasureUnlockTitlePlate;
         private Text _treasureUnlockTitle;
         private Text _treasureUnlockDesc;
         private bool _treasureUnlockDismissed;
+
+        // Authentic PopCap TreasureScreen.luc Treasure Room Overlay (sharedui_bg_treasure + selectyourtreasures + treasure_box!)
+        private GameObject _treasureRoomOverlay;
+        private readonly Button[] _trRoomSlotBtns = new Button[30];
+        private readonly Image[] _trRoomSlotIcons = new Image[30];
+        private readonly Image[] _trRoomSlotHilights = new Image[30];
+        private Image _trRoomDescIcon;
+        private Image _trRoomDescTitlePlate;
+        private Text _trRoomDescName;
+        private Text _trRoomDescBody;
+        private Text _trRoomCountText;
+        private System.Action _trRoomOnContinue;
+        private int _trRoomInspectedIdx = 0;
+
+        // Live Battle fx_activetreasure.pam sparkle overlay on Lex's 3 Glass-Dome Treasure Alcoves
+        private readonly Image[] _treasureAlcoveFxImages = new Image[3];
+        private float _treasureProcFxTimer = 0f;
 
         // Authentic PopCap Curtain Loading Animation, Main Menu Village, Change User & Weepy Lex "Really Quit?" Overlays
         private CurtainTransitionOverlay _curtains;
@@ -431,6 +474,7 @@ namespace BookwormAdventures.Unity
             PlayerPrefs.SetInt("BWA_PotPUR", _lex.PurifyPotions);
             PlayerPrefs.SetString("BWA_Completed", string.Join(",", _completedChapters));
             PlayerPrefs.SetString("BWA_Treasures", string.Join(",", _lex.UnlockedTreasures));
+            PlayerPrefs.SetString("BWA_EquippedTreasures", string.Join(",", _lex.EquippedTreasures.ConvertAll(t => t.id)));
             PlayerPrefs.SetInt("BWA_SeenIntro", _seenIntroCutscene ? 1 : 0);
             PlayerPrefs.Save();
         }
@@ -481,6 +525,21 @@ namespace BookwormAdventures.Unity
                         }
                     }
                 }
+            }
+
+            // Restore equipped Treasures (or auto-equip up to 3 unlocked Treasures matching PopCap Book 1 Ch 1-3!)
+            _lex.EquippedTreasures.Clear();
+            string eqSaved = PlayerPrefs.GetString("BWA_EquippedTreasures", "");
+            if (!string.IsNullOrEmpty(eqSaved))
+            {
+                foreach (var tid in eqSaved.Split(','))
+                    if (!string.IsNullOrEmpty(tid) && _lex.UnlockedTreasures.Contains(tid) && _lex.EquippedTreasures.Count < 3)
+                        _campaign.EquipTreasure(tid);
+            }
+            if (_lex.EquippedTreasures.Count == 0 && _lex.UnlockedTreasures.Count > 0)
+            {
+                for (int i = 0; i < _lex.UnlockedTreasures.Count && _lex.EquippedTreasures.Count < 3; i++)
+                    _campaign.EquipTreasure(_lex.UnlockedTreasures[i]);
             }
         }
 
@@ -571,7 +630,9 @@ namespace BookwormAdventures.Unity
                     || (_comicCutscene != null && _comicCutscene.IsOpen)
                     || (_optionsOverlay != null && _optionsOverlay.IsOpen)
                     || (_bossSplashOverlay != null && _bossSplashOverlay.activeSelf)
-                    || (_treasureUnlockOverlay != null && _treasureUnlockOverlay.activeSelf);
+                    || (_bossIntroOverlay != null && _bossIntroOverlay.activeSelf)
+                    || (_treasureUnlockOverlay != null && _treasureUnlockOverlay.activeSelf)
+                    || (_treasureRoomOverlay != null && _treasureRoomOverlay.activeSelf);
 
                 // Live Arena Mode countdown timer!
                 if (_isArenaMode && !modalOpen && !_isBusyAnimating && _chapterCompleteOverlay != null && !_chapterCompleteOverlay.activeSelf)
@@ -819,6 +880,26 @@ namespace BookwormAdventures.Unity
                 }
             }
 
+            // Live PopCap fx_activetreasure.pam sparkle halo over Lex's equipped Glass-Dome Treasure Alcoves when triggered!
+            if (_treasureProcFxTimer > 0f)
+            {
+                _treasureProcFxTimer -= Time.deltaTime;
+                var fxFrames = _db.GetSlicedSheetFrames("fx_activetreasure", 16);
+                bool alive = _treasureProcFxTimer > 0f && fxFrames != null && fxFrames.Length > 0;
+                int fIdx = alive ? Mathf.Abs(Mathf.FloorToInt(Time.time * 18f)) % fxFrames.Length : 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    if (_treasureAlcoveFxImages[i] == null) continue;
+                    bool showSlot = alive && i < _lex.EquippedTreasures.Count;
+                    _treasureAlcoveFxImages[i].enabled = showSlot;
+                    if (showSlot)
+                    {
+                        _treasureAlcoveFxImages[i].sprite = fxFrames[fIdx];
+                        _treasureAlcoveFxImages[i].color = new Color(1f, 0.96f, 0.72f, Mathf.Clamp01(_treasureProcFxTimer * 2.2f));
+                    }
+                }
+            }
+
             // Pulse ONLY authentic PopCap wordpower_glow halo tightly around spelled tiles (Tile.luc mWPBrightness!)
             if (_isWordValid && !_isBusyAnimating && _currentValidWordLen >= 3)
             {
@@ -1053,6 +1134,8 @@ namespace BookwormAdventures.Unity
             _isAnimatingXpBar = false;
             if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
             if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
+            if (_bossIntroOverlay != null) _bossIntroOverlay.SetActive(false);
+            HideEndChapterAltar();
             HideAndResetGravestone();
             if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
             if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
@@ -1086,6 +1169,8 @@ namespace BookwormAdventures.Unity
             _isAnimatingXpBar = false;
             if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
             if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
+            if (_bossIntroOverlay != null) _bossIntroOverlay.SetActive(false);
+            HideEndChapterAltar();
             HideAndResetGravestone();
             _battleBestWords.Clear();
             RefreshBestWordsScroll();
@@ -1210,6 +1295,8 @@ namespace BookwormAdventures.Unity
             _isAnimatingXpBar = false;
             if (_xpBarGlowImage != null) _xpBarGlowImage.enabled = false;
             if (_levelUpOverlay != null) _levelUpOverlay.SetActive(false);
+            if (_bossIntroOverlay != null) _bossIntroOverlay.SetActive(false);
+            HideEndChapterAltar();
             HideAndResetGravestone();
             if (_enemySpeechBubble != null) _enemySpeechBubble.SetActive(false);
             if (_lexSpeechBubble != null) _lexSpeechBubble.SetActive(false);
@@ -1300,7 +1387,10 @@ namespace BookwormAdventures.Unity
 
         private IEnumerator CheckSpecialBossSplashCoroutine(CreatureData enemy)
         {
-            if (enemy == null || _bossSplashOverlay == null) yield break;
+            // Full Boss Battle Spotlight Intro (`PlayPopCapBossBattleIntroCoroutine`) already displays the official
+            // Hydra / Sphinx / Codex artwork + boss engage animation when `isBoss` arrives, so only show this splash
+            // for non-final mid-chapter special encounters (e.g., Sphinx Riddle 1-4 / Hydra Head 1-6)!
+            if (enemy == null || enemy.isBoss || _bossSplashOverlay == null) yield break;
             string low = (enemy.id ?? "").ToLowerInvariant();
             string splashPath = null;
             _sphinxRiddleActive = false;
@@ -1344,28 +1434,210 @@ namespace BookwormAdventures.Unity
             int trIdx = bookIdx * 10 + chapterIdx;
             if (_db.Treasures?.treasures == null || trIdx >= _db.Treasures.treasures.Length) yield break;
             var tr = _db.Treasures.treasures[trIdx];
+            bool autoEquipped = false;
             if (!_lex.UnlockedTreasures.Contains(tr.id))
-            {
                 _lex.UnlockedTreasures.Add(tr.id);
-                SaveProgress();
+
+            // Exact PopCap Book 1 Ch 1-3 / Lex.luc:AddTreasure rule:
+            // Auto-equip newly won Treasures whenever Lex has an open Glass-Dome Alcove (< 3 equipped)!
+            if (_lex.EquippedTreasures.Count < 3 && !_lex.EquippedTreasures.Exists(t => t.id == tr.id))
+            {
+                _campaign.EquipTreasure(tr.id);
+                autoEquipped = true;
             }
+            SaveProgress();
+            RefreshBattleUI();
 
             _treasureUnlockIcon.sprite = _db.GetTreasureSprite(trIdx);
+            var titlePlateSp = _db.GetSprite($"Sliced/treasuretitle_{bookIdx + 1}_{chapterIdx + 1}");
+            if (_treasureUnlockTitlePlate != null)
+            {
+                _treasureUnlockTitlePlate.sprite = titlePlateSp;
+                _treasureUnlockTitlePlate.enabled = titlePlateSp != null;
+            }
             _treasureUnlockTitle.text = tr.name;
-            _treasureUnlockDesc.text = $"{tr.description}\n\n(Equip it on the Chapter Map or Tome of Knowledge!)";
+            _treasureUnlockTitle.enabled = titlePlateSp == null;
+            string equipNote = autoEquipped
+                ? "Auto-equipped to Lex's Treasure Alcove!"
+                : "Visit the Treasure Room on the Map to equip your favorite 3 Treasures!";
+            _treasureUnlockDesc.text = $"{tr.description}\n\n{equipNote}";
             _treasureUnlockDismissed = false;
             _treasureUnlockOverlay.transform.SetAsLastSibling();
             _treasureUnlockOverlay.SetActive(true);
             _audio.PlaySfx("newtreasure", 1.0f);
-            StartCoroutine(SpawnSparkleBurst(_treasureUnlockIcon.rectTransform.position, 12, "blue"));
+            StartCoroutine(SpawnSparkleBurst(_treasureUnlockIcon.rectTransform.position, 14, "blue"));
 
+            var starFrames = _db.GetSlicedSheetFrames("levelup_star", 13);
+            var fxFrames = _db.GetSlicedSheetFrames("fx_activetreasure", 16);
             float wait = 0f;
-            while (!_treasureUnlockDismissed && wait < 4.5f)
+            while (!_treasureUnlockDismissed && wait < 5.0f)
             {
                 wait += Time.deltaTime;
+                // Spin 20 golden PopCap LevelupEffect radial stars behind the New Treasure dialog (BattleEngine.luc proto 87 mAltarStars!)
+                for (int s = 0; s < _treasureUnlockStars.Length; s++)
+                {
+                    if (_treasureUnlockStars[s] == null) continue;
+                    float ang = (s / (float)_treasureUnlockStars.Length) * Mathf.PI * 2f + wait * 0.85f;
+                    float rad = 285f + Mathf.Sin(wait * 3.0f + s) * 24f;
+                    _treasureUnlockStars[s].rectTransform.anchoredPosition = new Vector2(Mathf.Cos(ang) * rad * 1.38f, Mathf.Sin(ang) * rad * 0.96f);
+                    if (starFrames != null && starFrames.Length > 0)
+                        _treasureUnlockStars[s].sprite = starFrames[(Mathf.FloorToInt(wait * 15f) + s) % starFrames.Length];
+                    _treasureUnlockStars[s].color = new Color(1f, 0.94f, 0.45f, 0.88f);
+                }
+                // Animate official fx_activetreasure.pam golden shimmer ring around the newly won Treasure!
+                if (_treasureUnlockFxImg != null && fxFrames != null && fxFrames.Length > 0)
+                {
+                    _treasureUnlockFxImg.enabled = true;
+                    _treasureUnlockFxImg.sprite = fxFrames[Mathf.FloorToInt(wait * 16f) % fxFrames.Length];
+                    _treasureUnlockFxImg.color = Color.white;
+                }
                 yield return null;
             }
+            if (_treasureUnlockFxImg != null) _treasureUnlockFxImg.enabled = false;
             _treasureUnlockOverlay.SetActive(false);
+            HideEndChapterAltar();
+            if (autoEquipped) _treasureProcFxTimer = 1.15f;
+        }
+
+        private void HideEndChapterAltar()
+        {
+            if (_endAltarRoot != null) _endAltarRoot.gameObject.SetActive(false);
+            if (_endAltarWhiteFlash != null)
+            {
+                _endAltarWhiteFlash.enabled = false;
+                _endAltarWhiteFlash.color = new Color(1f, 1f, 1f, 0f);
+            }
+        }
+
+        /// <summary>
+        /// Authentic PopCap BattleEngine.luc (protos 93-95) Full Boss Battle Spotlight Intro!
+        /// Dims stage 75%, spins 24 golden radial stars, orbits "BOSS BATTLE!" banner, spotlights the Boss
+        /// center-stage playing its hand-drawn `engage` roar animation + roar SFX + golden Boss Name scroll,
+        /// then flashes white smoothly back into the live Boss Fight!
+        /// </summary>
+        private IEnumerator PlayPopCapBossBattleIntroCoroutine(CreatureData boss)
+        {
+            if (boss == null || _bossIntroOverlay == null) yield break;
+
+            string cleanName = (boss.name ?? boss.id ?? "Boss").Replace("(Boss)", "").Trim();
+            string low = (boss.id ?? "").ToLowerInvariant();
+            _sphinxRiddleActive = low.Contains("sphinx");
+
+            string specialPortraitPath = null;
+            if (low.Contains("sphinx")) specialPortraitPath = "Characters/Sphinx_bossbattle";
+            else if (low.Contains("hydra")) specialPortraitPath = "Characters/hydra_bossbattle";
+            else if (low.Contains("codex")) specialPortraitPath = "Characters/codex_bossbattle";
+
+            if (_bossIntroSpecialPortrait != null)
+            {
+                var psp = specialPortraitPath != null ? _db.GetSprite(specialPortraitPath) : null;
+                _bossIntroSpecialPortrait.sprite = psp;
+                _bossIntroSpecialPortrait.enabled = psp != null;
+            }
+            if (_bossIntroNameText != null) _bossIntroNameText.text = cleanName;
+            if (_bossIntroWhiteFlash != null)
+            {
+                _bossIntroWhiteFlash.enabled = false;
+                _bossIntroWhiteFlash.color = new Color(1f, 1f, 1f, 0f);
+            }
+
+            _bossIntroOverlay.transform.SetAsLastSibling();
+            _bossIntroOverlay.SetActive(true);
+
+            // Load the Boss into the center-stage spotlight animator (AFTER activating overlay!) and trigger its official `engage` clip!
+            if (_bossIntroBossAnim != null && _bossIntroBossImg != null)
+            {
+                bool showLiveBoss = (_bossIntroSpecialPortrait == null || !_bossIntroSpecialPortrait.enabled);
+                _bossIntroBossImg.enabled = showLiveBoss;
+                if (showLiveBoss)
+                {
+                    _bossIntroBossAnim.LoadCharacter(boss.id, _db, _db.GetEnemySprite(boss), forceResetIdle: true);
+                    var engClip = _bossIntroBossAnim.GetClipInfo("engage");
+                    if (engClip != null)
+                        _bossIntroBossAnim.PlayOnce("engage", fps: engClip.fps > 1f ? engClip.fps : 10f, returnToIdle: true);
+                    else if (_bossIntroBossAnim.HasClip("attack1"))
+                        _bossIntroBossAnim.PlayOnce("attack1", fps: 12f, returnToIdle: true);
+                }
+            }
+            _audio.PlaySfx("firework2", 0.90f);
+            _audio.PlaySfx("v_bossbattle", 1.0f);
+            _audio.PlayBgm(GetBookBossBgm(_campaign.CurrentBookIndex), 0.44f);
+            string roarSfx = GetCreatureAttackSfx(boss, "");
+            if (!string.IsNullOrEmpty(roarSfx))
+                StartCoroutine(PlayDelayedSfxCoroutine(roarSfx, 0.25f, 0.95f));
+
+            var starFrames = _db.GetSlicedSheetFrames("levelup_star", 13);
+            float dur = 2.05f;
+            float t = 0f;
+            while (t < dur)
+            {
+                t += Time.deltaTime;
+                float u = Mathf.Clamp01(t / dur);
+
+                // Smooth 75% spotlight dim in & out
+                float dimA = u < 0.14f ? Mathf.Lerp(0f, 0.76f, u / 0.14f)
+                    : (u > 0.84f ? Mathf.Lerp(0.76f, 0f, (u - 0.84f) / 0.16f) : 0.76f);
+                if (_bossIntroDim != null) _bossIntroDim.color = new Color(0f, 0f, 0f, dimA);
+
+                // 24 spinning golden radial stars (BattleEngine.luc proto 94 mBossStars!)
+                for (int s = 0; s < _bossIntroStars.Length; s++)
+                {
+                    if (_bossIntroStars[s] == null) continue;
+                    float ang = (s / (float)_bossIntroStars.Length) * Mathf.PI * 2f + t * 1.35f;
+                    float rad = 148f + (s % 2) * 38f + Mathf.Sin(t * 4f + s) * 14f;
+                    _bossIntroStars[s].rectTransform.anchoredPosition = new Vector2(Mathf.Cos(ang) * rad * 1.15f, Mathf.Sin(ang) * rad * 0.85f);
+                    if (starFrames != null && starFrames.Length > 0)
+                        _bossIntroStars[s].sprite = starFrames[(Mathf.FloorToInt(t * 16f) + s) % starFrames.Length];
+                    float sa = u < 0.12f ? (u / 0.12f) : (u > 0.84f ? (1f - u) / 0.16f : 1f);
+                    _bossIntroStars[s].color = new Color(1f, 0.92f, 0.36f, sa * 0.92f);
+                }
+
+                // Sweeping "BOSS BATTLE!" title arc overhead (BattleEngine.luc proto 94 IMAGE_BOSS_TEXT!)
+                if (_bossIntroTextImg != null)
+                {
+                    float sc = u < 0.18f ? Mathf.Lerp(0.25f, 1.08f, u / 0.18f) : 1.0f + Mathf.Sin(t * 6f) * 0.035f;
+                    _bossIntroTextImg.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                    _bossIntroTextImg.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 3.8f) * 4.5f);
+                    float ta = u > 0.84f ? (1f - u) / 0.16f : 1f;
+                    _bossIntroTextImg.color = new Color(1f, 1f, 1f, ta);
+                }
+
+                // Golden Boss Name Scroll beneath spotlit Boss (IMAGE_BOSS_BANNER!)
+                if (_bossIntroBannerImg != null)
+                {
+                    float ba = u < 0.16f ? (u / 0.16f) : (u > 0.84f ? (1f - u) / 0.16f : 1f);
+                    _bossIntroBannerImg.color = new Color(1f, 1f, 1f, ba);
+                    if (_bossIntroNameText != null) _bossIntroNameText.color = new Color(0.32f, 0.04f, 0.01f, ba);
+                }
+
+                // Bright mBossWhiteness transition flash right before returning to the live Boss Arena!
+                if (_bossIntroWhiteFlash != null && u >= 0.78f)
+                {
+                    _bossIntroWhiteFlash.enabled = true;
+                    float wu = (u - 0.78f) / 0.22f;
+                    float wa = wu < 0.45f ? Mathf.Lerp(0f, 0.85f, wu / 0.45f) : Mathf.Lerp(0.85f, 0f, (wu - 0.45f) / 0.55f);
+                    _bossIntroWhiteFlash.color = new Color(1f, 1f, 1f, wa);
+                }
+
+                yield return null;
+            }
+
+            if (_bossIntroWhiteFlash != null) _bossIntroWhiteFlash.enabled = false;
+            _bossIntroOverlay.SetActive(false);
+
+            // Also play the Boss's engage clip once cleanly on the live arena sprite if idle, and show Sphinx clue if active!
+            if (_enemyAnim != null && _enemyAnim.HasClip("engage"))
+            {
+                var ec = _enemyAnim.GetClipInfo("engage");
+                _enemyAnim.PlayOnce("engage", fps: ec != null && ec.fps > 1f ? ec.fps : 10f, returnToIdle: true);
+            }
+            if (_sphinxRiddleActive)
+            {
+                string clue = _db.GetCreatureBanter(boss.id, 0);
+                SetCombatLog(!string.IsNullOrEmpty(clue)
+                    ? clue
+                    : "SPHINX RIDDLE! Spell 5+ letter words for +2.5 BONUS DAMAGE!");
+            }
         }
 
         private string OnMiniGameFinishedReward(string modeName, int score, bool wonPrize)
@@ -1737,6 +2009,8 @@ namespace BookwormAdventures.Unity
             }
 
             // PHASE 1: Quick PopCap Tile Light-Up Flash -> IMMEDIATELY REMOVE floating spelled word tiles so Attack animation is 100% unobstructed!
+            if (_lex.EquippedTreasures.Count > 0)
+                _treasureProcFxTimer = 1.05f;
             _audio.PlaySfx("word_power", 0.9f);
             if (outcome.WordResult != null && outcome.WordResult.Word != _lastSpokenWord
                 && WordPowerVoices.TryGetValue(outcome.WordResult.WordPowerLabel, out string wpVoice))
@@ -2154,12 +2428,13 @@ namespace BookwormAdventures.Unity
                 }
                 else
                 {
-                    // Authentic PopCap BattleEngine:SetupEndChapterState — Lex walks forward past Boss's gravestone while XP streams!
-                    yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine(xpWalkPayload));
-
-                    // Mark Chapter Completed & Save Progress!
+                    // Authentic PopCap BattleEngine:SetupEndChapterState — Lex walks forward past the Boss's gravestone
+                    // (streaming final Boss XP) right up to the glowing Stone Treasure Altar + altarfire.pam + bubbled Treasure!
                     int completedBk = _campaign.CurrentBookIndex;
                     int completedCh = _campaign.CurrentChapterIndex;
+                    yield return StartCoroutine(AnimateLexEndChapterWalkCoroutine(xpWalkPayload, showChapterAltar: true, altarBookIdx: completedBk, altarChIdx: completedCh));
+
+                    // Mark Chapter Completed & Save Progress!
                     _completedChapters.Add($"{completedBk}-{completedCh}");
                     SaveProgress();
 
@@ -2171,13 +2446,10 @@ namespace BookwormAdventures.Unity
 
                     _audio.PlaySfx("bgm_win_boss", 0.95f);
                     _audio.PlayBgm("bgm_win_level", 0.44f);
-                    _audio.PlaySfx("newtreasure", 1.0f);
                     _audio.PlaySfx("crowdcheer", 0.9f);
                     _audio.PlaySfx("firework1", 0.85f);
-                    ShowFloatingBanner("CHAPTER COMPLETE!", true);
-                    yield return new WaitForSeconds(1.0f);
 
-                    // Play PopCap Chapter Victory Story Dialog & Treasure Chest Unlock Celebration!
+                    // Play PopCap Chapter Victory Story Dialog & Official "NEW TREASURE!" Celebration (auto-equips into Glass Dome!)
                     if (_storyDialog != null)
                         yield return StartCoroutine(_storyDialog.PlaySequenceCoroutine($"B{completedBk}_C{completedCh}_WIN"));
                     yield return StartCoroutine(ShowTreasureUnlockCoroutine(completedBk, completedCh));
@@ -3540,7 +3812,7 @@ namespace BookwormAdventures.Unity
             StartCoroutine(PlayFloatingDamage(lexWorld + new Vector3(0f, 44f, 0f), $"LEVEL {_lex.Level}!", new Color(1f, 0.95f, 0.30f)));
         }
 
-        private IEnumerator AnimateLexEndChapterWalkCoroutine(GravestoneXpWalkPayload xpPayload = default)
+        private IEnumerator AnimateLexEndChapterWalkCoroutine(GravestoneXpWalkPayload xpPayload = default, bool showChapterAltar = false, int altarBookIdx = 0, int altarChIdx = 0)
         {
             if (_zoomProgressCard != null) _zoomProgressCard.SetActive(false);
             var xpTracker = BeginJoinedWalkXp(xpPayload, streamStartPan: 0.14f, streamEndPan: 0.78f);
@@ -3548,7 +3820,22 @@ namespace BookwormAdventures.Unity
             _lexAnimX = 0f;
             _lexAnimY = 0f;
 
-            float dur = xpTracker.HasXp ? 1.95f : 1.15f;
+            // Authentic PopCap BattleEngine.luc (protos 88-90) Stone Treasure Altar + altar_glow1..3 + altarfire.pam + bubbled Treasure!
+            bool altarActive = showChapterAltar && _endAltarRoot != null;
+            var fireFrames = altarActive ? _db.GetSlicedSheetFrames("altarfire", 16) : null;
+            if (altarActive)
+            {
+                int trIdx = altarBookIdx * 10 + altarChIdx;
+                if (_endAltarTreasureImg != null)
+                {
+                    _endAltarTreasureImg.sprite = _db.GetTreasureSprite(trIdx);
+                    _endAltarTreasureImg.enabled = _endAltarTreasureImg.sprite != null;
+                }
+                _endAltarRoot.gameObject.SetActive(true);
+                SetRect(_endAltarRoot, new Vector2(1.56f, 0.06f), new Vector2(1.98f, 0.88f));
+            }
+
+            float dur = (xpTracker.HasXp || altarActive) ? 2.05f : 1.15f;
             float t = 0f;
             while (t < dur)
             {
@@ -3561,6 +3848,8 @@ namespace BookwormAdventures.Unity
                     SetRect(_arenaBgImage2.rectTransform, new Vector2(1f - pan, 0f), new Vector2(2f - pan, 1f));
                 }
                 ScrollGravestoneWithPan(pan);
+                if (altarActive)
+                    UpdateEndChapterAltarVisuals(pan, t, fireFrames);
                 yield return StartCoroutine(TickJoinedWalkXpCoroutine(xpTracker, pan));
                 yield return null;
             }
@@ -3569,7 +3858,57 @@ namespace BookwormAdventures.Unity
             if (_arenaBgImage != null) SetRect(_arenaBgImage.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 1f));
             if (_arenaBgImage2 != null) SetRect(_arenaBgImage2.rectTransform, new Vector2(1f, 0f), new Vector2(2f, 1f));
             HideAndResetGravestone();
+
+            if (altarActive)
+            {
+                // Lex arrives before the gleaming Stone Treasure Altar -> celebrates + radiant white flash into "NEW TREASURE!"
+                if (_lexAnim != null) _lexAnim.PlayLoop("victory", 12f);
+                _audio.PlaySfx("newtreasure", 0.90f);
+                float hold = 0f;
+                float holdDur = 0.72f;
+                while (hold < holdDur)
+                {
+                    hold += Time.deltaTime;
+                    UpdateEndChapterAltarVisuals(1f, t + hold, fireFrames);
+                    if (_endAltarWhiteFlash != null && hold >= 0.40f)
+                    {
+                        _endAltarWhiteFlash.enabled = true;
+                        float wu = Mathf.Clamp01((hold - 0.40f) / 0.32f);
+                        _endAltarWhiteFlash.color = new Color(1f, 1f, 1f, Mathf.Sin(wu * Mathf.PI) * 0.85f);
+                    }
+                    yield return null;
+                }
+                if (_endAltarWhiteFlash != null) _endAltarWhiteFlash.enabled = false;
+            }
+
             if (_lexAnim != null) _lexAnim.PlayLoop(GetLexIdleClip(), 8f);
+        }
+
+        private void UpdateEndChapterAltarVisuals(float pan, float time, Sprite[] fireFrames)
+        {
+            if (_endAltarRoot == null) return;
+            float xOff = 1.0f - pan;
+            SetRect(_endAltarRoot, new Vector2(0.56f + xOff, 0.06f), new Vector2(0.98f + xOff, 0.88f));
+
+            // 3 layered pulsing spotlight beams (BattleEngine.luc mAltarLights IMAGE_ALTAR_GLOW1/2/3!)
+            for (int g = 0; g < 3; g++)
+            {
+                if (_endAltarGlows[g] == null) continue;
+                float a = 0.42f + 0.46f * (0.5f + 0.5f * Mathf.Sin(time * (3.2f + g * 1.4f) + g * 2.1f));
+                _endAltarGlows[g].color = new Color(1f, 0.96f, 0.72f, a);
+            }
+            // Flickering altarfire.pam torch flames
+            if (_endAltarFireImg != null && fireFrames != null && fireFrames.Length > 0)
+            {
+                _endAltarFireImg.sprite = fireFrames[Mathf.FloorToInt(time * 14f) % fireFrames.Length];
+                _endAltarFireImg.color = Color.white;
+            }
+            // Gently bobbing crystal-bubbled Chapter Treasure directly above the Stone Altar!
+            if (_endAltarBubbleImg != null)
+            {
+                float bob = Mathf.Sin(time * 3.6f) * 0.032f;
+                SetRect(_endAltarBubbleImg.rectTransform, new Vector2(0.32f, 0.42f + bob), new Vector2(0.68f, 0.82f + bob));
+            }
         }
 
         private IEnumerator AnimateMiniMapAndArenaAdvanceCoroutine(int fromWave, int toWave, int totalWaves, CreatureData nextEnemy, GravestoneXpWalkPayload xpPayload = default)
@@ -3665,19 +4004,10 @@ namespace BookwormAdventures.Unity
                 if (!string.IsNullOrEmpty(engageSfx)) _audio.PlaySfx(engageSfx, 0.65f);
             }
 
-            // PopCap Milestone Banners: CHECKPOINT REACHED! or BOSS BATTLE!
-            if (isBossNext && _milestoneBannerImage != null)
+            // PopCap Milestone Sequences: FULL BOSS BATTLE SPOTLIGHT INTRO (BattleEngine.luc protos 93-95) or CHECKPOINT REACHED!
+            if (isBossNext && nextEnemy != null)
             {
-                var sp = _db.GetSprite("Board/bossbattle_text");
-                if (sp != null)
-                {
-                    _milestoneBannerImage.sprite = sp;
-                    _milestoneBannerImage.enabled = true;
-                    _audio.PlaySfx("v_bossbattle", 1.0f);
-                    _audio.PlayBgm(GetBookBossBgm(_campaign.CurrentBookIndex), 0.42f);
-                    yield return new WaitForSeconds(0.95f);
-                    _milestoneBannerImage.enabled = false;
-                }
+                yield return StartCoroutine(PlayPopCapBossBattleIntroCoroutine(nextEnemy));
             }
             else if (isCheckpoint && _milestoneBannerImage != null)
             {
@@ -4611,7 +4941,9 @@ namespace BookwormAdventures.Unity
             BuildLevelUpOverlay(_safeAreaRoot);
             BuildChapterCompleteOverlay(_safeAreaRoot);
             BuildBossSplashOverlay(_safeAreaRoot);
+            BuildBossIntroOverlay(_safeAreaRoot);
             BuildTreasureUnlockOverlay(_safeAreaRoot);
+            BuildTreasureRoomOverlay(_safeAreaRoot);
 
             _mini = gameObject.AddComponent<MiniGames>();
             _mini.Build(_safeAreaRoot, _db, _audio, _font, () =>
@@ -5214,10 +5546,17 @@ namespace BookwormAdventures.Unity
             _mapChapterInfoText.fontStyle = FontStyle.Bold;
             SetRect(_mapChapterInfoText.rectTransform, new Vector2(0.14f, 0.485f), new Vector2(0.62f, 0.775f));
 
-            // Treasure Armory Header + Page Controls
+            // Treasure Armory Header + Full PopCap Treasure Room Button + Page Controls
             _mapTreasuresText = CreateText("EquippedTreasures", rightPanel.transform, 11, TextAnchor.MiddleLeft, new Color(0.16f, 0.07f, 0.02f));
             _mapTreasuresText.fontStyle = FontStyle.Bold;
-            SetRect(_mapTreasuresText.rectTransform, new Vector2(0.14f, 0.40f), new Vector2(0.74f, 0.49f));
+            SetRect(_mapTreasuresText.rectTransform, new Vector2(0.12f, 0.40f), new Vector2(0.56f, 0.49f));
+
+            var openTrRoomBtn = CreateStyledButton("OpenTreasureRoomBtn", rightPanel.transform, "ROOM", () =>
+            {
+                _audio.PlaySfx("click1", 0.85f);
+                OpenTreasureRoom(null);
+            }, null, new Color(0.52f, 0.30f, 0.08f), 11);
+            SetRect(openTrRoomBtn.GetComponent<RectTransform>(), new Vector2(0.57f, 0.41f), new Vector2(0.75f, 0.485f));
 
             var prevTrBtn = CreateStyledButton("PrevTr", rightPanel.transform, "<", () =>
             {
@@ -5275,20 +5614,29 @@ namespace BookwormAdventures.Unity
                     return;
                 }
                 _audio.PlaySfx("v_go", 1.0f);
-                if (_curtains != null)
+                int b = _selectedBookIdx;
+                int c = _selectedChapterIdx;
+                System.Action launchBattle = () =>
                 {
-                    int b = _selectedBookIdx;
-                    int c = _selectedChapterIdx;
-                    string chTitle = (_db.Books.books != null && b < _db.Books.books.Length && c < _db.Books.books[b].chapters.Length)
-                        ? $"Book {b + 1}, Chapter {c + 1}: {_db.Books.books[b].chapters[c].title}"
-                        : $"Book {b + 1}, Chapter {c + 1}";
-                    _curtains.PlayTransition(() => StartChapterBattle(b, c), true,
-                        $"{chTitle}\n\n{CurtainTransitionOverlay.GetRandomTip()}", 0.48f);
-                }
+                    if (_curtains != null)
+                    {
+                        string chTitle = (_db.Books.books != null && b < _db.Books.books.Length && c < _db.Books.books[b].chapters.Length)
+                            ? $"Book {b + 1}, Chapter {c + 1}: {_db.Books.books[b].chapters[c].title}"
+                            : $"Book {b + 1}, Chapter {c + 1}";
+                        _curtains.PlayTransition(() => StartChapterBattle(b, c), true,
+                            $"{chTitle}\n\n{CurtainTransitionOverlay.GetRandomTip()}", 0.48f);
+                    }
+                    else
+                    {
+                        StartChapterBattle(b, c);
+                    }
+                };
+
+                // Exact PopCap readme.html line 139: once Lex owns 4+ Treasures, enter the Treasure Room before battle!
+                if (_lex.UnlockedTreasures.Count >= 4 && _treasureRoomOverlay != null)
+                    OpenTreasureRoom(launchBattle);
                 else
-                {
-                    StartChapterBattle(_selectedBookIdx, _selectedChapterIdx);
-                }
+                    launchBattle();
             });
             _mapEnterBtn = enterBtn;
             _mapEnterBtnImg = enterBtn.GetComponent<Image>();
@@ -5532,6 +5880,51 @@ namespace BookwormAdventures.Unity
             bossLbl.raycastTarget = false;
             SetRect(bossLbl.rectTransform, new Vector2(0.14f, 0.24f), new Vector2(0.86f, 0.80f));
             bossGo.SetActive(false);
+
+            // Authentic PopCap BattleEngine.luc (protos 88-90) End-of-Chapter Carved Stone Treasure Altar + altar_glow1..3 + altarfire.pam + crystal bubbled Treasure!
+            var endAltarGo = new GameObject("EndChapterTreasureAltar");
+            endAltarGo.transform.SetParent(arenaContainer.transform, false);
+            _endAltarRoot = endAltarGo.AddComponent<RectTransform>();
+            SetRect(_endAltarRoot, new Vector2(0.56f, 0.06f), new Vector2(0.98f, 0.88f));
+
+            for (int g = 0; g < 3; g++)
+            {
+                var agGo = CreatePanel($"AltarGlow_{g}", endAltarGo.transform, Color.white, _db.GetSprite($"Board/altar_glow{g + 1}"));
+                _endAltarGlows[g] = agGo.GetComponent<Image>();
+                _endAltarGlows[g].preserveAspect = true;
+                _endAltarGlows[g].raycastTarget = false;
+                SetRect(_endAltarGlows[g].rectTransform, new Vector2(0.18f, 0.16f), new Vector2(0.82f, 1.00f));
+            }
+            var afGo = CreatePanel("AltarFireFx", endAltarGo.transform, Color.white);
+            _endAltarFireImg = afGo.GetComponent<Image>();
+            _endAltarFireImg.preserveAspect = true;
+            _endAltarFireImg.raycastTarget = false;
+            SetRect(_endAltarFireImg.rectTransform, new Vector2(0.26f, 0.18f), new Vector2(0.74f, 0.78f));
+
+            var aStoneGo = CreatePanel("AltarStone", endAltarGo.transform, Color.white, _db.GetSprite("Board/altar"));
+            _endAltarStoneImg = aStoneGo.GetComponent<Image>();
+            _endAltarStoneImg.preserveAspect = true;
+            _endAltarStoneImg.raycastTarget = false;
+            SetRect(_endAltarStoneImg.rectTransform, new Vector2(0.02f, 0.00f), new Vector2(0.98f, 0.34f));
+
+            var aBubGo = CreatePanel("AltarTreasureBubble", endAltarGo.transform, Color.white, _db.GetSprite("Board/altar_bubble"));
+            _endAltarBubbleImg = aBubGo.GetComponent<Image>();
+            _endAltarBubbleImg.preserveAspect = true;
+            _endAltarBubbleImg.raycastTarget = false;
+            SetRect(_endAltarBubbleImg.rectTransform, new Vector2(0.32f, 0.42f), new Vector2(0.68f, 0.82f));
+
+            var aTrGo = CreatePanel("AltarFloatingTreasure", aBubGo.transform, Color.white, _db.GetTreasureSprite(0));
+            _endAltarTreasureImg = aTrGo.GetComponent<Image>();
+            _endAltarTreasureImg.preserveAspect = true;
+            _endAltarTreasureImg.raycastTarget = false;
+            SetRect(_endAltarTreasureImg.rectTransform, new Vector2(0.18f, 0.18f), new Vector2(0.82f, 0.82f));
+            endAltarGo.SetActive(false);
+
+            var aFlashGo = CreatePanel("EndAltarWhiteFlash", _battleStage.transform, new Color(1f, 1f, 1f, 0f));
+            _endAltarWhiteFlash = aFlashGo.GetComponent<Image>();
+            _endAltarWhiteFlash.raycastTarget = false;
+            _endAltarWhiteFlash.enabled = false;
+            StretchFull(_endAltarWhiteFlash.rectTransform);
 
             _lexStatusText = CreateText("LexStatus", arenaContainer.transform, 11, TextAnchor.MiddleLeft, new Color(0.65f, 1f, 0.65f));
             _lexStatusText.raycastTarget = false;
@@ -5881,6 +6274,14 @@ namespace BookwormAdventures.Unity
                 _equippedTreasureIcons[i].raycastTarget = false;
                 _equippedTreasureIcons[i].enabled = false;
                 SetRect(_equippedTreasureIcons[i].rectTransform, new Vector2(0.20f, 0.56f), new Vector2(0.80f, 0.88f));
+
+                // Official PopCap fx_activetreasure.pam Glass-Dome sparkle shimmer overlay when Treasure procs!
+                var trFxGo = CreatePanel($"TrActiveFx_{i}", alcoveGo.transform, Color.white);
+                _treasureAlcoveFxImages[i] = trFxGo.GetComponent<Image>();
+                _treasureAlcoveFxImages[i].preserveAspect = true;
+                _treasureAlcoveFxImages[i].raycastTarget = false;
+                _treasureAlcoveFxImages[i].enabled = false;
+                SetRect(_treasureAlcoveFxImages[i].rectTransform, new Vector2(-0.08f, 0.34f), new Vector2(1.08f, 1.04f));
 
                 // Golden Treasure Name + subtle "(more info)" underneath (official PopCap Humanst521BT11!)
                 var tName = CreateText("TrName", alcoveGo.transform, 10, TextAnchor.MiddleCenter, new Color(1f, 0.90f, 0.62f));
@@ -6570,6 +6971,76 @@ namespace BookwormAdventures.Unity
             _bossSplashOverlay.SetActive(false);
         }
 
+        private void BuildBossIntroOverlay(Transform root)
+        {
+            _bossIntroOverlay = CreatePanel("BossBattleIntroOverlay", root, new Color(0f, 0f, 0f, 0f));
+            StretchFull(_bossIntroOverlay.GetComponent<RectTransform>());
+            _bossIntroDim = _bossIntroOverlay.GetComponent<Image>();
+            _bossIntroDim.raycastTarget = false;
+
+            var frame = CreateCentered43Frame(_bossIntroOverlay.transform, "BossIntroFrame43");
+
+            // 24 spinning golden radial stars behind the spotlit Boss (BattleEngine.luc proto 94 mBossStars!)
+            var starSp = _db.GetSprite("Sliced/levelup_star_0");
+            for (int s = 0; s < _bossIntroStars.Length; s++)
+            {
+                var stGo = CreatePanel($"BossStar_{s}", frame.transform, Color.white, starSp);
+                var stImg = stGo.GetComponent<Image>();
+                stImg.preserveAspect = true;
+                stImg.raycastTarget = false;
+                var rt = stImg.rectTransform;
+                rt.anchorMin = new Vector2(0.5f, 0.52f);
+                rt.anchorMax = new Vector2(0.5f, 0.52f);
+                rt.sizeDelta = new Vector2(36f, 36f);
+                _bossIntroStars[s] = stImg;
+            }
+
+            // Special Boss Portrait (Hydra / Sphinx / Codex) when applicable
+            var spGo = CreatePanel("BossIntroSpecialPortrait", frame.transform, Color.white);
+            _bossIntroSpecialPortrait = spGo.GetComponent<Image>();
+            _bossIntroSpecialPortrait.preserveAspect = true;
+            _bossIntroSpecialPortrait.raycastTarget = false;
+            _bossIntroSpecialPortrait.enabled = false;
+            SetRect(_bossIntroSpecialPortrait.rectTransform, new Vector2(0.24f, 0.24f), new Vector2(0.76f, 0.74f));
+
+            // Center-stage live animated Boss playing its hand-drawn `engage` roar clip!
+            var bossImgGo = CreatePanel("BossIntroLiveBoss", frame.transform, Color.white);
+            _bossIntroBossImg = bossImgGo.GetComponent<Image>();
+            _bossIntroBossImg.preserveAspect = true;
+            _bossIntroBossImg.raycastTarget = false;
+            SetRect(_bossIntroBossImg.rectTransform, new Vector2(0.24f, 0.22f), new Vector2(0.76f, 0.74f));
+            _bossIntroBossAnim = bossImgGo.AddComponent<PopCapSpriteAnimator>();
+            _bossIntroBossAnim.Initialize(_bossIntroBossImg);
+
+            // Official PopCap "BOSS BATTLE!" banner arcing overhead (Board/bossbattle_text!)
+            var txtGo = CreatePanel("BossIntroText", frame.transform, Color.white, _db.GetSprite("Board/bossbattle_text"));
+            _bossIntroTextImg = txtGo.GetComponent<Image>();
+            _bossIntroTextImg.preserveAspect = true;
+            _bossIntroTextImg.raycastTarget = false;
+            SetRect(_bossIntroTextImg.rectTransform, new Vector2(0.20f, 0.72f), new Vector2(0.80f, 0.94f));
+
+            // Official PopCap Golden Boss Scroll beneath the Boss (Board/bossbanner!)
+            var banGo = CreatePanel("BossIntroBanner", frame.transform, Color.white, _db.GetSprite("Board/bossbanner"));
+            _bossIntroBannerImg = banGo.GetComponent<Image>();
+            _bossIntroBannerImg.preserveAspect = true;
+            _bossIntroBannerImg.raycastTarget = false;
+            SetRect(_bossIntroBannerImg.rectTransform, new Vector2(0.20f, 0.08f), new Vector2(0.80f, 0.24f));
+
+            _bossIntroNameText = CreateText("BossIntroName", banGo.transform, 24, TextAnchor.MiddleCenter, new Color(0.32f, 0.04f, 0.01f));
+            ApplyPopCapFont(_bossIntroNameText, _uiBoldFont, 1.35f);
+            _bossIntroNameText.raycastTarget = false;
+            SetRect(_bossIntroNameText.rectTransform, new Vector2(0.14f, 0.22f), new Vector2(0.86f, 0.80f));
+
+            // Bright white transition flash (mBossWhiteness!)
+            var wfGo = CreatePanel("BossIntroWhiteFlash", _bossIntroOverlay.transform, new Color(1f, 1f, 1f, 0f));
+            _bossIntroWhiteFlash = wfGo.GetComponent<Image>();
+            _bossIntroWhiteFlash.raycastTarget = false;
+            _bossIntroWhiteFlash.enabled = false;
+            StretchFull(_bossIntroWhiteFlash.rectTransform);
+
+            _bossIntroOverlay.SetActive(false);
+        }
+
         private void BuildTreasureUnlockOverlay(Transform root)
         {
             _treasureUnlockOverlay = CreatePanel("TreasureUnlockOverlay", root, new Color(0f, 0f, 0f, 0.76f));
@@ -6579,35 +7050,265 @@ namespace BookwormAdventures.Unity
             bgBtn.onClick.AddListener(() => _treasureUnlockDismissed = true);
             var frame = CreateCentered43Frame(_treasureUnlockOverlay.transform, "TrUnlockFrame43");
 
+            // 20 spinning radial golden stars behind the New Treasure dialog (BattleEngine.luc proto 87 mAltarStars!)
+            var starSp = _db.GetSprite("Sliced/levelup_star_0");
+            for (int s = 0; s < _treasureUnlockStars.Length; s++)
+            {
+                var stGo = CreatePanel($"TrUnlockStar_{s}", frame.transform, Color.white, starSp);
+                var stImg = stGo.GetComponent<Image>();
+                stImg.preserveAspect = true;
+                stImg.raycastTarget = false;
+                var rt = stImg.rectTransform;
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(32f, 32f);
+                _treasureUnlockStars[s] = stImg;
+            }
+
             var card = CreatePanel("TrUnlockCard", frame.transform, Color.white, _db.GetSprite("Root/dialogbox"));
-            SetRect(card.GetComponent<RectTransform>(), new Vector2(0.10f, 0.08f), new Vector2(0.90f, 0.92f));
+            SetRect(card.GetComponent<RectTransform>(), new Vector2(0.12f, 0.10f), new Vector2(0.88f, 0.90f));
 
-            var titleImg = CreatePanel("TrRoomTitle", card.transform, Color.white, _db.GetSprite("Root/treasureroomtitle"));
+            // Official PopCap "NEW TREASURE!" title header (Treasures/newtreasure_title!)
+            var titleImg = CreatePanel("NewTreasureTitle", card.transform, Color.white, _db.GetSprite("Treasures/newtreasure_title"));
             titleImg.GetComponent<Image>().preserveAspect = true;
-            SetRect(titleImg.GetComponent<RectTransform>(), new Vector2(0.22f, 0.80f), new Vector2(0.78f, 0.94f));
+            titleImg.GetComponent<Image>().raycastTarget = false;
+            SetRect(titleImg.GetComponent<RectTransform>(), new Vector2(0.16f, 0.80f), new Vector2(0.84f, 0.94f));
 
-            var chestImg = CreatePanel("TrChest", card.transform, Color.white, _db.GetSprite("Root/sharedui_treasurebox"));
-            chestImg.GetComponent<Image>().preserveAspect = true;
-            SetRect(chestImg.GetComponent<RectTransform>(), new Vector2(0.26f, 0.42f), new Vector2(0.74f, 0.76f));
+            // Official PopCap Glass-Dome Pedestal framing the newly won Treasure + animated fx_activetreasure.pam shimmer!
+            var pedGo = CreatePanel("TrUnlockPedestal", card.transform, Color.white, _db.GetSprite("Treasures/TreasureBulb"));
+            pedGo.GetComponent<Image>().preserveAspect = true;
+            pedGo.GetComponent<Image>().raycastTarget = false;
+            SetRect(pedGo.GetComponent<RectTransform>(), new Vector2(0.36f, 0.48f), new Vector2(0.64f, 0.79f));
 
             var relicGo = CreatePanel("TrRelic", card.transform, Color.white, _db.GetTreasureSprite(0));
             _treasureUnlockIcon = relicGo.GetComponent<Image>();
             _treasureUnlockIcon.preserveAspect = true;
-            SetRect(_treasureUnlockIcon.rectTransform, new Vector2(0.42f, 0.56f), new Vector2(0.58f, 0.78f));
+            _treasureUnlockIcon.raycastTarget = false;
+            SetRect(_treasureUnlockIcon.rectTransform, new Vector2(0.41f, 0.55f), new Vector2(0.59f, 0.75f));
+
+            var fxGo = CreatePanel("TrUnlockActiveFx", card.transform, Color.white);
+            _treasureUnlockFxImg = fxGo.GetComponent<Image>();
+            _treasureUnlockFxImg.preserveAspect = true;
+            _treasureUnlockFxImg.raycastTarget = false;
+            _treasureUnlockFxImg.enabled = false;
+            SetRect(_treasureUnlockFxImg.rectTransform, new Vector2(0.33f, 0.45f), new Vector2(0.67f, 0.83f));
+
+            // Official PopCap Calligraphy Treasure Title Plate (Sliced/treasuretitle_{bk}_{ch}!)
+            var plateGo = CreatePanel("TrUnlockTitlePlate", card.transform, Color.white);
+            _treasureUnlockTitlePlate = plateGo.GetComponent<Image>();
+            _treasureUnlockTitlePlate.preserveAspect = true;
+            _treasureUnlockTitlePlate.raycastTarget = false;
+            SetRect(_treasureUnlockTitlePlate.rectTransform, new Vector2(0.24f, 0.37f), new Vector2(0.76f, 0.49f));
 
             _treasureUnlockTitle = CreateText("TrUTitle", card.transform, 21, TextAnchor.MiddleCenter, new Color(0.24f, 0.08f, 0.02f));
             _treasureUnlockTitle.fontStyle = FontStyle.Bold;
-            SetRect(_treasureUnlockTitle.rectTransform, new Vector2(0.14f, 0.34f), new Vector2(0.86f, 0.44f));
+            _treasureUnlockTitle.raycastTarget = false;
+            SetRect(_treasureUnlockTitle.rectTransform, new Vector2(0.14f, 0.37f), new Vector2(0.86f, 0.48f));
 
-            _treasureUnlockDesc = CreateText("TrUDesc", card.transform, 15, TextAnchor.MiddleCenter, new Color(0.18f, 0.08f, 0.02f));
-            _treasureUnlockDesc.fontStyle = FontStyle.Bold;
-            SetRect(_treasureUnlockDesc.rectTransform, new Vector2(0.14f, 0.21f), new Vector2(0.86f, 0.34f));
+            _treasureUnlockDesc = CreateText("TrUDesc", card.transform, 14, TextAnchor.MiddleCenter, new Color(0.18f, 0.08f, 0.02f));
+            ApplyPopCapFont(_treasureUnlockDesc, _uiBodyFont, 1.05f);
+            _treasureUnlockDesc.raycastTarget = false;
+            SetRect(_treasureUnlockDesc.rectTransform, new Vector2(0.14f, 0.21f), new Vector2(0.86f, 0.37f));
 
             var okBtn = CreateStyledButton("TrOkBtn", card.transform, "CLAIM TREASURE!", () => _treasureUnlockDismissed = true,
-                _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.18f, 0.55f, 0.24f), 18);
-            SetRect(okBtn.GetComponent<RectTransform>(), new Vector2(0.28f, 0.11f), new Vector2(0.72f, 0.20f));
+                _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.18f, 0.55f, 0.24f), 17);
+            SetRect(okBtn.GetComponent<RectTransform>(), new Vector2(0.28f, 0.10f), new Vector2(0.72f, 0.19f));
 
             _treasureUnlockOverlay.SetActive(false);
+        }
+
+        /// <summary>
+        /// Authentic PopCap TreasureScreen.luc Full Treasure Room Selection Screen!
+        /// Uses sharedui_bg_treasure, treasureroomtitle, selectyourtreasures, TreasureBox, treasure_hilight & 30 calligraphy titles!
+        /// </summary>
+        private void BuildTreasureRoomOverlay(Transform root)
+        {
+            _treasureRoomOverlay = CreatePanel("TreasureRoomOverlay", root, new Color(0.06f, 0.02f, 0.01f, 0.94f));
+            StretchFull(_treasureRoomOverlay.GetComponent<RectTransform>());
+            var frame = CreateCentered43Frame(_treasureRoomOverlay.transform, "TreasureRoomFrame43");
+
+            var bgGo = CreatePanel("TrRoomBg", frame.transform, Color.white, _db.GetSprite("Root/sharedui_bg_treasure"));
+            bgGo.GetComponent<Image>().raycastTarget = false;
+            StretchFull(bgGo.GetComponent<RectTransform>());
+
+            var titleGo = CreatePanel("TrRoomBannerTitle", frame.transform, Color.white, _db.GetSprite("Root/treasureroomtitle"));
+            titleGo.GetComponent<Image>().preserveAspect = true;
+            titleGo.GetComponent<Image>().raycastTarget = false;
+            SetRect(titleGo.GetComponent<RectTransform>(), new Vector2(0.26f, 0.89f), new Vector2(0.74f, 0.98f));
+
+            var subGo = CreatePanel("TrRoomSelectSub", frame.transform, Color.white, _db.GetSprite("Treasures/selectyourtreasures"));
+            subGo.GetComponent<Image>().preserveAspect = true;
+            subGo.GetComponent<Image>().raycastTarget = false;
+            SetRect(subGo.GetComponent<RectTransform>(), new Vector2(0.28f, 0.82f), new Vector2(0.72f, 0.885f));
+
+            _trRoomCountText = CreateText("TrRoomCount", frame.transform, 13, TextAnchor.MiddleRight, new Color(1f, 0.90f, 0.45f));
+            ApplyPopCapFont(_trRoomCountText, _uiBoldFont, 0.95f);
+            AddOutline(_trRoomCountText.gameObject, Color.black);
+            SetRect(_trRoomCountText.rectTransform, new Vector2(0.70f, 0.82f), new Vector2(0.95f, 0.885f));
+
+            // 30-Slot Treasure Gallery (3 Book rows x 10 Chapter columns!)
+            var shelfGo = CreatePanel("TrRoomShelf", frame.transform, new Color(0.08f, 0.03f, 0.01f, 0.55f));
+            SetRect(shelfGo.GetComponent<RectTransform>(), new Vector2(0.05f, 0.34f), new Vector2(0.95f, 0.81f));
+            var glg = shelfGo.AddComponent<GridLayoutGroup>();
+            glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            glg.constraintCount = 10;
+            glg.cellSize = new Vector2(76f, 88f);
+            glg.spacing = new Vector2(8f, 10f);
+            glg.childAlignment = TextAnchor.MiddleCenter;
+
+            var hiSp = _db.GetSprite("Treasures/treasure_hilight");
+            var boxSp = _db.GetSprite("Treasures/TreasureBox");
+            for (int i = 0; i < 30; i++)
+            {
+                int idx = i;
+                var slotGo = CreatePanel($"TrRoomSlot_{i}", shelfGo.transform, new Color(0.32f, 0.18f, 0.10f, 0.88f), boxSp);
+                var btn = slotGo.AddComponent<Button>();
+                btn.onClick.AddListener(() => OnTreasureRoomSlotClicked(idx));
+                _trRoomSlotBtns[i] = btn;
+
+                var hiGo = CreatePanel("Hilight", slotGo.transform, Color.white, hiSp);
+                var hiImg = hiGo.GetComponent<Image>();
+                hiImg.raycastTarget = false;
+                hiImg.enabled = false;
+                SetRect(hiImg.rectTransform, new Vector2(-0.12f, -0.10f), new Vector2(1.12f, 1.10f));
+                _trRoomSlotHilights[i] = hiImg;
+
+                var icoGo = CreatePanel("Icon", slotGo.transform, Color.white, _db.GetTreasureSprite(i));
+                var icoImg = icoGo.GetComponent<Image>();
+                icoImg.preserveAspect = true;
+                icoImg.raycastTarget = false;
+                SetRect(icoImg.rectTransform, new Vector2(0.14f, 0.14f), new Vector2(0.86f, 0.86f));
+                _trRoomSlotIcons[i] = icoImg;
+            }
+
+            // Bottom Ornate Treasure Description Panel (sharedui_treasurebox!)
+            var descBox = CreatePanel("TrRoomDescBox", frame.transform, Color.white, _db.GetSprite("Root/sharedui_treasurebox"));
+            SetRect(descBox.GetComponent<RectTransform>(), new Vector2(0.06f, 0.04f), new Vector2(0.68f, 0.32f));
+
+            var dIcoGo = CreatePanel("DescIcon", descBox.transform, Color.white, _db.GetTreasureSprite(0));
+            _trRoomDescIcon = dIcoGo.GetComponent<Image>();
+            _trRoomDescIcon.preserveAspect = true;
+            _trRoomDescIcon.raycastTarget = false;
+            SetRect(_trRoomDescIcon.rectTransform, new Vector2(0.05f, 0.16f), new Vector2(0.24f, 0.84f));
+
+            var dPlateGo = CreatePanel("DescTitlePlate", descBox.transform, Color.white);
+            _trRoomDescTitlePlate = dPlateGo.GetComponent<Image>();
+            _trRoomDescTitlePlate.preserveAspect = true;
+            _trRoomDescTitlePlate.raycastTarget = false;
+            SetRect(_trRoomDescTitlePlate.rectTransform, new Vector2(0.26f, 0.56f), new Vector2(0.76f, 0.90f));
+
+            _trRoomDescName = CreateText("DescName", descBox.transform, 16, TextAnchor.MiddleLeft, new Color(1f, 0.92f, 0.45f));
+            _trRoomDescName.fontStyle = FontStyle.Bold;
+            _trRoomDescName.raycastTarget = false;
+            AddOutline(_trRoomDescName.gameObject, Color.black);
+            SetRect(_trRoomDescName.rectTransform, new Vector2(0.26f, 0.60f), new Vector2(0.95f, 0.88f));
+
+            _trRoomDescBody = CreateText("DescBody", descBox.transform, 13, TextAnchor.UpperLeft, new Color(0.20f, 0.08f, 0.02f));
+            ApplyPopCapFont(_trRoomDescBody, _uiBodyFont, 0.98f);
+            _trRoomDescBody.raycastTarget = false;
+            SetRect(_trRoomDescBody.rectTransform, new Vector2(0.26f, 0.14f), new Vector2(0.95f, 0.56f));
+
+            var contBtn = CreateImageButton("TrRoomContinueBtn", frame.transform, _db.GetSprite("Sliced/btn_continue_normal"), () =>
+            {
+                _audio.PlaySfx("click1", 0.9f);
+                _treasureRoomOverlay.SetActive(false);
+                var cb = _trRoomOnContinue;
+                _trRoomOnContinue = null;
+                RefreshMapUI();
+                cb?.Invoke();
+            });
+            SetRect(contBtn.GetComponent<RectTransform>(), new Vector2(0.71f, 0.15f), new Vector2(0.95f, 0.29f));
+
+            var backBtn = CreateStyledButton("TrRoomBackBtn", frame.transform, "BACK", () =>
+            {
+                _audio.PlaySfx("click2", 0.85f);
+                _trRoomOnContinue = null;
+                _treasureRoomOverlay.SetActive(false);
+                RefreshMapUI();
+            }, _db.GetSprite("Sliced/dialog_btn_normal"), new Color(0.45f, 0.22f, 0.10f), 14);
+            SetRect(backBtn.GetComponent<RectTransform>(), new Vector2(0.73f, 0.04f), new Vector2(0.93f, 0.13f));
+
+            _treasureRoomOverlay.SetActive(false);
+        }
+
+        private void OpenTreasureRoom(System.Action onContinue)
+        {
+            if (_treasureRoomOverlay == null) { onContinue?.Invoke(); return; }
+            _trRoomOnContinue = onContinue;
+            // Inspect first equipped or unlocked treasure by default
+            _trRoomInspectedIdx = 0;
+            if (_db.Treasures?.treasures != null && _lex.EquippedTreasures.Count > 0)
+            {
+                int idx = System.Array.FindIndex(_db.Treasures.treasures, t => t.id == _lex.EquippedTreasures[0].id);
+                if (idx >= 0) _trRoomInspectedIdx = idx;
+            }
+            RefreshTreasureRoomUI();
+            _treasureRoomOverlay.transform.SetAsLastSibling();
+            _treasureRoomOverlay.SetActive(true);
+        }
+
+        private void OnTreasureRoomSlotClicked(int idx)
+        {
+            if (_db.Treasures?.treasures == null || idx < 0 || idx >= _db.Treasures.treasures.Length) return;
+            _trRoomInspectedIdx = idx;
+            var tr = _db.Treasures.treasures[idx];
+            if (_lex.UnlockedTreasures.Contains(tr.id))
+                ToggleEquipTreasure(tr.id);
+            else
+                _audio.PlaySfx("word_invalid", 0.8f);
+            RefreshTreasureRoomUI();
+        }
+
+        private void RefreshTreasureRoomUI()
+        {
+            if (_db.Treasures?.treasures == null) return;
+            if (_trRoomCountText != null)
+                _trRoomCountText.text = $"Equipped: {_lex.EquippedTreasures.Count} / 3";
+
+            for (int i = 0; i < 30 && i < _db.Treasures.treasures.Length; i++)
+            {
+                var tr = _db.Treasures.treasures[i];
+                bool unlocked = _lex.UnlockedTreasures.Contains(tr.id);
+                bool equipped = _lex.EquippedTreasures.Exists(e => e.id == tr.id);
+                if (_trRoomSlotIcons[i] != null)
+                    _trRoomSlotIcons[i].color = unlocked ? Color.white : new Color(0.12f, 0.12f, 0.12f, 0.65f);
+                if (_trRoomSlotHilights[i] != null)
+                {
+                    _trRoomSlotHilights[i].enabled = equipped;
+                    _trRoomSlotHilights[i].color = new Color(1f, 0.94f, 0.45f, 0.95f);
+                }
+            }
+
+            if (_trRoomInspectedIdx >= 0 && _trRoomInspectedIdx < _db.Treasures.treasures.Length)
+            {
+                var sel = _db.Treasures.treasures[_trRoomInspectedIdx];
+                bool unlocked = _lex.UnlockedTreasures.Contains(sel.id);
+                bool equipped = _lex.EquippedTreasures.Exists(e => e.id == sel.id);
+                if (_trRoomDescIcon != null)
+                {
+                    _trRoomDescIcon.sprite = _db.GetTreasureSprite(_trRoomInspectedIdx);
+                    _trRoomDescIcon.color = unlocked ? Color.white : new Color(0.15f, 0.15f, 0.15f, 0.75f);
+                }
+                int bk = (_trRoomInspectedIdx / 10) + 1;
+                int ch = (_trRoomInspectedIdx % 10) + 1;
+                var plateSp = unlocked ? _db.GetSprite($"Sliced/treasuretitle_{bk}_{ch}") : null;
+                if (_trRoomDescTitlePlate != null)
+                {
+                    _trRoomDescTitlePlate.sprite = plateSp;
+                    _trRoomDescTitlePlate.enabled = plateSp != null;
+                }
+                if (_trRoomDescName != null)
+                {
+                    _trRoomDescName.text = unlocked ? sel.name : $"Locked (Book {bk}, Ch. {ch})";
+                    _trRoomDescName.enabled = plateSp == null;
+                }
+                if (_trRoomDescBody != null)
+                {
+                    _trRoomDescBody.text = unlocked
+                        ? $"{sel.description}\n{(equipped ? "[EQUIPPED - tap to unequip]" : "[Tap to equip - up to 3 active]")}"
+                        : $"Defeat the Book {bk}, Chapter {ch} Boss to claim this relic from the Stone Altar!";
+                }
+            }
         }
 
         private Text CreatePotionButton(Transform parent, string label, PotionType type, string spritePath, Vector2 min, Vector2 max, out RectTransform rtOut)
