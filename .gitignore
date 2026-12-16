@@ -9,3 +9,4 @@ Tests/obj/
 Builds/
 *.log
 .DS_Store
+Keystore/
