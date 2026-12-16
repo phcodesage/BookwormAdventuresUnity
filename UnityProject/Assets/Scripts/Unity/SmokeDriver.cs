@@ -225,6 +225,20 @@ public class SmokeDriver : MonoBehaviour
             throw new Exception("Altar tiles were not monotonically ordered left-to-right at the end!");
         if (spokenWord != "BEDS")
             throw new Exception($"Expected Lex to immediately speak valid word 'BEDS', got '{spokenWord}'");
+
+        // Test PopCap tile-bar clear: tapping 'E' (slot 1) clears E, D, S back to 'B' for instant replacement, then re-add E-D-S!
+        Call("OnAltarTileClicked", 1);
+        yield return Sleep(0.16f);
+        string afterClear = battle.Grid.GetCurrentWord();
+        Note($"AFTER_TAP_SLOT1 word='{afterClear}' count={battle.Grid.SelectedTiles.Count}");
+        if (afterClear != "B" || battle.Grid.SelectedTiles.Count != 1)
+            throw new Exception($"Expected tapping slot 1 of BEDS to clear E,D,S leaving 'B', got '{afterClear}'");
+        Call("OnTileInteracted", 1, 2, false); // E
+        yield return Sleep(0.05f);
+        Call("OnTileInteracted", 2, 2, false); // D
+        yield return Sleep(0.05f);
+        Call("OnTileInteracted", 2, 3, false); // S
+        yield return Sleep(0.24f);
         yield return Shot("wg01_beds_word_and_attack_glow");
 
         // Hit Attack -> verify floating word tiles are IMMEDIATELY REMOVED while Lex attacks!

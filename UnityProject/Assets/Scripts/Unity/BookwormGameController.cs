@@ -928,11 +928,19 @@ namespace BookwormAdventures.Unity
 
         private void HandleBattleKeyboardInput()
         {
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            if (Input.GetMouseButtonDown(1) && _tutorialStage != 1)
+            {
+                OnClearWordClicked();
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Alpha4))
             {
                 OnAttackClicked();
                 return;
             }
+            if (Input.GetKeyDown(KeyCode.Alpha1)) { OnPotionClicked(PotionType.Health); return; }
+            if (Input.GetKeyDown(KeyCode.Alpha2)) { OnPotionClicked(PotionType.Attack); return; }
+            if (Input.GetKeyDown(KeyCode.Alpha3)) { OnPotionClicked(PotionType.Purify); return; }
             if (Input.GetKeyDown(KeyCode.Backspace))
             {
                 int count = _battle.Grid.SelectedTiles.Count;
@@ -1475,16 +1483,28 @@ namespace BookwormAdventures.Unity
         {
             if (_isBusyAnimating || _pauseDialogOverlay.activeSelf) return;
             if (_tutorialStage == 1) return; // Lock guided P-L-A-Y sequence until player clicks Attack!
-            if (slotIdx < 0 || slotIdx >= _battle.Grid.SelectedTiles.Count) return;
+            int selCount = _battle.Grid.SelectedTiles.Count;
+            if (slotIdx < 0 || slotIdx >= selCount) return;
 
-            Vector3 fromPos = _altarSlotBtns[slotIdx].transform.position;
-            var tile = _battle.Grid.DeselectAt(slotIdx);
-            if (tile == null) return;
+            // Exact PopCap Bookworm Adventures behavior: tapping a letter removes THAT tile and every tile to its right
+            // (clearing back toward the left so the prefix stays ready for instant replacement!).
+            var fromPositions = new List<Vector3>(selCount - slotIdx);
+            for (int i = slotIdx; i < selCount; i++)
+            {
+                _altarSlotFlyToken[i]++;
+                fromPositions.Add(_altarSlotBtns[i] != null ? _altarSlotBtns[i].transform.position : _altarTilesRowRect.position);
+            }
 
-            _audio.PlaySfx("click2", 0.75f);
-            Vector3 toPos = _tileViews[tile.Row, tile.Col].transform.position;
-            StartCoroutine(FlyTileEffect(fromPos, toPos, tile.DisplayText, tile.Gem, tile.Pips, false, -1));
-            _tileViews[tile.Row, tile.Col].PlayPop(1.20f, 0.14f);
+            var removed = _battle.Grid.DeselectFrom(slotIdx);
+            if (removed.Count == 0) return;
+
+            _audio.PlaySfx("click2", 0.78f);
+            for (int k = removed.Count - 1; k >= 0; k--)
+            {
+                var tile = removed[k];
+                Vector3 toPos = _tileViews[tile.Row, tile.Col].transform.position;
+                StartCoroutine(FlyTileEffect(fromPositions[k], toPos, tile.DisplayText, tile.Gem, tile.Pips, false, -1));
+            }
             RefreshBattleUI();
         }
 

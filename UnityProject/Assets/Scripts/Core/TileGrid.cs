@@ -130,6 +130,24 @@ namespace BookwormAdventures.Core
             return tile;
         }
 
+        /// <summary>
+        /// Authentic PopCap Bookworm Adventures tile-bar click: removes the tapped tile AND every tile
+        /// to its right (clearing back toward the left so the player can immediately replace the ending!).
+        /// </summary>
+        public List<TileState> DeselectFrom(int selectedIndex)
+        {
+            var removed = new List<TileState>();
+            if (selectedIndex < 0 || selectedIndex >= _selectedTiles.Count) return removed;
+            for (int i = selectedIndex; i < _selectedTiles.Count; i++)
+            {
+                var tile = _selectedTiles[i];
+                tile.IsSelected = false;
+                removed.Add(tile);
+            }
+            _selectedTiles.RemoveRange(selectedIndex, _selectedTiles.Count - selectedIndex);
+            return removed;
+        }
+
         public void ClearSelection()
         {
             foreach (var t in _selectedTiles)

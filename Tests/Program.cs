@@ -280,6 +280,18 @@ class Program
         var medusaC = creatureMap["Medusa"];
         Assert(medusaC.attacks.Length == 4 && medusaC.attacks[2].anim == "attack3", "Medusa attack3 (Petrifying Gaze) carries exact PAM clip anim");
 
+        // 15. Authentic PopCap tile-bar click clears tapped letter & all tiles rightward (back toward left)
+        var clearGrid = new TileGrid(constants, 7);
+        clearGrid.SetExactLetters("BEDSSFUNRJDYTLIS");
+        clearGrid.SelectTile(0, 0); // B
+        clearGrid.SelectTile(0, 1); // E
+        clearGrid.SelectTile(0, 2); // D
+        clearGrid.SelectTile(0, 3); // S
+        var removedTail = clearGrid.DeselectFrom(1); // Tap 'E' -> removes E, D, S leaving 'B'
+        Assert(removedTail.Count == 3 && clearGrid.GetCurrentWord() == "B", $"DeselectFrom(1) on BEDS cleared E,D,S leaving '{clearGrid.GetCurrentWord()}'");
+        var removedAll = clearGrid.DeselectFrom(0); // Tap 'B' -> clears everything
+        Assert(removedAll.Count == 1 && clearGrid.SelectedTiles.Count == 0, "DeselectFrom(0) cleared remaining tile");
+
         Console.WriteLine($"\nRESULTS: {_passed} passed, {_failed} failed.");
         Environment.Exit(_failed > 0 ? 1 : 0);
     }
